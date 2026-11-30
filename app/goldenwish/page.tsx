@@ -2,62 +2,54 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Sparkles, Stamp, ArrowRight } from 'lucide-react';
+import { Sparkles, ArrowRight } from 'lucide-react';
 
 export default function GoldenPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-20 space-y-12 text-center">
       
-      {/* Badge */}
-      <div className="inline-flex items-center gap-2 px-4 py-1 border border-[#3a2c20] text-[#c5a059] text-[10px] font-courier uppercase tracking-[0.25em] bg-[#16120e] rounded-full">
-        <Sparkles className="w-3 h-3 text-[#c5a059]" />
-        <span>SACRED COVENANT • 3 CANISTERS PER HUMAN LIFETIME</span>
+      <div className="inline-flex items-center gap-2 px-4 py-1.5 border border-[#DEC89A] bg-[#F6EFE0] text-[#7D5B16] text-[10px] font-courier font-bold uppercase tracking-[0.22em] rounded-full">
+        <Sparkles className="w-3 h-3" />
+        <span>Tier I • 3 Per Lifetime</span>
       </div>
 
-      <div className="space-y-3">
-        <h1 className="font-garamond text-4xl sm:text-6xl italic text-[#f7f2e7]">
-          The 35mm Gold Roll Keepsake
+      <div className="space-y-4">
+        <h1 className="font-serif text-4xl sm:text-6xl text-[#181614]">
+          The Golden Wish
         </h1>
-        <p className="text-[#a89684] text-xs sm:text-sm font-courier uppercase tracking-widest max-w-2xl mx-auto leading-relaxed">
-          In a world of infinite disposable messages, scarcity is the only honest proof of reverence. You receive exactly 3 sacred cylinders for your entire existence.
+        <p className="text-[#6B655D] text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+          In a world of infinite disposable messages, scarcity is the only honest proof of devotion. You receive exactly three Golden Wishes for your entire lifetime.
         </p>
       </div>
 
-      {/* Parchment Box */}
-      <div className="vintage-parchment rounded-sm p-8 sm:p-12 text-left space-y-6 max-w-3xl mx-auto shadow-2xl border border-[#c4a882] relative">
-        <div className="absolute top-3 left-3 w-4 h-4 vintage-brass-bracket-tl pointer-events-none" />
-        <div className="absolute top-3 right-3 w-4 h-4 vintage-brass-bracket-tr pointer-events-none" />
-        <div className="absolute bottom-3 left-3 w-4 h-4 vintage-brass-bracket-bl pointer-events-none" />
-        <div className="absolute bottom-3 right-3 w-4 h-4 vintage-brass-bracket-br pointer-events-none" />
-
-        <div className="flex items-center justify-between border-b border-[#d8c3a3] pb-4">
-          <span className="font-courier text-[10px] uppercase tracking-[0.25em] text-[#7d1d23] font-bold">
-            ARTICLE I • THE SACRED CONSTRAINTS
+      <div className="atelier-card rounded-2xl p-8 sm:p-12 text-left space-y-5 max-w-3xl mx-auto">
+        <div className="flex items-center justify-between border-b border-[#E4DDD0] pb-4">
+          <span className="font-courier text-[10px] uppercase tracking-[0.22em] text-[#B5892E] font-bold">
+            THE LIFETIME COVENANT
           </span>
-          <div className="w-8 h-8 rounded-full wax-seal-emboss flex items-center justify-center text-[#f7f2e7] text-xs font-bold shadow-md">
+          <div className="w-8 h-8 rounded-full atelier-seal text-white flex items-center justify-center font-serif italic text-xs">
             ✦
           </div>
         </div>
 
-        <h3 className="font-garamond text-2xl sm:text-3xl italic text-[#231916]">
-          The Irreversible Covenant of the Vault
-        </h3>
-        <p className="font-courier text-xs text-[#523d2f] leading-relaxed uppercase tracking-wider">
-          Every Golden Roll claim is an unbreakable covenant inscribed in our immutable chronicle registry. Once you seal your 3 exposures, the darkroom canister is permanently locked to prevent further generation from any device or address on Earth.
+        <h2 className="font-serif text-2xl sm:text-3xl text-[#181614]">
+          Irreversible Weight
+        </h2>
+        <p className="text-sm text-[#6B655D] leading-relaxed">
+          Every Golden Wish is permanently recorded in the archive. Once your three lifetime seals are committed, no additional Golden Wishes can ever be issued to your account.
         </p>
-        <p className="font-courier text-xs text-[#7d1d23] font-bold uppercase tracking-wider">
-          ✦ Reserved exclusively for the 3 souls who shaped your existence.
+        <p className="text-xs font-medium text-[#8C2323]">
+          ✦ Reserved exclusively for the three people who defined your life.
         </p>
       </div>
 
-      <div className="pt-4">
+      <div className="pt-2">
         <Link
-          href="/#darkroom-studio"
-          className="inline-flex items-center gap-2 px-8 py-3.5 bg-[#c5a059] hover:bg-[#d4b069] text-[#0b0908] font-courier font-bold text-xs uppercase tracking-widest transition-all shadow-lg rounded"
+          href="/#inscription-studio"
+          className="inline-flex items-center gap-2 px-8 py-3.5 bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] text-xs font-medium rounded-full transition-all shadow-sm"
         >
-          <Stamp className="w-4 h-4 text-[#0b0908]" />
-          <span>Inscribe a Golden Keepsake</span>
-          <ArrowRight className="w-4 h-4 text-[#0b0908]" />
+          <span>Inscribe a Golden Wish</span>
+          <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>
     </div>

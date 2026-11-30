@@ -4,10 +4,8 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { 
-  ArrowRight, Heart, X, Film, Upload, Loader2, Sparkles, 
-  CheckCircle2, Camera, Calendar, Clock, Share2, Bookmark,
-  Layers, Disc, ChevronRight, Check, Compass, MessageCircle,
-  Radio, Send, RotateCw, Volume2, Stamp
+  ArrowRight, X, Upload, Loader2, Sparkles, 
+  CheckCircle2, Calendar, Share2, Check, Send, Eye, Lock, Globe
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { WishLikeButton } from '@/components/WishLikeButton';
@@ -27,8 +25,6 @@ interface MediaPreview {
   uploadError?: string;
 }
 
-type WishingEra = '1890s' | '1930s' | '1950s' | '1970s';
-
 function extractFirstMedia(raw?: string | null): string | null {
   if (!raw) return null;
   const trimmed = raw.trim();
@@ -47,15 +43,6 @@ function extractFirstMedia(raw?: string | null): string | null {
 
 export default function HomePage() {
   const [selectedTier, setSelectedTier] = useState<'golden' | 'onewish'>('golden');
-  const [selectedEra, setSelectedEra] = useState<WishingEra>('1890s');
-  const [spotlightEra, setSpotlightEra] = useState<WishingEra>('1890s');
-  
-  // Interactive animation states
-  const [isWaxBroken, setIsWaxBroken] = useState(false);
-  const [isPostcardFlipped, setIsPostcardFlipped] = useState(false);
-  const [isPolaroidDeveloped, setIsPolaroidDeveloped] = useState(true);
-  const [morseKeyActive, setMorseKeyActive] = useState(false);
-  const [morseLog, setMorseLog] = useState<string>('••• ——— •••');
 
   // Form states
   const [toName, setToName] = useState('');
@@ -63,7 +50,7 @@ export default function HomePage() {
   const [message, setMessage] = useState('');
   const [fromName, setFromName] = useState('');
   const [mediaList, setMediaList] = useState<MediaPreview[]>([]);
-  const [privacy, setPrivacy] = useState('public');
+  const [privacy, setPrivacy] = useState<'public' | 'private'>('public');
   const [copiedSpotlight, setCopiedSpotlight] = useState(false);
 
   const getLocalDateString = () => {
@@ -93,7 +80,7 @@ export default function HomePage() {
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Today's Onewish State (Instant 0ms hydration from sessionStorage)
+  // Today's Onewish & Recent Public Wishes
   const [todayOnewish, setTodayOnewish] = useState<any>(() => {
     if (typeof window === 'undefined') return null;
     try {
@@ -104,6 +91,8 @@ export default function HomePage() {
       return null;
     }
   });
+
+  const [recentWishes, setRecentWishes] = useState<any[]>([]);
 
   const [currentUserProfile, setCurrentUserProfile] = useState<any>(() => {
     if (typeof window === 'undefined') return null;
@@ -120,6 +109,7 @@ export default function HomePage() {
       const urlParams = new URLSearchParams(window.location.search);
       const qTier = urlParams.get('tier');
       const qDate = urlParams.get('date');
+      const qTo = urlParams.get('to');
       if (qTier === 'onewish' || qDate) {
         setSelectedTier('onewish');
       } else if (qTier === 'golden') {
@@ -127,6 +117,9 @@ export default function HomePage() {
       }
       if (qDate && /^\d{4}-\d{2}-\d{2}$/.test(qDate)) {
         setBookingDate(qDate);
+      }
+      if (qTo) {
+        setToUsername(qTo.replace(/^@/, ''));
       }
     }
   }, []);
@@ -146,11 +139,7 @@ export default function HomePage() {
       .maybeSingle()
       .then(({ data }) => {
         if (!active) return;
-        if (data) {
-          setDateAvailability('booked');
-        } else {
-          setDateAvailability('available');
-        }
+        setDateAvailability(data ? 'booked' : 'available');
       });
     return () => { active = false; };
   }, [bookingDate, selectedTier]);
@@ -163,14 +152,24 @@ export default function HomePage() {
     async function loadInitialData() {
       try {
         const today = new Date().toISOString().split('T')[0];
-        const [bookingRes, sessionRes] = await Promise.all([
+        const [bookingRes, sessionRes, recentRes] = await Promise.all([
           supabase
             .from('onewish_bookings')
             .select('wish_id, wishes (*)')
             .eq('booking_date', today)
             .maybeSingle(),
           supabase.auth.getSession(),
+          supabase
+            .from('wishes')
+            .select('id, sender_username, tier, from_name, to_name, to_username, message, media_url, media_type, slug, likes_count, created_at')
+            .eq('privacy', 'public')
+            .order('created_at', { ascending: false })
+            .limit(3),
         ]);
+
+        if (recentRes.data) {
+          setRecentWishes(recentRes.data);
+        }
 
         let loadedWish: any = null;
 
@@ -187,7 +186,7 @@ export default function HomePage() {
           }
         }
 
-        // If today has no booking, display the latest public wish as fallback
+        // Fallback to latest public wish if today has no booking
         if (!loadedWish) {
           const { data: latestWish } = await supabase
             .from('wishes')
@@ -209,7 +208,7 @@ export default function HomePage() {
         if (sessionRes.data?.session?.user) {
           const { data: prof } = await supabase
             .from('profiles')
-            .select('username')
+            .select('username, golden_used')
             .eq('id', sessionRes.data.session.user.id)
             .maybeSingle();
           if (prof?.username) {
@@ -244,40 +243,13 @@ export default function HomePage() {
 
   const handleCopySpotlight = () => {
     if (typeof window === 'undefined') return;
-    const url = `${window.location.origin}/${getLocalDateString()}`;
+    const url = todayOnewish?.slug
+      ? `${window.location.origin}/w/${todayOnewish.slug}`
+      : `${window.location.origin}/${getLocalDateString()}`;
     navigator.clipboard.writeText(url);
     sounds.playChime();
     setCopiedSpotlight(true);
     setTimeout(() => setCopiedSpotlight(false), 2200);
-  };
-
-  // Interactive Morse key sound trigger
-  const triggerMorseKey = (isDah: boolean) => {
-    sounds.playMorseKey(isDah);
-    setMorseKeyActive(true);
-    setMorseLog(prev => (prev + (isDah ? ' —' : ' •')).slice(-18));
-    setTimeout(() => setMorseKeyActive(false), 120);
-  };
-
-  // Break Wax Seal action
-  const handleBreakWax = () => {
-    sounds.playWaxSealBreak();
-    setIsWaxBroken(true);
-  };
-
-  // Develop Polaroid action
-  const handleDevelopPolaroid = () => {
-    sounds.playCameraShutter();
-    setIsPolaroidDeveloped(false);
-    setTimeout(() => {
-      setIsPolaroidDeveloped(true);
-    }, 50);
-  };
-
-  // Flip Postcard action
-  const handleFlipPostcard = () => {
-    sounds.playStampImpact();
-    setIsPostcardFlipped(!isPostcardFlipped);
   };
 
   // Ultra-Fast Direct Presigned & Edge Media Upload
@@ -286,7 +258,7 @@ export default function HomePage() {
     if (!files.length) return;
 
     if (mediaList.length + files.length > 4) {
-      alert('You may attach up to 4 historical artifacts or photos.');
+      alert('You may attach up to 4 photos or videos.');
       return;
     }
 
@@ -321,7 +293,6 @@ export default function HomePage() {
 
         let uploadedUrl: string | null = null;
 
-        // Strategy 1: High-Speed Direct Presigned R2 Upload (< 200ms)
         try {
           const presignRes = await fetch(
             `/api/upload?filename=${encodeURIComponent(file.name)}&type=${encodeURIComponent(compressedResult.file.type || 'image/webp')}`
@@ -343,7 +314,6 @@ export default function HomePage() {
           console.warn('Direct R2 presign upload fallback:', presignErr);
         }
 
-        // Strategy 2: Server POST fallback if direct upload wasn't used
         if (!uploadedUrl) {
           const formData = new FormData();
           formData.append('file', compressedResult.file);
@@ -388,7 +358,7 @@ export default function HomePage() {
   const handleWishSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setStatusMsg('Inscribing your historic wish into the eternal vault...');
+    setStatusMsg('Sealing your wish into the permanent archive...');
 
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.user) {
@@ -409,7 +379,7 @@ export default function HomePage() {
       const { data: claimed, error: rpcErr } = await supabase.rpc('claim_golden_wish');
       if (rpcErr || !claimed) {
         setIsSubmitting(false);
-        setStatusMsg('All 3 lifetime exposures have already been developed.');
+        setStatusMsg('All 3 lifetime Golden Wishes have already been used.');
         return;
       }
     }
@@ -417,7 +387,7 @@ export default function HomePage() {
     const stillUploading = mediaList.some(m => m.isUploading);
     if (stillUploading) {
       setIsSubmitting(false);
-      setStatusMsg('Please wait a moment while historical media completes development...');
+      setStatusMsg('Please wait while your attached media finishes uploading...');
       return;
     }
 
@@ -435,8 +405,6 @@ export default function HomePage() {
       );
       finalMediaType = activeMediaItems.some(m => m.type === 'video') ? 'video' : 'image';
     }
-
-    setStatusMsg('Committing missive to the permanent archive...');
 
     const slug = Math.random().toString(36).substring(2, 9);
     const cleanToUsername = toUsername ? toUsername.trim().replace(/^@/, '').toLowerCase() : null;
@@ -491,749 +459,619 @@ export default function HomePage() {
     window.location.href = `/w/${slug}`;
   };
 
-  const spotlightMedia = extractFirstMedia(todayOnewish?.media_url);
+  const todayFormatted = new Date().toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  });
+
+  const spotlightMediaUrl = extractFirstMedia(todayOnewish?.media_url);
+  const goldenRemaining = typeof currentUserProfile?.golden_used === 'number'
+    ? Math.max(0, 3 - currentUserProfile.golden_used)
+    : 3;
 
   return (
-    <main className="min-h-screen bg-[#0b0908] text-[#f7f2e7] selection:bg-[#c5a059] selection:text-[#0b0908] font-sans pb-28 relative overflow-x-hidden">
+    <div className="min-h-screen bg-[#FBF9F5] text-[#181614] pb-20">
       
-      {/* Ambient Historic Vignette & Grain */}
-      <div className="fixed inset-0 pointer-events-none vignette-radial opacity-90 z-0" />
-      <div className="fixed inset-0 pointer-events-none ambient-aurora opacity-50 z-0" />
-
-      {/* =========================================================================
-          SECTION 1: TODAY'S WORLDWIDE SPOTLIGHT MONUMENT (HISTORIC ERAS)
-          Placed at the very TOP of the website as requested.
-         ========================================================================= */}
-      <section className="relative z-10 pt-6 sm:pt-10 px-4 sm:px-6 max-w-5xl mx-auto">
+      {/* =====================================================================
+          SECTION 1: EDITORIAL MASTHEAD & TODAY'S WORLDWIDE MONUMENT
+         ===================================================================== */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-16 space-y-10">
         
-        {/* Era Showcase Tab Switcher */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-5 pb-3 border-b border-[#3a2c20]">
-          <div className="flex items-center gap-2.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#c5a059] animate-pulse" />
-            <span className="text-[11px] font-courier tracking-[0.25em] uppercase text-[#c5a059] font-bold">
-              THE WORLDWIDE MONUMENT • {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-            </span>
+        {/* Top Masthead Bar */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#E4DDD0] pb-8">
+          <div className="space-y-3 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F3EFE6] border border-[#E4DDD0] text-[11px] font-courier uppercase tracking-[0.2em] text-[#6B655D]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#B5892E]" />
+              <span>Worldwide Monument • {todayFormatted}</span>
+            </div>
+            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-[#181614] leading-[1.08]">
+              A wish worth sending, <br className="hidden sm:block" />
+              <span className="italic text-[#B5892E]">sealed in scarcity.</span>
+            </h1>
           </div>
 
-          {/* Historic Era Selection Tabs */}
-          <div className="flex items-center gap-1.5 p-1 bg-[#16120f] border border-[#423326] rounded-full shadow-inner">
-            {(['1890s', '1930s', '1950s', '1970s'] as WishingEra[]).map((era) => (
-              <button
-                key={era}
-                onClick={() => {
-                  sounds.playTypewriterStrike();
-                  setSpotlightEra(era);
-                }}
-                className={`px-3 py-1 rounded-full text-[11px] font-courier tracking-widest transition-all ${
-                  spotlightEra === era
-                    ? 'bg-[#c5a059] text-[#0b0908] font-bold shadow-md'
-                    : 'text-[#9e8b78] hover:text-[#f7f2e7]'
-                }`}
-              >
-                {era === '1890s' && '📜 1890s Wax'}
-                {era === '1930s' && '📠 1930s Wire'}
-                {era === '1950s' && '✈️ 1950s Post'}
-                {era === '1970s' && '📷 1970s Film'}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Dynamic Historic Card Rendering */}
-        <div className="relative">
-          
-          {/* ERA 1: 1890s VICTORIAN WAX-SEALED EPISTLE */}
-          {spotlightEra === '1890s' && (
-            <div className="vintage-parchment rounded-sm p-6 sm:p-10 relative overflow-hidden transition-all shadow-[0_30px_90px_rgba(0,0,0,0.95)]">
-              {/* Corner Brass Brackets */}
-              <div className="absolute top-3 left-3 w-4 h-4 vintage-brass-bracket-tl" />
-              <div className="absolute top-3 right-3 w-4 h-4 vintage-brass-bracket-tr" />
-              <div className="absolute bottom-3 left-3 w-4 h-4 vintage-brass-bracket-bl" />
-              <div className="absolute bottom-3 right-3 w-4 h-4 vintage-brass-bracket-br" />
-
-              {/* Postal Header */}
-              <div className="flex items-center justify-between border-b border-[#d8c3a3] pb-4 mb-6">
-                <div>
-                  <span className="text-[10px] font-courier tracking-[0.2em] uppercase text-[#7d1d23] font-bold block">
-                    REGISTERED MISSIVE • FOLIO NO. {new Date().getFullYear()}
-                  </span>
-                  <h3 className="font-garamond text-xl sm:text-2xl text-[#231916] italic font-medium">
-                    To: {todayOnewish?.to_name || 'All Kindred Souls Across the Earth'}
-                  </h3>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="vintage-postmark">
-                    PARCHMENT CERTIFIED
-                  </div>
-                </div>
-              </div>
-
-              {/* Interactive Unfolding Content */}
-              <div className="relative py-4">
-                {!isWaxBroken ? (
-                  /* Sealed Envelope View */
-                  <div className="flex flex-col items-center justify-center py-10 text-center">
-                    <p className="font-garamond text-base sm:text-lg text-[#5a4336] italic mb-6 max-w-md">
-                      This sacred daily wish rests sealed in tea-stained parchment under molten carmine beeswax. Break the wax seal to unveil its inscription.
-                    </p>
-
-                    <button
-                      onClick={handleBreakWax}
-                      className="group relative flex flex-col items-center justify-center p-5 rounded-full wax-seal-emboss transition-transform hover:scale-105 active:scale-95"
-                    >
-                      <div className="w-16 h-16 rounded-full border border-[#ffb3b1]/40 flex flex-col items-center justify-center text-center shadow-inner">
-                        <Stamp className="w-6 h-6 text-[#ffdcd9] mb-0.5" />
-                        <span className="text-[9px] font-courier tracking-widest text-[#ffdcd9] font-bold uppercase">
-                          BREAK SEAL
-                        </span>
-                      </div>
-                    </button>
-                    <span className="text-[10px] font-courier text-[#8c6228] mt-4 tracking-widest uppercase">
-                      Tap wax emblem to open letter
-                    </span>
-                  </div>
-                ) : (
-                  /* Unfolded Letter View */
-                  <motion.div
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6 }}
-                  >
-                    <p className="font-garamond text-xl sm:text-3xl text-[#231916] leading-relaxed italic mb-6 animate-film-flicker">
-                      "{todayOnewish?.message || 'May the light find you wherever the evening shadows fall, and may every quiet courage in your heart be met with grace.'}"
-                    </p>
-
-                    {todayOnewish?.media_url && (
-                      <div className="mb-6 rounded overflow-hidden border border-[#d8c3a3] shadow-md max-w-md">
-                        <WishMediaGallery mediaUrl={todayOnewish.media_url} mediaType={todayOnewish.media_type} />
-                      </div>
-                    )}
-
-                    <div className="flex flex-wrap items-center justify-between pt-4 border-t border-[#d8c3a3] text-[11px] font-courier text-[#5a4336]">
-                      <span>INSCRIBED BY: <strong className="text-[#231916]">{todayOnewish?.from_name || 'An Anonymous Pilgrim'}</strong></span>
-                      <button
-                        onClick={() => setIsWaxBroken(false)}
-                        className="text-[#7d1d23] hover:underline uppercase tracking-wider font-bold"
-                      >
-                        Fold & Reseal Missive
-                      </button>
-                    </div>
-                  </motion.div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* ERA 2: 1930s WESTERN UNION TELEGRAPH CABLEGRAM */}
-          {spotlightEra === '1930s' && (
-            <div className="vintage-telegram-paper rounded-sm p-6 sm:p-10 relative overflow-hidden shadow-[0_30px_90px_rgba(0,0,0,0.95)]">
-              {/* Top Placard */}
-              <div className="border-b-2 border-[#241c18] pb-3 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <span className="font-courier font-black text-lg sm:text-2xl tracking-[0.2em] uppercase text-[#241c18]">
-                    WESTERN UNION TELEGRAM
-                  </span>
-                  <p className="text-[10px] font-courier tracking-widest text-[#5e4b3c] uppercase">
-                    WORLDWIDE CABLE RELAY NO. 401-A • TRANSMITTED VIA HIGH-SPEED COPPER WIRE
-                  </p>
-                </div>
-                <div className="text-right font-courier text-xs text-[#241c18]">
-                  <span>STANDARD RATE: 25¢</span> • <strong>PRIORITY DISPATCH</strong>
-                </div>
-              </div>
-
-              {/* Punched Ticker Paper Message */}
-              <div className="bg-[#ede1c2] border border-[#d3be98] p-5 sm:p-8 rounded my-4 relative shadow-inner">
-                <div className="text-[10px] font-courier tracking-widest text-[#7a6450] mb-3 uppercase">
-                  DELIVERY TO: {todayOnewish?.to_name?.toUpperCase() || 'EVERY CORNER OF THE GLOBE'} . STOP
-                </div>
-
-                <p className="font-courier text-lg sm:text-2xl font-bold text-[#1f1713] leading-relaxed tracking-wider uppercase mb-4">
-                  {(todayOnewish?.message || 'HOLD FAST TO HOPE . STOP . THE DARKNESS NEVER OUTLASTS THE DAWN . STOP . YOU ARE REMEMBERED AND CHERISHED . STOP .')
-                    .replace(/\. /g, ' . STOP . ')}
-                </p>
-
-                {todayOnewish?.media_url && (
-                  <div className="mb-4 rounded overflow-hidden border border-[#c4b08d] shadow-sm max-w-sm">
-                    <WishMediaGallery mediaUrl={todayOnewish.media_url} mediaType={todayOnewish.media_type} />
-                  </div>
-                )}
-
-                <div className="mt-4 pt-3 border-t border-[#d3be98] text-xs font-courier text-[#5e4b3c] flex justify-between">
-                  <span>ORIGIN: {todayOnewish?.from_name?.toUpperCase() || 'ONEWISHES VAULT'}</span>
-                  <span>SPEED: 60 WPM</span>
-                </div>
-              </div>
-
-              {/* Interactive Brass Morse Key Transmitter */}
-              <div className="mt-6 p-4 rounded bg-[#1c1613] border border-[#4a392d] text-[#f7f2e7] flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className={`w-3.5 h-3.5 rounded-full ${morseKeyActive ? 'bg-[#c5a059] shadow-[0_0_15px_#c5a059]' : 'bg-[#4a3a2d]'}`} />
-                  <div>
-                    <span className="text-xs font-courier uppercase tracking-widest text-[#c5a059] font-bold block">
-                      BRASS TELEGRAPH KEY TRANSLATOR
-                    </span>
-                    <span className="text-[11px] font-courier text-[#a89684]">
-                      Ticker Signal: {morseLog}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => triggerMorseKey(false)}
-                    className="px-4 py-2 rounded bg-[#2e231c] hover:bg-[#423326] active:scale-95 border border-[#5a4433] text-xs font-courier font-bold text-[#f7f2e7] tracking-wider"
-                  >
-                    [ • DIT ]
-                  </button>
-                  <button
-                    onClick={() => triggerMorseKey(true)}
-                    className="px-4 py-2 rounded bg-[#2e231c] hover:bg-[#423326] active:scale-95 border border-[#5a4433] text-xs font-courier font-bold text-[#f7f2e7] tracking-wider"
-                  >
-                    [ — DAH ]
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ERA 3: 1950s PAR AVION TRANSATLANTIC AIRMAIL */}
-          {spotlightEra === '1950s' && (
-            <div className="p-2 sm:p-3 rounded par-avion-chevrons shadow-[0_30px_90px_rgba(0,0,0,0.95)]">
-              <div className="bg-[#faf6ee] text-[#1e1916] rounded p-6 sm:p-10 relative">
-                
-                {/* Airmail Banner */}
-                <div className="flex items-center justify-between pb-4 border-b border-[#d8c3a3] mb-6">
-                  <div className="flex items-center gap-2">
-                    <span className="bg-[#1d3557] text-white px-3 py-1 text-xs font-courier font-bold tracking-[0.2em] rounded">
-                      PAR AVION
-                    </span>
-                    <span className="text-xs font-courier text-[#a62626] font-bold tracking-wider">
-                      BY AIR MAIL • TRANSATLANTIC 1958
-                    </span>
-                  </div>
-
-                  <button
-                    onClick={handleFlipPostcard}
-                    className="flex items-center gap-1.5 text-xs font-courier font-bold text-[#1d3557] hover:underline"
-                  >
-                    <RotateCw className="w-3.5 h-3.5" />
-                    Flip Postcard
-                  </button>
-                </div>
-
-                {/* Flippable Content */}
-                {!isPostcardFlipped ? (
-                  /* Front: Heartfelt Fountain Pen Message with Photo */
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center py-2">
-                    <div className="md:col-span-7">
-                      <p className="font-garamond text-2xl sm:text-3xl text-[#1e1916] italic leading-relaxed mb-6">
-                        "{todayOnewish?.message || 'Dearest friend, wishing you fair winds over the Atlantic, laughter beneath golden sunsets, and safe returns to the ones who love you.'}"
-                      </p>
-                      <div className="font-courier text-xs text-[#6e5849]">
-                        WITH EVERLASTING AFFECTION, <br />
-                        <strong className="text-sm font-bold text-[#1e1916]">{todayOnewish?.from_name || 'A Devoted Correspondent'}</strong>
-                      </div>
-                    </div>
-
-                    <div className="md:col-span-5 border-l border-[#d8c3a3] pl-0 md:pl-6 flex flex-col items-center justify-center text-center">
-                      {spotlightMedia ? (
-                        <div className="w-full aspect-[4/3] rounded overflow-hidden border border-[#d8c3a3] shadow-md mb-3">
-                          <img 
-                            src={spotlightMedia} 
-                            alt="Airmail Artifact" 
-                            className="w-full h-full object-cover" 
-                          />
-                        </div>
-                      ) : (
-                        <div className="w-24 h-32 border-2 border-dashed border-[#1d3557] rounded flex flex-col items-center justify-center p-2 text-center bg-[#f0eae0] shadow-sm mb-3">
-                          <span className="text-[10px] font-courier font-bold text-[#a62626] uppercase">30 FRANCS</span>
-                          <Film className="w-6 h-6 text-[#1d3557] my-1" />
-                          <span className="text-[8px] font-courier text-[#5e4b3c]">AIR POST 1958</span>
-                        </div>
-                      )}
-                      <div className="vintage-postmark text-[10px]">
-                        PARIS - NEW YORK
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  /* Back: Vintage Postal Manifest & Address */
-                  <div className="py-6 text-center">
-                    <h4 className="font-courier text-xs tracking-widest text-[#a62626] uppercase font-bold mb-2">
-                      AIRMAIL ROUTE DISPATCH LOG
-                    </h4>
-                    <p className="font-courier text-sm text-[#4a3b30] max-w-md mx-auto mb-6">
-                      DISPATCH TERMINAL: ORLY AIRPORT (PARIS) → GANDER NEWFOUNDLAND → IDLEWILD TERMINAL (NEW YORK) VIA DOUGLAS DC-7 AIRLINER.
-                    </p>
-                    <div className="inline-block border border-[#1d3557] p-4 rounded bg-[#eef3f9] text-left font-courier text-xs text-[#1d3557]">
-                      <div>RECIPIENT: {todayOnewish?.to_name || 'A Wandering Traveler'}</div>
-                      <div>POSTAL CODE: OW-AIR-1958</div>
-                      <div>STATUS: DELIVERED IN FLIGHT</div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* ERA 4: 1970s DEVELOPING POLAROID INSTANT FILM */}
-          {spotlightEra === '1970s' && (
-            <div className="polaroid-frame rounded-sm p-6 sm:p-8 max-w-xl mx-auto shadow-[0_30px_90px_rgba(0,0,0,0.95)]">
-              {/* Photo viewport */}
-              <div className="relative aspect-[4/3] bg-[#181513] rounded-sm overflow-hidden border border-[#dcd0be] mb-6 shadow-inner">
-                <div className={`w-full h-full flex items-center justify-center relative ${isPolaroidDeveloped ? 'animate-polaroid-develop' : 'brightness-20'}`}>
-                  {spotlightMedia ? (
-                    <img 
-                      src={spotlightMedia} 
-                      alt="Polaroid Memory" 
-                      className="w-full h-full object-cover" 
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-gradient-to-tr from-[#3a2c1f] via-[#755535] to-[#c5a059] flex items-center justify-center p-6 text-center">
-                      <p className="font-garamond text-xl sm:text-2xl text-[#f7f2e7] italic drop-shadow-md">
-                        "{todayOnewish?.message || 'May this moment stay frozen in golden light forever.'}"
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Vintage Emulsion Glare */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-white/10 pointer-events-none" />
-                </div>
-              </div>
-
-              {/* Lower White Border with Ballpoint Pen Handwriting */}
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 text-[#2b241f]">
-                <div>
-                  <span className="font-garamond text-lg sm:text-xl italic font-bold block text-[#1a1410]">
-                    For: {todayOnewish?.to_name || 'Someone Timeless'}
-                  </span>
-                  <span className="text-[11px] font-courier text-[#6b584a]">
-                    EXPOSURE: SUMMER '74 • DEVELOPED ON DEMAND
-                  </span>
-                </div>
-
-                <button
-                  onClick={handleDevelopPolaroid}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#8c735d] text-xs font-courier font-bold text-[#423428] hover:bg-[#ece2d0] active:scale-95 transition-all"
-                >
-                  <Camera className="w-3.5 h-3.5" />
-                  Re-Develop Emulsion
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Spotlight Actions Bar */}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs font-courier text-[#a89684]">
-            <div className="flex items-center gap-4">
-              {todayOnewish?.id && (
-                <WishLikeButton wishId={todayOnewish.id} initialLikes={todayOnewish.likes || 0} />
-              )}
-              <button
-                onClick={handleCopySpotlight}
-                className="flex items-center gap-1.5 text-[#c5a059] hover:underline"
-              >
-                <Share2 className="w-3.5 h-3.5" />
-                {copiedSpotlight ? 'Artifact Link Copied!' : 'Share Today’s Artifact'}
-              </button>
-            </div>
-
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
             <button
               onClick={scrollToStudio}
-              className="flex items-center gap-1 text-[#f7f2e7] hover:text-[#c5a059] font-bold"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] text-xs font-medium tracking-wide transition-all shadow-sm"
             >
-              Inscribe Your Own Wish Below <ChevronRight className="w-3.5 h-3.5" />
+              <span>Inscribe a Wish</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
+            <Link
+              href="/gallery"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white border border-[#E4DDD0] hover:border-[#B5892E] text-[#181614] text-xs font-medium transition-colors"
+            >
+              <span>Browse Archive</span>
+            </Link>
           </div>
         </div>
-      </section>
 
-      {/* =========================================================================
-          SECTION 2: THE 4 SACRED EPOCHS OF WISHING (STITCH EXHIBITION HALL)
-         ========================================================================= */}
-      <section className="relative z-10 py-16 px-4 sm:px-6 max-w-6xl mx-auto">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs font-courier tracking-[0.25em] uppercase text-[#c5a059] font-bold block mb-2">
-            THE CHRONICLE ARCHIVE • 1890 TO PRESENT
-          </span>
-          <h2 className="font-garamond text-3xl sm:text-5xl text-[#f7f2e7] italic font-normal mb-4">
-            How Humanity Conveyed Hope
-          </h2>
-          <p className="font-courier text-xs sm:text-sm text-[#b8a694] leading-relaxed">
-            Before digital noise made words instantaneous and cheap, every wish carried physical weight, friction, and permanence.
-          </p>
-        </div>
-
-        {/* 4 Historic Eras Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          
-          {/* Card 1: 1890s */}
-          <div className="p-6 rounded bg-[#161210] border border-[#3d2e24] flex flex-col justify-between hover:border-[#c5a059]/60 transition-all group">
-            <div>
-              <div className="w-10 h-10 rounded-full wax-seal-emboss flex items-center justify-center text-[#ffdcd9] mb-4">
-                <Stamp className="w-5 h-5" />
-              </div>
-              <span className="text-[10px] font-courier tracking-widest text-[#c5a059] uppercase block mb-1">
-                EPOCH 01 • 1890 - 1899
-              </span>
-              <h3 className="font-garamond text-xl text-[#f7f2e7] italic font-bold mb-2">
-                Victorian Carmine Wax
-              </h3>
-              <p className="font-courier text-xs text-[#a89684] leading-relaxed mb-4">
-                Parchment folded by hand, inscribed in iron gall ink, and sealed with molten crimson wax to protect its sanctity.
-              </p>
-            </div>
-            <div className="pt-3 border-t border-[#2e231c] text-[10px] font-courier text-[#c5a059]">
-              RITUAL: WAX MELT & FRACTURE
-            </div>
-          </div>
-
-          {/* Card 2: 1930s */}
-          <div className="p-6 rounded bg-[#161210] border border-[#3d2e24] flex flex-col justify-between hover:border-[#c5a059]/60 transition-all group">
-            <div>
-              <div className="w-10 h-10 rounded bg-[#2e231c] border border-[#5a4433] flex items-center justify-center text-[#c5a059] mb-4">
-                <Radio className="w-5 h-5 animate-pulse" />
-              </div>
-              <span className="text-[10px] font-courier tracking-widest text-[#c5a059] uppercase block mb-1">
-                EPOCH 02 • 1930 - 1939
-              </span>
-              <h3 className="font-garamond text-xl text-[#f7f2e7] italic font-bold mb-2">
-                Western Union Wires
-              </h3>
-              <p className="font-courier text-xs text-[#a89684] leading-relaxed mb-4">
-                Telegraph dispatches counted word-by-word. Each sentence punctuated by STOP, carrying raw urgency across continents.
-              </p>
-            </div>
-            <div className="pt-3 border-t border-[#2e231c] text-[10px] font-courier text-[#c5a059]">
-              RITUAL: MORSE TICKER STRIKE
-            </div>
-          </div>
-
-          {/* Card 3: 1950s */}
-          <div className="p-6 rounded bg-[#161210] border border-[#3d2e24] flex flex-col justify-between hover:border-[#c5a059]/60 transition-all group">
-            <div>
-              <div className="w-10 h-10 rounded bg-[#1d3557] flex items-center justify-center text-white mb-4">
-                <Send className="w-5 h-5" />
-              </div>
-              <span className="text-[10px] font-courier tracking-widest text-[#c5a059] uppercase block mb-1">
-                EPOCH 03 • 1950 - 1959
-              </span>
-              <h3 className="font-garamond text-xl text-[#f7f2e7] italic font-bold mb-2">
-                Par Avion Airmail
-              </h3>
-              <p className="font-courier text-xs text-[#a89684] leading-relaxed mb-4">
-                Featherlight blue-and-red chevron envelopes flown at 20,000 feet, bearing postmark cancellations across oceans.
-              </p>
-            </div>
-            <div className="pt-3 border-t border-[#2e231c] text-[10px] font-courier text-[#c5a059]">
-              RITUAL: 3D CARD ROTATION
-            </div>
-          </div>
-
-          {/* Card 4: 1970s */}
-          <div className="p-6 rounded bg-[#161210] border border-[#3d2e24] flex flex-col justify-between hover:border-[#c5a059]/60 transition-all group">
-            <div>
-              <div className="w-10 h-10 rounded bg-[#f7f2e7] flex items-center justify-center text-[#1e1916] mb-4">
-                <Camera className="w-5 h-5" />
-              </div>
-              <span className="text-[10px] font-courier tracking-widest text-[#c5a059] uppercase block mb-1">
-                EPOCH 04 • 1970 - 1979
-              </span>
-              <h3 className="font-garamond text-xl text-[#f7f2e7] italic font-bold mb-2">
-                Instant Polaroid Film
-              </h3>
-              <p className="font-courier text-xs text-[#a89684] leading-relaxed mb-4">
-                Chemical emulsion slowly warming before your eyes. A physical print with a handwritten date on the bottom margin.
-              </p>
-            </div>
-            <div className="pt-3 border-t border-[#2e231c] text-[10px] font-courier text-[#c5a059]">
-              RITUAL: EMULSION DEVELOP
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* =========================================================================
-          SECTION 3: THE SCRIBE'S WORKBENCH (CREATE YOUR HISTORIC WISH)
-         ========================================================================= */}
-      <section id="inscription-studio" className="relative z-10 py-12 px-4 sm:px-6 max-w-5xl mx-auto">
-        <div className="p-6 sm:p-12 rounded bg-[#120f0d] border border-[#423326] shadow-[0_30px_90px_rgba(0,0,0,0.95)] relative">
-          
-          {/* Header */}
-          <div className="text-center max-w-xl mx-auto mb-10">
-            <span className="text-xs font-courier tracking-[0.25em] uppercase text-[#c5a059] font-bold block mb-2">
-              THE SCRIBE’S WORKBENCH
-            </span>
-            <h2 className="font-garamond text-3xl sm:text-4xl text-[#f7f2e7] italic font-normal mb-2">
-              Inscribe an Everlasting Missive
-            </h2>
-            <p className="font-courier text-xs text-[#a89684]">
-              Choose your historical era format, compose your message, and seal it into the permanent archive.
-            </p>
-          </div>
-
-          {/* Step 1: Select Historical Era Format */}
-          <div className="mb-8">
-            <label className="block text-xs font-courier tracking-widest uppercase text-[#c5a059] font-bold mb-3">
-              1. Choose Historical Format
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {[
-                { id: '1890s', label: '1890s Wax Letter', icon: '📜' },
-                { id: '1930s', label: '1930s Telegram', icon: '📠' },
-                { id: '1950s', label: '1950s Airmail', icon: '✈️' },
-                { id: '1970s', label: '1970s Polaroid', icon: '📷' },
-              ].map(item => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    sounds.playTypewriterStrike();
-                    setSelectedEra(item.id as WishingEra);
-                  }}
-                  className={`p-3 rounded border text-left transition-all ${
-                    selectedEra === item.id
-                      ? 'bg-[#2a2018] border-[#c5a059] text-[#f7f2e7] shadow-md'
-                      : 'bg-[#181411] border-[#3a2c20] text-[#9e8b78] hover:border-[#6b533e]'
-                  }`}
-                >
-                  <span className="text-xl block mb-1">{item.icon}</span>
-                  <span className="text-xs font-courier font-bold block">{item.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Step 2: Select Sacred Archival Canister */}
-          <div className="mb-8">
-            <label className="block text-xs font-courier tracking-widest uppercase text-[#c5a059] font-bold mb-3">
-              2. Select Archival Canister
-            </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              
-              {/* Canister 01: Golden Wish */}
-              <button
-                type="button"
-                onClick={() => {
-                  sounds.playTypewriterStrike();
-                  setSelectedTier('golden');
-                }}
-                className={`p-4 rounded border text-left transition-all ${
-                  selectedTier === 'golden'
-                    ? 'bg-[#2a2018] border-[#c5a059] shadow-lg'
-                    : 'bg-[#181411] border-[#3a2c20] hover:border-[#6b533e]'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-courier text-[#c5a059] font-bold tracking-widest uppercase">
-                    CANISTER 01 • GOLD ROLL
-                  </span>
-                  <span className="text-[10px] font-courier bg-[#c5a059]/20 text-[#c5a059] px-2 py-0.5 rounded">
-                    3 IN A LIFETIME
-                  </span>
-                </div>
-                <h4 className="font-garamond text-lg text-[#f7f2e7] italic font-bold">
-                  The Golden Keepsake
-                </h4>
-                <p className="font-courier text-xs text-[#a89684] mt-1">
-                  Private or public. Strictly limited to 3 lifetime exposures per soul.
-                </p>
-              </button>
-
-              {/* Canister 02: Onewish Master Negative */}
-              <button
-                type="button"
-                onClick={() => {
-                  sounds.playTypewriterStrike();
-                  setSelectedTier('onewish');
-                }}
-                className={`p-4 rounded border text-left transition-all ${
-                  selectedTier === 'onewish'
-                    ? 'bg-[#2a2018] border-[#c5a059] shadow-lg'
-                    : 'bg-[#181411] border-[#3a2c20] hover:border-[#6b533e]'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-courier text-[#c5a059] font-bold tracking-widest uppercase">
-                    CANISTER 02 • CALENDAR MASTER
-                  </span>
-                  <span className="text-[10px] font-courier bg-[#7d1d23]/40 text-[#ffdad8] px-2 py-0.5 rounded">
-                    1 WORLDWIDE / DAY
-                  </span>
-                </div>
-                <h4 className="font-garamond text-lg text-[#f7f2e7] italic font-bold">
-                  The Worldwide Monument
-                </h4>
-                <p className="font-courier text-xs text-[#a89684] mt-1">
-                  Spotlighted on the website top for 24 hours across all timezones.
-                </p>
-              </button>
-
-            </div>
-          </div>
-
-          {/* Form Fields */}
-          <form onSubmit={handleWishSubmit} className="space-y-6">
+        {/* Today's Featured Monument Exhibition Plate */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="atelier-card rounded-2xl overflow-hidden"
+        >
+          <div className={`grid grid-cols-1 ${spotlightMediaUrl ? 'lg:grid-cols-12' : ''}`}>
             
-            {/* If Onewish, show Calendar Date Allocation */}
-            {selectedTier === 'onewish' && (
-              <div className="p-4 rounded bg-[#1a1512] border border-[#523e2d]">
-                <label className="block text-xs font-courier tracking-widest uppercase text-[#c5a059] font-bold mb-2">
-                  Allocate Date on Calendar
-                </label>
-                <div className="flex flex-col sm:flex-row items-center gap-3">
-                  <input
-                    type="date"
-                    value={bookingDate}
-                    min={getLocalDateString()}
-                    onChange={(e) => setBookingDate(e.target.value)}
-                    className="w-full sm:w-auto px-4 py-2 rounded bg-[#0b0908] border border-[#423326] text-[#f7f2e7] font-courier text-xs focus:outline-none focus:border-[#c5a059]"
+            {/* Left / Main Text Column */}
+            <div className={`${spotlightMediaUrl ? 'lg:col-span-7' : ''} p-7 sm:p-10 lg:p-14 flex flex-col justify-between space-y-8`}>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DDD0] pb-5">
+                <div className="space-y-1">
+                  <span className="font-courier text-[10px] uppercase tracking-[0.22em] text-[#B5892E] font-bold block">
+                    {todayOnewish?.tier === 'onewish' ? 'TODAY’S WORLDWIDE ONEWISH' : 'FEATURED ARCHIVAL KEEPSAKE'}
+                  </span>
+                  <h2 className="font-serif text-2xl sm:text-3xl text-[#181614]">
+                    For {todayOnewish?.to_name || 'Someone Extraordinary'}
+                    {todayOnewish?.to_username && (
+                      <Link href={`/${todayOnewish.to_username}`} className="text-[#6B655D] hover:text-[#B5892E] text-lg ml-2 font-normal transition-colors">
+                        @{todayOnewish.to_username}
+                      </Link>
+                    )}
+                  </h2>
+                </div>
+
+                <span className="px-3 py-1 rounded-full atelier-gold-badge font-courier text-[10px] font-bold uppercase tracking-widest">
+                  ✦ Permanent Record
+                </span>
+              </div>
+
+              {/* Wish Message */}
+              <div className="py-2">
+                <p className="font-serif italic text-2xl sm:text-3xl lg:text-4xl text-[#181614] leading-[1.35] font-normal">
+                  “{todayOnewish?.message || 'May the rarest words you receive today outlive every fleeting notification.'}”
+                </p>
+              </div>
+
+              {/* Footer Attribution & Actions */}
+              <div className="pt-6 border-t border-[#E4DDD0] flex flex-wrap items-center justify-between gap-4">
+                <div className="space-y-0.5">
+                  <span className="font-courier text-[10px] uppercase tracking-widest text-[#9B948B] block">
+                    Sealed By
+                  </span>
+                  {todayOnewish?.sender_username ? (
+                    <Link href={`/${todayOnewish.sender_username}`} className="text-sm font-medium text-[#181614] hover:text-[#B5892E] transition-colors">
+                      {todayOnewish.from_name || `@${todayOnewish.sender_username}`}
+                    </Link>
+                  ) : (
+                    <span className="text-sm font-medium text-[#181614]">OneWishes Registry</span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-3">
+                  {todayOnewish?.id && (
+                    <WishLikeButton wishId={todayOnewish.id} initialLikes={todayOnewish.likes_count} showText />
+                  )}
+
+                  <button
+                    onClick={handleCopySpotlight}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F3EFE6] hover:bg-[#EAE3D5] text-[#181614] text-xs font-medium transition-colors"
+                  >
+                    {copiedSpotlight ? <Check className="w-3.5 h-3.5 text-[#B5892E]" /> : <Share2 className="w-3.5 h-3.5 text-[#6B655D]" />}
+                    <span>{copiedSpotlight ? 'Copied' : 'Share'}</span>
+                  </button>
+
+                  {todayOnewish?.slug && (
+                    <Link
+                      href={`/w/${todayOnewish.slug}`}
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#181614] text-[#FBF9F5] text-xs font-medium hover:bg-[#2B2824] transition-colors"
+                    >
+                      <span>Inspect</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Right Media Specimen Column */}
+            {spotlightMediaUrl && (
+              <div className="lg:col-span-5 bg-[#F3EFE6] border-t lg:border-t-0 lg:border-l border-[#E4DDD0] p-6 sm:p-8 flex flex-col justify-center">
+                <div className="bg-white p-3 rounded-xl border border-[#E4DDD0] shadow-sm overflow-hidden">
+                  <WishMediaGallery
+                    mediaUrl={todayOnewish.media_url}
+                    mediaType={todayOnewish.media_type}
+                    maxHeight="max-h-[380px]"
                   />
-                  <div className="text-xs font-courier">
-                    {dateAvailability === 'checking' && <span className="text-[#a89684]">Inspecting calendar ledger...</span>}
-                    {dateAvailability === 'available' && <span className="text-emerald-400 font-bold">✓ Date Open & Available</span>}
-                    {dateAvailability === 'booked' && <span className="text-[#ff8d8c] font-bold">✕ Date already claimed by another soul</span>}
-                  </div>
+                </div>
+                <div className="mt-3 flex items-center justify-between text-[10px] font-courier uppercase tracking-widest text-[#6B655D]">
+                  <span>FIG. 01 — ARCHIVAL MEDIA</span>
+                  <span>VERIFIED</span>
                 </div>
               </div>
             )}
+          </div>
+        </motion.div>
+      </section>
 
-            {/* Recipient Details */}
+      {/* =====================================================================
+          SECTION 2: THE THREE PILLARS OF ARTIFICIAL SCARCITY
+         ===================================================================== */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 border-t border-b border-[#E4DDD0] py-12">
+          <div className="space-y-2.5">
+            <span className="font-courier text-[11px] font-bold text-[#B5892E] tracking-widest">
+              01 / LIFETIME SCARCITY
+            </span>
+            <h3 className="font-serif text-xl font-medium text-[#181614]">
+              Three Golden Wishes
+            </h3>
+            <p className="text-sm text-[#6B655D] leading-relaxed">
+              Every person receives only three Golden Wishes for their entire lifetime. No top-ups, no subscriptions—pure human weight.
+            </p>
+          </div>
+
+          <div className="space-y-2.5 md:border-l md:border-[#E4DDD0] md:pl-8">
+            <span className="font-courier text-[11px] font-bold text-[#B5892E] tracking-widest">
+              02 / GLOBAL EXCLUSIVITY
+            </span>
+            <h3 className="font-serif text-xl font-medium text-[#181614]">
+              One Worldwide Day
+            </h3>
+            <p className="text-sm text-[#6B655D] leading-relaxed">
+              Each calendar date on Earth holds a single OneWish Spotlight slot. Once claimed, that day belongs to your message forever.
+            </p>
+          </div>
+
+          <div className="space-y-2.5 md:border-l md:border-[#E4DDD0] md:pl-8">
+            <span className="font-courier text-[11px] font-bold text-[#B5892E] tracking-widest">
+              03 / PERMANENT FOLIO
+            </span>
+            <h3 className="font-serif text-xl font-medium text-[#181614]">
+              Preserved Without Noise
+            </h3>
+            <p className="text-sm text-[#6B655D] leading-relaxed">
+              Zero algorithmic feeds or disappearing stories. Your inscribed words and photographs live at a dedicated permanent address.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          SECTION 3: THE INSCRIPTION ATELIER (2-COLUMN COMPOSER & LIVE PROOF)
+         ===================================================================== */}
+      <section id="inscription-studio" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div id="create-section" className="sr-only" />
+        <div id="darkroom-studio" className="sr-only" />
+
+        <div className="mb-10 max-w-2xl space-y-2">
+          <span className="font-courier text-[11px] font-bold uppercase tracking-[0.22em] text-[#B5892E]">
+            THE INSCRIPTION ATELIER
+          </span>
+          <h2 className="font-serif text-3xl sm:text-4xl text-[#181614]">
+            Compose & Seal a Permanent Wish
+          </h2>
+          <p className="text-sm text-[#6B655D]">
+            Choose between one of your 3 lifetime Golden Wishes or reserve an exclusive global date.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          
+          {/* Left: Form */}
+          <form
+            onSubmit={handleWishSubmit}
+            className="lg:col-span-7 atelier-card rounded-2xl p-6 sm:p-9 space-y-6"
+          >
+            {/* Tier Selection */}
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[#181614] block">
+                Select Format
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.playTypewriterStrike();
+                    setSelectedTier('golden');
+                  }}
+                  className={`p-4 rounded-xl border text-left transition-all ${
+                    selectedTier === 'golden'
+                      ? 'bg-[#181614] text-[#FBF9F5] border-[#181614] shadow-md'
+                      : 'bg-[#FBF9F5] text-[#181614] border-[#E4DDD0] hover:border-[#B5892E]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="font-serif text-base font-medium">Golden Wish</span>
+                    <span className={`font-courier text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                      selectedTier === 'golden' ? 'bg-[#B5892E] text-[#181614]' : 'bg-[#F6EFE0] text-[#7D5B16]'
+                    }`}>
+                      {goldenRemaining}/3 LEFT
+                    </span>
+                  </div>
+                  <p className={`text-xs ${selectedTier === 'golden' ? 'text-[#D6CFC2]' : 'text-[#6B655D]'}`}>
+                    1 of your 3 lifetime seals for someone irreplaceable.
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.playTypewriterStrike();
+                    setSelectedTier('onewish');
+                  }}
+                  className={`p-4 rounded-xl border text-left transition-all ${
+                    selectedTier === 'onewish'
+                      ? 'bg-[#181614] text-[#FBF9F5] border-[#181614] shadow-md'
+                      : 'bg-[#FBF9F5] text-[#181614] border-[#E4DDD0] hover:border-[#B5892E]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="font-serif text-base font-medium">OneWish Spotlight</span>
+                    <span className={`font-courier text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                      selectedTier === 'onewish' ? 'bg-[#B5892E] text-[#181614]' : 'bg-[#F6EFE0] text-[#7D5B16]'
+                    }`}>
+                      1/DAY GLOBAL
+                    </span>
+                  </div>
+                  <p className={`text-xs ${selectedTier === 'onewish' ? 'text-[#D6CFC2]' : 'text-[#6B655D]'}`}>
+                    Own the front page worldwide for one calendar date.
+                  </p>
+                </button>
+              </div>
+            </div>
+
+            {/* Date Picker for OneWish */}
+            {selectedTier === 'onewish' && (
+              <div className="p-4 rounded-xl bg-[#F3EFE6] border border-[#E4DDD0] space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-medium text-[#181614] flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-[#B5892E]" />
+                    <span>Select Worldwide Date</span>
+                  </label>
+                  {dateAvailability === 'checking' && (
+                    <span className="font-courier text-[10px] text-[#6B655D]">Checking ledger...</span>
+                  )}
+                  {dateAvailability === 'available' && (
+                    <span className="font-courier text-[10px] font-bold text-emerald-700 flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3" /> Available
+                    </span>
+                  )}
+                  {dateAvailability === 'booked' && (
+                    <span className="font-courier text-[10px] font-bold text-[#8C2323]">
+                      Already Claimed
+                    </span>
+                  )}
+                </div>
+                <input
+                  type="date"
+                  value={bookingDate}
+                  min={getLocalDateString()}
+                  onChange={(e) => setBookingDate(e.target.value)}
+                  className="w-full px-3.5 py-2.5 bg-white border border-[#E4DDD0] rounded-lg text-sm font-courier text-[#181614] focus:outline-none focus:border-[#B5892E]"
+                />
+              </div>
+            )}
+
+            {/* Recipient Fields */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-courier tracking-widest uppercase text-[#a89684] mb-1">
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-[#181614] block">
                   Recipient Name
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Eleanor Vance"
                   value={toName}
                   onChange={(e) => setToName(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded bg-[#181411] border border-[#3a2c20] text-[#f7f2e7] font-garamond text-base italic focus:outline-none focus:border-[#c5a059]"
+                  placeholder="e.g. Elena Vance"
+                  className="w-full px-3.5 py-2.5 bg-[#FBF9F5] border border-[#E4DDD0] rounded-lg text-sm text-[#181614] placeholder-[#9B948B] focus:outline-none focus:border-[#B5892E] focus:bg-white transition-colors"
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-courier tracking-widest uppercase text-[#a89684] mb-1">
-                  Recipient Username (Optional)
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-[#181614] block">
+                  Recipient @Handle <span className="text-[#9B948B] font-normal">(optional)</span>
                 </label>
                 <input
                   type="text"
-                  placeholder="@username"
                   value={toUsername}
                   onChange={(e) => setToUsername(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded bg-[#181411] border border-[#3a2c20] text-[#f7f2e7] font-courier text-xs focus:outline-none focus:border-[#c5a059]"
+                  placeholder="e.g. @elena"
+                  className="w-full px-3.5 py-2.5 bg-[#FBF9F5] border border-[#E4DDD0] rounded-lg text-sm font-courier text-[#181614] placeholder-[#9B948B] focus:outline-none focus:border-[#B5892E] focus:bg-white transition-colors"
                 />
               </div>
             </div>
 
-            {/* Inscription Message */}
-            <div>
-              <div className="flex justify-between items-center mb-1">
-                <label className="text-xs font-courier tracking-widest uppercase text-[#a89684]">
-                  Sacred Inscription {selectedEra === '1930s' && '(Simulated telegram text)'}
-                </label>
-                <span className="text-[10px] font-courier text-[#c5a059]">
-                  {message.length} Characters
-                </span>
-              </div>
+            {/* Message */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-[#181614] block">
+                Your Wish Inscription
+              </label>
               <textarea
+                required
                 rows={4}
-                placeholder={
-                  selectedEra === '1930s' 
-                    ? "WISHING YOU LIGHT AND STRENGTH THROUGH ALL STORMS . STOP . WE ARE WITH YOU ALWAYS . STOP ." 
-                    : "May the years ahead be kind to your spirit..."
-                }
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="w-full p-4 rounded bg-[#181411] border border-[#3a2c20] text-[#f7f2e7] font-garamond text-lg italic focus:outline-none focus:border-[#c5a059]"
+                placeholder="Write something worthy of permanence..."
+                className="w-full px-4 py-3 bg-[#FBF9F5] border border-[#E4DDD0] rounded-xl font-serif text-base text-[#181614] placeholder-[#9B948B] focus:outline-none focus:border-[#B5892E] focus:bg-white transition-colors resize-none"
               />
             </div>
 
-            {/* Attached Photos / Historical Media */}
-            <div>
-              <label className="block text-xs font-courier tracking-widest uppercase text-[#a89684] mb-2">
-                Attach Artifact Photo / Film Negative (Max 4)
-              </label>
-              
-              <div className="flex flex-wrap items-center gap-3">
-                <label className="flex items-center gap-2 px-4 py-2.5 rounded bg-[#1e1814] hover:bg-[#2c221b] border border-[#4a392d] text-xs font-courier text-[#c5a059] cursor-pointer transition-all">
-                  <Upload className="w-4 h-4" />
-                  <span>Upload Media Artifact</span>
-                  <input
-                    type="file"
-                    accept="image/*,video/*"
-                    multiple
-                    onChange={handleMediaUpload}
-                    className="hidden"
-                  />
+            {/* From Name & Privacy */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-[#181614] block">
+                  Signed By (From)
                 </label>
+                <input
+                  type="text"
+                  value={fromName}
+                  onChange={(e) => setFromName(e.target.value)}
+                  placeholder="Your name or @handle"
+                  className="w-full px-3.5 py-2.5 bg-[#FBF9F5] border border-[#E4DDD0] rounded-lg text-sm text-[#181614] placeholder-[#9B948B] focus:outline-none focus:border-[#B5892E] focus:bg-white transition-colors"
+                />
+              </div>
 
-                {mediaList.map((item) => (
-                  <div key={item.id} className="relative w-16 h-16 rounded overflow-hidden border border-[#5a4433] group">
-                    <img src={item.previewUrl} alt="Preview" className="w-full h-full object-cover" />
-                    {item.isUploading && (
-                      <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                        <Loader2 className="w-4 h-4 text-[#c5a059] animate-spin" />
-                      </div>
-                    )}
-                    {item.uploadError && (
-                      <div className="absolute inset-0 bg-red-950/80 p-1 flex items-center justify-center text-[8px] text-red-200 text-center font-mono">
-                        Error
-                      </div>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => removeMedia(item.id)}
-                      className="absolute top-0.5 right-0.5 p-0.5 bg-black/80 rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </div>
-                ))}
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-[#181614] block">
+                  Archive Visibility
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPrivacy('public')}
+                    className={`py-2.5 px-3 rounded-lg border text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${
+                      privacy === 'public'
+                        ? 'bg-[#F6EFE0] border-[#B5892E] text-[#7D5B16]'
+                        : 'bg-[#FBF9F5] border-[#E4DDD0] text-[#6B655D]'
+                    }`}
+                  >
+                    <Globe className="w-3.5 h-3.5" />
+                    <span>Public</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPrivacy('private')}
+                    className={`py-2.5 px-3 rounded-lg border text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${
+                      privacy === 'private'
+                        ? 'bg-[#F6EFE0] border-[#B5892E] text-[#7D5B16]'
+                        : 'bg-[#FBF9F5] border-[#E4DDD0] text-[#6B655D]'
+                    }`}
+                  >
+                    <Lock className="w-3.5 h-3.5" />
+                    <span>Private</span>
+                  </button>
+                </div>
               </div>
             </div>
 
-            {/* Status Message */}
+            {/* Media Attachment */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-medium text-[#181614]">
+                  Attach Photo or Video <span className="text-[#9B948B] font-normal">(up to 4)</span>
+                </label>
+              </div>
+
+              <label className="flex flex-col items-center justify-center p-5 rounded-xl border border-dashed border-[#D6CFC2] hover:border-[#B5892E] bg-[#FBF9F5] hover:bg-white cursor-pointer transition-colors text-center">
+                <Upload className="w-5 h-5 text-[#B5892E] mb-1.5" />
+                <span className="text-xs font-medium text-[#181614]">Click to select photos or videos</span>
+                <span className="text-[11px] text-[#9B948B] mt-0.5">Automatically optimized for archival permanence</span>
+                <input
+                  type="file"
+                  multiple
+                  accept="image/*,video/*"
+                  onChange={handleMediaUpload}
+                  className="hidden"
+                />
+              </label>
+
+              {mediaList.length > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                  {mediaList.map((m) => (
+                    <div key={m.id} className="relative rounded-lg overflow-hidden border border-[#E4DDD0] bg-[#F3EFE6] aspect-square group">
+                      {m.type === 'video' ? (
+                        <video src={m.previewUrl} className="w-full h-full object-cover" />
+                      ) : (
+                        <img src={m.previewUrl} alt="Upload preview" className="w-full h-full object-cover" />
+                      )}
+
+                      {m.isUploading && (
+                        <div className="absolute inset-0 bg-[#181614]/60 flex flex-col items-center justify-center text-white text-[10px] font-courier">
+                          <Loader2 className="w-4 h-4 animate-spin mb-1" />
+                          <span>Saving</span>
+                        </div>
+                      )}
+
+                      {m.uploadError && (
+                        <div className="absolute inset-0 bg-[#8C2323]/80 flex items-center justify-center p-2 text-center text-[10px] text-white">
+                          {m.uploadError}
+                        </div>
+                      )}
+
+                      {!m.isUploading && !m.uploadError && (
+                        <div className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-white/90 text-[9px] font-courier text-[#181614]">
+                          {formatBytes(m.compressedSize)}
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => removeMedia(m.id)}
+                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[#181614]/80 text-white flex items-center justify-center hover:bg-[#8C2323] transition-colors"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             {statusMsg && (
-              <div className="p-3 rounded bg-[#241a14] border border-[#5a3e2b] text-xs font-courier text-[#c5a059]">
+              <div className="p-3.5 rounded-xl bg-[#F3EFE6] border border-[#E4DDD0] text-xs font-courier text-[#181614]">
                 {statusMsg}
               </div>
             )}
 
-            {/* Action Submit Button */}
-            <div className="pt-4 border-t border-[#3a2c20] flex flex-col sm:flex-row items-center justify-between gap-4">
-              <span className="text-[11px] font-courier text-[#8c735d]">
-                ARCHIVE VERIFICATION • EST. 1890 - 2026
-              </span>
-
-              <button
-                type="submit"
-                disabled={isSubmitting || dateAvailability === 'booked'}
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full wax-seal-emboss text-white font-courier text-xs tracking-[0.2em] font-bold uppercase transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-xl flex items-center justify-center gap-2"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Inscribing into Vault...</span>
-                  </>
-                ) : (
-                  <>
-                    <Stamp className="w-4 h-4 text-[#ffdcd9]" />
-                    <span>Affix Seal & Inscribe Forever</span>
-                  </>
-                )}
-              </button>
-            </div>
-
+            <button
+              type="submit"
+              disabled={isSubmitting || (selectedTier === 'onewish' && dateAvailability === 'booked')}
+              className="w-full py-3.5 rounded-full bg-[#181614] hover:bg-[#2B2824] disabled:opacity-50 text-[#FBF9F5] text-xs font-medium tracking-wide transition-all shadow-md flex items-center justify-center gap-2"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Sealing Into Archive...</span>
+                </>
+              ) : (
+                <>
+                  <Send className="w-3.5 h-3.5" />
+                  <span>
+                    {selectedTier === 'golden'
+                      ? 'Seal Golden Wish Forever'
+                      : `Reserve ${bookingDate} Worldwide`}
+                  </span>
+                </>
+              )}
+            </button>
           </form>
 
+          {/* Right: Live Paper Proof Preview */}
+          <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-24">
+            <div className="flex items-center justify-between text-xs text-[#6B655D]">
+              <span className="font-courier uppercase tracking-widest text-[10px] flex items-center gap-1.5">
+                <Eye className="w-3.5 h-3.5 text-[#B5892E]" />
+                <span>Live Archival Proof</span>
+              </span>
+              <span className="font-courier text-[10px]">
+                {selectedTier === 'golden' ? 'GOLDEN EDITION' : 'DATE MONUMENT'}
+              </span>
+            </div>
+
+            <div className="atelier-card rounded-2xl p-6 sm:p-8 space-y-6 relative overflow-hidden">
+              <div className="flex items-center justify-between border-b border-[#E4DDD0] pb-4">
+                <div>
+                  <span className="font-courier text-[9px] uppercase tracking-[0.2em] text-[#B5892E] font-bold block">
+                    {selectedTier === 'golden' ? 'GOLDEN WISH FOLIO' : `MONUMENT • ${bookingDate}`}
+                  </span>
+                  <div className="font-serif text-xl text-[#181614] mt-0.5">
+                    For {toName || (toUsername ? `@${toUsername.replace(/^@/, '')}` : 'Esteemed Recipient')}
+                  </div>
+                </div>
+                <div className="w-9 h-9 rounded-full atelier-seal text-white flex items-center justify-center font-serif italic text-sm">
+                  ✦
+                </div>
+              </div>
+
+              {mediaList.length > 0 && (
+                <div className="rounded-xl overflow-hidden border border-[#E4DDD0] bg-[#F3EFE6] aspect-[4/3]">
+                  {mediaList[0].type === 'video' ? (
+                    <video src={mediaList[0].previewUrl} className="w-full h-full object-cover" controls />
+                  ) : (
+                    <img src={mediaList[0].previewUrl} alt="Proof preview" className="w-full h-full object-cover" />
+                  )}
+                </div>
+              )}
+
+              <p className="font-serif italic text-xl sm:text-2xl text-[#181614] leading-relaxed">
+                “{message || 'Your inscribed message will appear here in timeless serif ink.'}”
+              </p>
+
+              <div className="pt-4 border-t border-[#E4DDD0] flex items-center justify-between text-xs">
+                <span className="text-[#6B655D]">
+                  From <strong className="text-[#181614] font-medium">{fromName || '@you'}</strong>
+                </span>
+                <span className="font-courier text-[10px] uppercase tracking-wider text-[#9B948B]">
+                  {privacy === 'public' ? 'Public Archive' : 'Private Link'}
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-    </main>
+      {/* =====================================================================
+          SECTION 4: RECENT PUBLIC KEEPSAKES
+         ===================================================================== */}
+      {recentWishes.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-8">
+          <div className="flex items-end justify-between border-b border-[#E4DDD0] pb-4">
+            <div>
+              <span className="font-courier text-[10px] uppercase tracking-[0.22em] text-[#B5892E] font-bold block">
+                RECENT INSCRIPTIONS
+              </span>
+              <h2 className="font-serif text-2xl sm:text-3xl text-[#181614]">
+                From the Public Archive
+              </h2>
+            </div>
+            <Link
+              href="/gallery"
+              className="text-xs font-medium text-[#181614] hover:text-[#B5892E] inline-flex items-center gap-1 transition-colors"
+            >
+              <span>View All</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {recentWishes.map((w) => {
+              const href = w.slug ? `/w/${w.slug}` : `/${w.created_at?.split('T')[0] || 'gallery'}`;
+              const thumb = extractFirstMedia(w.media_url);
+              return (
+                <Link
+                  key={w.id}
+                  href={href}
+                  className="atelier-card rounded-2xl p-6 flex flex-col justify-between space-y-5 hover:border-[#B5892E] transition-all group"
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <span className="font-courier text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full atelier-gold-badge font-bold">
+                        {w.tier === 'onewish' ? 'OneWish' : 'Golden'}
+                      </span>
+                      <span className="font-courier text-[10px] text-[#9B948B]">
+                        {new Date(w.created_at).toLocaleDateString()}
+                      </span>
+                    </div>
+
+                    {thumb && (
+                      <div className="rounded-xl overflow-hidden border border-[#E4DDD0] bg-[#F3EFE6] h-40">
+                        <img src={thumb} alt={w.to_name} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" />
+                      </div>
+                    )}
+
+                    <p className="font-serif italic text-lg text-[#181614] line-clamp-3 leading-relaxed">
+                      “{w.message}”
+                    </p>
+                  </div>
+
+                  <div className="pt-4 border-t border-[#E4DDD0] flex items-center justify-between text-xs text-[#6B655D]">
+                    <span className="truncate max-w-[160px]">
+                      For <strong className="text-[#181614] font-medium">{w.to_name}</strong>
+                    </span>
+                    <span className="text-[#B5892E] font-medium group-hover:translate-x-0.5 transition-transform">
+                      Read →
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+    </div>
   );
 }

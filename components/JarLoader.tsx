@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
 
 interface JarLoaderProps {
   text?: string;
@@ -11,103 +10,89 @@ interface JarLoaderProps {
 }
 
 export function JarLoader({
-  text = 'ONEWISHES ARCHIVE',
-  subtext = 'Developing archival missive in amber developer bath...',
+  text = 'ONEWISHES',
+  subtext = 'Preparing archival folio...',
   fullScreen = false,
   size = 'md',
 }: JarLoaderProps) {
   const sizeMap = {
-    sm: { sealSize: 64, reelSize: 96, textClass: 'text-xs', subClass: 'text-[10px]' },
-    md: { sealSize: 84, reelSize: 130, textClass: 'text-sm sm:text-base', subClass: 'text-xs' },
-    lg: { sealSize: 108, reelSize: 168, textClass: 'text-base sm:text-lg', subClass: 'text-xs sm:text-sm' },
+    sm: { outer: 56, inner: 34, textClass: 'text-xs', subClass: 'text-[11px]' },
+    md: { outer: 76, inner: 46, textClass: 'text-sm', subClass: 'text-xs' },
+    lg: { outer: 96, inner: 58, textClass: 'text-base', subClass: 'text-xs' },
   };
 
-  const { sealSize, reelSize, textClass, subClass } = sizeMap[size];
+  const { outer, inner, textClass, subClass } = sizeMap[size];
 
   const content = (
     <div className="flex flex-col items-center justify-center text-center select-none py-8 px-4">
-      {/* ===== VINTAGE WAX SEAL & 35MM REEL STAGE ===== */}
-      <div className="relative flex items-center justify-center mb-6">
-        
-        {/* 1. Amber Darkroom Glow */}
-        <motion.div
-          animate={{
-            scale: [0.92, 1.18, 0.92],
-            opacity: [0.2, 0.45, 0.2],
-          }}
-          transition={{
-            duration: 3,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }}
-          className="absolute inset-0 rounded-full bg-gradient-to-r from-[#7d1d23] via-[#c5a059] to-[#8c6228] blur-2xl pointer-events-none"
-        />
-
-        {/* 2. Rotating 35mm Brass Film Spool */}
-        <div 
-          style={{ width: reelSize, height: reelSize }}
-          className="rounded-full border-2 border-dashed border-[#c5a059]/40 animate-reel-spin flex items-center justify-center p-2 shadow-[0_0_25px_rgba(197,160,89,0.15)]"
+      <div className="relative flex items-center justify-center mb-5" style={{ width: outer, height: outer }}>
+        {/* Outer rotating fine gold ring */}
+        <svg
+          width={outer}
+          height={outer}
+          viewBox="0 0 100 100"
+          className="animate-astrolabe absolute inset-0"
         >
-          <div className="w-full h-full rounded-full border border-[#8c6228]/50 animate-reel-spin-reverse flex items-center justify-center">
-            {/* Reel Spoke Lines */}
-            <div className="absolute w-full h-[1px] bg-[#c5a059]/25" />
-            <div className="absolute w-[1px] h-full bg-[#c5a059]/25" />
-            <div className="absolute w-full h-[1px] bg-[#c5a059]/25 rotate-45" />
-            <div className="absolute w-full h-[1px] bg-[#c5a059]/25 -rotate-45" />
-          </div>
-        </div>
+          <circle
+            cx="50"
+            cy="50"
+            r="46"
+            fill="none"
+            stroke="#E4DDD0"
+            strokeWidth="1.2"
+          />
+          <circle
+            cx="50"
+            cy="50"
+            r="46"
+            fill="none"
+            stroke="#B5892E"
+            strokeWidth="1.5"
+            strokeDasharray="60 230"
+            strokeLinecap="round"
+          />
+        </svg>
 
-        {/* 3. Stamping Carmine Wax Seal in Center */}
-        <motion.div
-          animate={{
-            scale: [0.96, 1.04, 0.96],
-            filter: ['brightness(0.95)', 'brightness(1.15)', 'brightness(0.95)'],
-          }}
-          transition={{
-            duration: 2.2,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }}
-          style={{ width: sealSize, height: sealSize }}
-          className="absolute rounded-full wax-seal-emboss flex flex-col items-center justify-center p-2 shadow-2xl z-10 border border-[#a8272f]/60"
+        {/* Inner counter-rotating ring */}
+        <svg
+          width={inner}
+          height={inner}
+          viewBox="0 0 60 60"
+          className="animate-astrolabe-reverse"
         >
-          <div className="w-full h-full rounded-full border border-dashed border-[#faecc8]/40 flex flex-col items-center justify-center text-center">
-            <span className="text-[#faecc8] font-garamond font-black text-xl sm:text-2xl italic leading-none drop-shadow">
-              W
-            </span>
-            <span className="text-[7px] font-courier text-[#faecc8]/90 tracking-widest uppercase mt-0.5">
-              1890
-            </span>
-          </div>
-        </motion.div>
+          <circle
+            cx="30"
+            cy="30"
+            r="26"
+            fill="none"
+            stroke="#D6CFC2"
+            strokeWidth="1"
+            strokeDasharray="4 6"
+          />
+        </svg>
+
+        {/* Center Monogram Dot */}
+        <span className="absolute font-serif italic text-base text-[#181614] font-medium">
+          ✦
+        </span>
       </div>
 
-      {/* ===== VINTAGE TYPEWRITER STATUS PLACARD ===== */}
-      <div className="vintage-telegram-paper rounded px-6 py-3.5 max-w-sm border border-[#b08a44]/60 shadow-lg relative overflow-hidden">
-        {/* Subtle corner notches */}
-        <div className="absolute top-1 left-1 w-2 h-2 border-t border-l border-[#8c6228]" />
-        <div className="absolute top-1 right-1 w-2 h-2 border-t border-r border-[#8c6228]" />
-        <div className="absolute bottom-1 left-1 w-2 h-2 border-b border-l border-[#8c6228]" />
-        <div className="absolute bottom-1 right-1 w-2 h-2 border-b border-r border-[#8c6228]" />
-
-        <div className="flex items-center justify-center gap-2 mb-1">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#7d1d23] animate-pulse" />
-          <h4 className={`font-courier font-bold tracking-[0.2em] uppercase text-[#231916] ${textClass}`}>
-            {text}
-          </h4>
+      <div className="space-y-1">
+        <div className={`font-courier font-bold tracking-[0.25em] uppercase text-[#181614] ${textClass}`}>
+          {text}
         </div>
-
-        <p className={`font-garamond italic text-[#4a3525] leading-relaxed ${subClass}`}>
-          {subtext}
-          <span className="inline-block w-1.5 h-3 ml-1 bg-[#7d1d23] animate-typewriter-caret align-middle" />
-        </p>
+        {subtext && (
+          <p className={`font-serif italic text-[#6B655D] ${subClass}`}>
+            {subtext}
+          </p>
+        )}
       </div>
     </div>
   );
 
   if (fullScreen) {
     return (
-      <div className="fixed inset-0 z-[100] bg-[#0b0908]/95 backdrop-blur-md flex items-center justify-center p-4">
+      <div className="fixed inset-0 z-[100] bg-[#FBF9F5]/95 backdrop-blur-md flex items-center justify-center">
         {content}
       </div>
     );

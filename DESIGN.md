@@ -1,36 +1,40 @@
-# OneWishes — The Chronicle Archive Design System (Stitch Vintage)
+# OneWishes — The Atelier of Permanence (Design System)
 
 ## Brand Philosophy & Aesthetic Movement
-**Tactile Skeuomorphism & Curatorial Nostalgia**
-OneWishes is an eternal archival monument designed as an authentic late-19th/20th century archive. It rejects flat, sterile modern web abstractions in favor of tangible physical artifacts: aged tea-stained parchment, molten carmine beeswax seals, weathered brass brackets, typewriter strike-on letters, and authentic postal cancellation marks.
+**Quiet Editorial Luxury & Archival Permanence**
+OneWishes is a digital sanctuary built around artificial scarcity—where every wish costs something irreversible. Its aesthetic rejects noisy dark-mode templates and cluttered retro gimmicks in favor of a calm, sunlit museum monograph: **warm alabaster paper, crisp charcoal ink, fine architectural hairlines, and burnished gold accents**.
 
-## The Four Sacred Historical Epochs
-1. **1890s Victorian Wax-Sealed Epistle**: Deckled vellum paper, iron gall cursive ink, cracked molten carmine wax seals (`#7D1D23`).
-2. **1930s Western Union Telegram**: Manila ticker paper (`#F0E2C8`), monospaced capitalized strikes, punched edge ribbon holes, `STOP` dividers.
-3. **1950s Par Avion Transatlantic Airmail**: Iconic diagonal red & blue chevron piping (`#A62626` & `#1D3557`), airmail stamps, 3D flippable postcards.
-4. **1970s Instant Polaroid Film**: Classic thick white-bordered photo cards with chemical developing emulsion and handwritten ballpoint captions.
+---
 
-## Color Palette (Stitch Chronicle Master Palette)
-- **Base Canvas (Desk Oak & Darkroom Espresso)**: `#0B0908` / `#14100D`
-- **Primary Accent (Carmine Wax Seal)**: `#7D1D23` / `#A8272F`
-- **Secondary Accent (Weathered Bronze)**: `#7E561D` / `#8C6228`
-- **Tertiary Accent (Polished Antique Brass & Gold)**: `#C5A059` / `#B08A44`
-- **Paper Canvas (Aged Parchment & Vellum)**: `#F7F2E7` / `#EADBBE` / `#F0E2C8`
-- **Ink Tones (Iron Gall Sepia & Charred Black)**: `#231916` / `#3A2C24`
-- **Airmail Indigo & Crimson**: `#1D3557` & `#A62626`
+## Color Palette
+- **Primary Canvas (Warm Alabaster)**: `#FBF9F5`
+- **Secondary Surface (Gallery Linen)**: `#F3EFE6`
+- **Elevated Card Surface (Pure Vellum)**: `#FFFFFF`
+- **Contrast Monument Surface (Obsidian Ink)**: `#141311`
+- **Primary Ink (Charcoal Espresso)**: `#181614`
+- **Secondary Ink (Warm Stone)**: `#6B655D`
+- **Muted Ink (Ash)**: `#9B948B`
+- **Hairline Borders (Archival Rule)**: `#E4DDD0`
+- **Primary Accent (Burnished Gold)**: `#B5892E` (hover `#9A7222`)
+- **Soft Gold Wash**: `#F6EFE0`
+- **Crimson Seal Accent (Wax & Stamp)**: `#8C2323`
 
-## Typographic Hierarchy
-- **Narrative & Classical Manuscript Headings**: `EB Garamond` (weights 400, 500, italic cuts for emotional resonance)
-- **Mechanical Machine Strikes & Postal Metadata**: `Courier Prime` (fixed-width typewriter monospace)
-- **Modern Supporting Labels**: `Inter` / system sans-serif
+---
 
-## Component Specifications
-1. **Navbar**: Floating mahogany bureau capsule with rotating brass 35mm reel emblem, typewriter links, and audio synthesizer toggle.
-2. **Favicon & Logo**: Intricate vintage brass infinity signet crest impressed into carmine sealing wax.
-3. **Loading Screen**: Authentic darkroom developing bath with ticking analog clock and wax seal impression.
-4. **Keepsake Cards**: Double-bezel construction with physical brass corner brackets (`vintage-brass-bracket-*`) and postal cancellation postmarks.
-5. **Interactive Rituals**:
-   - Seal fracture sound & parchment unfold on letter click.
-   - 750Hz Morse code audio ticker on telegraph keys.
-   - 180° 3D card flip on airmail postcards.
-   - Chemical emulsion develop fade on instant photos.
+## Typography Hierarchy
+- **Display & Editorial Quotes**: `Fraunces` (Expressive high-contrast serif with graceful italic cuts for headlines and wish inscriptions)
+- **Interface & Long-Form Body**: `Inter` (Clean, balanced sans-serif with generous tracking for UI labels and forms)
+- **Ledger Metadata & Serial Codes**: `Courier Prime` (Fixed-width archival monospace for dates, remaining credits `3/3`, and registration numbers)
+
+---
+
+## Layout & Initial Page Architecture
+1. **Top Navigation Bar**: Floating frosted-alabaster header (`bg-[#FBF9F5]/85 backdrop-blur-md`) with crisp hairline border (`#E4DDD0`), minimalist geometric crest, editorial navigation links, subtle sound toggle, and dark obsidian citizen action pill.
+2. **Hero & Today's Worldwide Monument (Top of Page)**:
+   - Immediately anchors the homepage with Today's Date, Monument Status (`CLAIMED` / `OPEN`), and a **Museum Exhibition Plate** showcasing Today's Worldwide OneWish in clean split or centered layout with gallery-framed photography and recipient dedication.
+3. **The Scarcity Pillars**: Three numbered editorial columns (`01 / Three Lifetime Seals`, `02 / One Worldwide Day`, `03 / Permanent Ledger`) separated by fine archival hairlines.
+4. **The Inscription Atelier (2-Column Studio)**:
+   - **Left**: Clean composition form (Golden Wish vs. OneWish Date Monument, live date availability check, media specimen uploader, privacy toggle).
+   - **Right**: Live Paper Proof preview that renders the keepsake card in real time as the user composes.
+5. **Recent Public Keepsakes**: Curated preview grid of public wishes linking into `/gallery`.
+6. **Colophon Footer**: Serene `#F3EFE6` gallery linen footer with structured links and `admin@onewishes.com`.

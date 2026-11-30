@@ -9,7 +9,7 @@ import { JarLoader } from '@/components/JarLoader';
 import { WishLikeButton } from '@/components/WishLikeButton';
 import { WishMediaGallery } from '@/components/WishMediaGallery';
 import { sounds } from '@/lib/sounds';
-import { Sparkles, ArrowRight, Stamp } from 'lucide-react';
+import { Sparkles, ArrowRight } from 'lucide-react';
 
 export default function GoldenWishPage() {
   const params = useParams();
@@ -27,7 +27,6 @@ export default function GoldenWishPage() {
         const cleanUser = username?.toLowerCase().replace(/^@/, '') || '';
         if (!cleanUser) return;
         
-        // Find golden wishes sent TO this username or matching slug
         const { data, error } = await supabase
           .from('wishes')
           .select('*')
@@ -56,124 +55,101 @@ export default function GoldenWishPage() {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <JarLoader text="GOLDEN VAULT" subtext={`Unsealing 35mm Gold Roll for @${username}...`} size="md" />
+        <JarLoader text="GOLDEN WISH" subtext={`Opening Golden Wish for @${username}...`} size="md" />
       </div>
     );
   }
 
   if (!wish) {
     return (
-      <div className="py-32 text-center space-y-6 max-w-md mx-auto px-4">
-        <div className="w-16 h-16 mx-auto rounded-full bg-[#181310] border border-[#3a2c20] flex items-center justify-center text-[#c5a059] text-2xl font-garamond shadow-lg">
+      <div className="py-32 text-center space-y-5 max-w-md mx-auto px-4">
+        <div className="w-12 h-12 mx-auto rounded-full bg-[#F6EFE0] border border-[#DEC89A] flex items-center justify-center text-[#B5892E] font-serif text-lg">
           ✦
         </div>
-        <h1 className="font-garamond text-3xl sm:text-4xl italic text-[#f7f2e7]">Virgin Gold Roll</h1>
-        <p className="font-courier text-xs text-[#a89684] uppercase tracking-widest leading-relaxed">
-          The scribe @{username} has not yet had this 35mm Gold Roll exposed and inscribed.
+        <h1 className="font-serif text-3xl text-[#181614]">No Golden Wish Yet</h1>
+        <p className="text-xs text-[#6B655D] leading-relaxed">
+          @{username} has not yet received this Golden Wish keepsake.
         </p>
         <Link
           href="/"
-          className="inline-block px-8 py-3.5 bg-[#c5a059] hover:bg-[#d4b069] text-[#0b0908] font-courier font-bold uppercase tracking-widest text-xs transition-all shadow-md rounded"
+          className="inline-block px-7 py-3 bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] text-xs font-medium rounded-full transition-colors"
         >
-          Return to Chronicle
+          Return to Atelier
         </Link>
       </div>
     );
   }
 
   const formattedDate = wish.created_at
-    ? new Date(wish.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-    : 'HISTORIC ARCHIVE';
+    ? new Date(wish.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+    : 'PERMANENT ARCHIVE';
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 space-y-12">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 space-y-10">
       
-      {/* Header */}
       <div className="text-center space-y-2">
-        <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-[#16120e] border border-[#3a2c20] text-[10px] font-courier text-[#c5a059] uppercase tracking-[0.25em]">
-          <Sparkles className="w-3 h-3 text-[#c5a059]" />
-          <span>SACRED 35mm GOLD ROLL • EXPOSURE {countIndex + 1} OF 3</span>
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full atelier-gold-badge text-[10px] font-courier font-bold uppercase tracking-[0.2em]">
+          <Sparkles className="w-3 h-3" />
+          <span>GOLDEN WISH • SEAL {countIndex + 1} OF 3</span>
         </div>
-        <h1 className="font-garamond text-4xl sm:text-6xl italic text-[#f7f2e7]">
+        <h1 className="font-serif text-4xl sm:text-5xl text-[#181614]">
           The Golden Keepsake
         </h1>
-        <p className="text-[#a89684] font-courier tracking-widest uppercase text-xs">
-          Permanent Archival Keepsake • Lifetime Covenant
+        <p className="text-xs font-courier uppercase tracking-widest text-[#9B948B]">
+          {formattedDate}
         </p>
       </div>
       
-      {/* Museum-Grade Parchment Container */}
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="vintage-parchment rounded-sm p-6 sm:p-12 md:p-16 border border-[#c4a882] shadow-2xl relative space-y-8"
+        transition={{ duration: 0.45 }}
+        className="atelier-card rounded-2xl p-7 sm:p-12 md:p-14 space-y-8"
       >
-        {/* Brass Corner Accents */}
-        <div className="absolute top-3 left-3 w-4 h-4 vintage-brass-bracket-tl pointer-events-none" />
-        <div className="absolute top-3 right-3 w-4 h-4 vintage-brass-bracket-tr pointer-events-none" />
-        <div className="absolute bottom-3 left-3 w-4 h-4 vintage-brass-bracket-bl pointer-events-none" />
-        <div className="absolute bottom-3 right-3 w-4 h-4 vintage-brass-bracket-br pointer-events-none" />
-
-        {/* Card Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-[#d8c3a3] pb-6 gap-4">
+        <div className="flex flex-wrap items-center justify-between border-b border-[#E4DDD0] pb-6 gap-4">
           <div>
-            <span className="font-courier text-[10px] uppercase tracking-[0.25em] text-[#7d1d23] font-bold block">
-              35mm GOLD EMULSION • ARCHIVE CANISTER
+            <span className="font-courier text-[10px] uppercase tracking-[0.2em] text-[#B5892E] font-bold block">
+              LIFETIME COVENANT KEEPSAKE
             </span>
-            <Link href={`/${wish.to_username}`} className="font-garamond text-2xl sm:text-3xl italic font-bold text-[#231916] hover:text-[#7d1d23] transition-colors">
-              FOR: {wish.to_name.toUpperCase()} (@{wish.to_username})
+            <Link href={`/${wish.to_username}`} className="font-serif text-2xl sm:text-3xl text-[#181614] hover:text-[#B5892E] transition-colors">
+              For {wish.to_name} (@{wish.to_username})
             </Link>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="vintage-postmark text-[9px] hidden sm:block">
-              {formattedDate} • SACRED
-            </div>
-            <div className="w-12 h-12 rounded-full wax-seal-emboss flex items-center justify-center text-[#f7f2e7] font-garamond text-xl font-bold shadow-lg shrink-0">
-              ✦
-            </div>
+          <div className="w-10 h-10 rounded-full atelier-seal text-white flex items-center justify-center font-serif italic text-base shrink-0">
+            ✦
           </div>
         </div>
 
-        {/* Wish Quote */}
-        <div className="relative py-6 px-4 sm:px-8 my-4 bg-white/30 rounded border border-[#d8c3a3]/60 shadow-inner">
-          <span className="text-[#c5a059]/40 font-garamond text-8xl leading-none absolute -top-6 left-2 select-none">“</span>
-          <p className="font-garamond text-2xl sm:text-4xl text-[#231916] leading-[1.4] italic text-center font-normal relative z-10">
-            {wish.message}
+        <div className="py-4">
+          <p className="font-serif italic text-2xl sm:text-4xl text-[#181614] leading-[1.4] text-center font-normal">
+            “{wish.message}”
           </p>
-          <span className="text-[#c5a059]/40 font-garamond text-8xl leading-none absolute -bottom-14 right-2 select-none">”</span>
         </div>
 
-        {/* Polaroid Media Gallery */}
         {wish.media_url && (
-          <div className="polaroid-frame p-3 sm:p-5 rounded-sm max-w-xl mx-auto shadow-xl space-y-3">
-            <div className="overflow-hidden rounded-sm border border-[#d6c7b2]">
+          <div className="bg-[#F3EFE6] p-3 sm:p-4 rounded-2xl border border-[#E4DDD0] max-w-xl mx-auto">
+            <div className="overflow-hidden rounded-xl border border-[#E4DDD0] bg-white">
               <WishMediaGallery mediaUrl={wish.media_url} mediaType={wish.media_type} />
-            </div>
-            <div className="text-center font-courier text-[10px] text-[#7a6453] tracking-widest uppercase">
-              ✦ 35mm GOLD FILM SPECIMEN • PERMANENT EMULSION ✦
             </div>
           </div>
         )}
 
-        {/* Footer */}
-        <div className="pt-6 border-t border-[#d8c3a3] flex flex-col sm:flex-row items-center justify-between gap-4">
-          <Link href={`/${wish.sender_username}`} className="font-courier text-xs text-[#523d2f] uppercase hover:text-[#7d1d23] transition-colors">
-            INSCRIBED & SEALED BY: <strong className="text-[#7d1d23]">@{wish.sender_username}</strong>
+        <div className="pt-6 border-t border-[#E4DDD0] flex flex-col sm:flex-row items-center justify-between gap-4">
+          <Link href={`/${wish.sender_username}`} className="text-sm text-[#6B655D] hover:text-[#181614] transition-colors">
+            Sealed by <strong className="text-[#181614] font-medium">@{wish.sender_username}</strong>
           </Link>
           <WishLikeButton wishId={wish.id} initialLikes={wish.likes_count} showText />
         </div>
       </motion.div>
 
-      {/* Return & Inscribe CTA */}
-      <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+      <div className="flex justify-center pt-2">
         <Link
           href={`/${wish.to_username}`}
-          className="inline-flex items-center gap-2 px-8 py-3.5 border border-[#3a2c20] hover:border-[#c5a059] text-[#f7f2e7] font-courier font-bold text-xs uppercase tracking-widest transition-colors w-full sm:w-auto justify-center bg-[#14100d] rounded"
+          className="inline-flex items-center gap-2 px-7 py-3 bg-white border border-[#E4DDD0] hover:border-[#B5892E] text-[#181614] text-xs font-medium rounded-full transition-colors shadow-sm"
         >
-          <span>VIEW @{wish.to_username}'S FULL FOLIO</span>
-          <ArrowRight className="w-4 h-4 text-[#c5a059]" />
+          <span>View @{wish.to_username}’s Full Folio</span>
+          <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>
     </div>

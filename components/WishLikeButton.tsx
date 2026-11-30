@@ -126,49 +126,49 @@ export const WishLikeButton: React.FC<WishLikeButtonProps> = ({
         disabled={loading}
         title={hasLiked ? 'You loved this wish' : 'Sign in to love this wish'}
         className={`flex items-center gap-1.5 transition-all group ${
-          hasLiked ? 'text-[#e5c07b] scale-105 drop-shadow-[0_0_8px_rgba(212,175,55,0.6)]' : 'text-[#b5afa6] hover:text-[#f5f2eb]'
+          hasLiked ? 'text-[#8C2323]' : 'text-[#6B655D] hover:text-[#181614]'
         } ${className}`}
       >
         <Heart
-          className={`w-4 h-4 transition-transform group-hover:scale-125 ${
-            hasLiked ? 'fill-current text-[#d4af37]' : 'fill-none'
+          className={`w-4 h-4 transition-transform group-hover:scale-110 ${
+            hasLiked ? 'fill-current text-[#8C2323]' : 'fill-none'
           }`}
         />
-        <span className="font-mono text-xs font-bold">{likes}</span>
-        {showText && <span className="text-[10px] uppercase tracking-wider ml-0.5">{hasLiked ? 'Loved' : 'Love'}</span>}
+        <span className="font-courier text-xs font-bold">{likes}</span>
+        {showText && <span className="text-[11px] font-medium ml-0.5">{hasLiked ? 'Loved' : 'Love'}</span>}
       </button>
 
       {/* Sign In Prompt Overlay Modal if not logged in */}
       {showSignInPrompt && (
         <div 
           onClick={(e) => { e.stopPropagation(); setShowSignInPrompt(false); }}
-          className="fixed inset-0 z-[120] bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-[120] bg-[#181614]/50 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <div 
             onClick={(e) => e.stopPropagation()}
-            className="max-w-sm w-full bg-[#09090c] border border-[#d4af37]/30 p-6 text-center space-y-4 shadow-[0_0_40px_rgba(0,0,0,0.9)] animate-in fade-in zoom-in-95 duration-200 rounded-sm"
+            className="max-w-sm w-full bg-[#FBF9F5] border border-[#E4DDD0] p-7 text-center space-y-5 shadow-2xl rounded-2xl"
           >
-            <div className="w-12 h-12 mx-auto rounded-full bg-[#14120e] border border-[#d4af37]/40 flex items-center justify-center text-[#e5c07b] shadow-[0_0_16px_rgba(212,175,55,0.3)]">
-              <Heart className="w-6 h-6 fill-current text-[#d4af37]" />
+            <div className="w-12 h-12 mx-auto rounded-full bg-[#F6EFE0] border border-[#DEC89A] flex items-center justify-center text-[#B5892E]">
+              <Heart className="w-5 h-5 fill-current text-[#8C2323]" />
             </div>
-            <div className="space-y-1">
-              <h3 className="font-serif text-lg font-bold text-[#f5f2eb] uppercase tracking-wide">
+            <div className="space-y-1.5">
+              <h3 className="font-serif text-xl font-medium text-[#181614]">
                 Sign In to Love Wishes
               </h3>
-              <p className="text-xs text-[#b5afa6] leading-relaxed">
-                Every wish is rare and personal. Sign in with Google to seal your love on this wish.
+              <p className="text-xs text-[#6B655D] leading-relaxed">
+                Every wish is rare and personal. Sign in with Google to record your appreciation.
               </p>
             </div>
-            <div className="pt-2 flex flex-col gap-2">
+            <div className="pt-1 flex flex-col gap-2">
               <button
                 onClick={handleSignIn}
-                className="w-full py-3 bg-gradient-to-r from-[#d4af37] via-[#e5c07b] to-[#b38728] text-[#050505] font-bold text-xs uppercase tracking-widest transition-all shadow-[0_0_16px_rgba(212,175,55,0.3)] hover:opacity-95 rounded-sm"
+                className="w-full py-3 rounded-full bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] font-medium text-xs tracking-wide transition-all shadow-sm"
               >
                 Sign In with Google
               </button>
               <button
                 onClick={() => setShowSignInPrompt(false)}
-                className="w-full py-2 text-[11px] text-[#7a756f] hover:text-[#f5f2eb] font-bold uppercase tracking-wider transition-colors"
+                className="w-full py-2 text-xs text-[#6B655D] hover:text-[#181614] font-medium transition-colors"
               >
                 Cancel
               </button>

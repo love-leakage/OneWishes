@@ -110,7 +110,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteNameSchema) }}
         />
       </head>
-      <body className="bg-[#050505] text-[#f5f2eb] flex flex-col min-h-screen selection:bg-[#d4af37] selection:text-[#050505]">
+      <body className="bg-[#FBF9F5] text-[#181614] flex flex-col min-h-screen selection:bg-[#B5892E] selection:text-white antialiased">
         <AuthGuard>
           <Navbar />
           <main className="flex-1">

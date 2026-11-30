@@ -12,19 +12,23 @@
 
   html {
     scroll-behavior: smooth;
-    background-color: #0b0908;
-    color-scheme: dark;
+    background-color: #FBF9F5;
+    color-scheme: light;
   }
 
   body {
-    background-color: #0b0908;
-    color: #f5f0e6;
-    @apply font-sans min-h-screen antialiased selection:bg-[#c5a059] selection:text-[#0b0908];
+    background-color: #FBF9F5;
+    color: #181614;
+    @apply font-sans min-h-screen antialiased selection:bg-[#B5892E] selection:text-white;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     overflow-x: clip;
   }
+}
+
+.font-serif {
+  font-family: var(--font-fraunces), 'EB Garamond', Georgia, serif;
 }
 
 .font-garamond {
@@ -35,322 +39,76 @@
   font-family: 'Courier Prime', 'Courier New', monospace;
 }
 
-/* Antique Scrollbar */
+/* Refined Alabaster Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #0b0908;
+  background: #FBF9F5;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2a221d;
-  border-radius: 3px;
-  border: 1px solid #4a3a2d;
+  background: #D6CFC2;
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #c5a059;
-  box-shadow: 0 0 10px rgba(197, 160, 89, 0.6);
+  background: #B5892E;
 }
 
-/* GPU Hardware-Accelerated Marquee Animations */
-@keyframes marquee-left {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-50%, 0, 0); }
+/* Atelier Paper & Gallery Elevation */
+.atelier-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E4DDD0;
+  box-shadow:
+    0 1px 2px rgba(24, 22, 20, 0.03),
+    0 12px 32px -12px rgba(24, 22, 20, 0.08);
 }
 
-@keyframes marquee-right {
-  0% { transform: translate3d(-50%, 0, 0); }
-  100% { transform: translate3d(0, 0, 0); }
+.atelier-linen {
+  background-color: #F3EFE6;
+  border: 1px solid #E4DDD0;
 }
 
-.animate-marquee-left {
-  animation: marquee-left 34s linear infinite;
-  will-change: transform;
+.atelier-monument {
+  background-color: #141311;
+  color: #FBF9F5;
+  border: 1px solid #2B2824;
+  box-shadow: 0 24px 60px -18px rgba(20, 19, 17, 0.25);
 }
 
-.animate-marquee-right {
-  animation: marquee-right 38s linear infinite;
-  will-change: transform;
+.atelier-seal {
+  background: linear-gradient(135deg, #A12B2B 0%, #8C2323 65%, #6A1717 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.3),
+    0 6px 16px -4px rgba(140, 35, 35, 0.35);
 }
 
-/* Motion Graphics Keyframes */
-@keyframes gold-pulse {
-  0%, 100% {
-    opacity: 0.35;
-    transform: scale(0.98);
-  }
-  50% {
-    opacity: 0.75;
-    transform: scale(1.04);
-  }
+.atelier-gold-badge {
+  background: linear-gradient(135deg, #F6EFE0 0%, #EFE2C4 100%);
+  border: 1px solid #DEC89A;
+  color: #7D5B16;
 }
 
-@keyframes float-gentle {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-.animate-gold-pulse {
-  animation: gold-pulse 3.5s ease-in-out infinite;
-}
-
-.animate-float {
-  animation: float-gentle 4s ease-in-out infinite;
-}
-
-/* Luxury Typography Gradients */
-.text-gradient-gold {
-  background: linear-gradient(135deg, #fdfbf7 0%, #e5c07b 40%, #c5a059 75%, #8c6228 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.text-gradient-silver {
-  background: linear-gradient(135deg, #ffffff 0%, #d8d8d8 50%, #999999 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* Museum Vignette Layering */
-.vignette-radial {
-  background: radial-gradient(circle at 50% 30%, transparent 40%, rgba(11, 9, 8, 0.85) 90%, #0b0908 100%);
-}
-
-.ambient-aurora {
-  background: radial-gradient(circle at 50% 0%, rgba(197, 160, 89, 0.12) 0%, rgba(125, 29, 35, 0.08) 35%, transparent 70%);
-}
-
-/* =========================================================================
-   HISTORICAL ERAS OF WISHING — GOOGLE STITCH DESIGN SYSTEM SPECIFICATION
-   ========================================================================= */
-
-/* 1. 1890s Carmine Wax Seal & Envelope Animations */
-@keyframes wax-fracture {
-  0% { transform: scale(1) rotate(0deg); filter: brightness(1); }
-  30% { transform: scale(1.08) rotate(-4deg); filter: brightness(1.2); }
-  60% { transform: scale(0.94) rotate(3deg); opacity: 0.85; }
-  100% { transform: scale(1.02) rotate(0deg); opacity: 1; }
-}
-
-.animate-wax-crack {
-  animation: wax-fracture 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-}
-
-.wax-seal-emboss {
-  background: radial-gradient(circle at 35% 30%, #a8272f 0%, #7d1d23 60%, #4a0f13 100%);
-  box-shadow: 
-    inset 1px 1px 2px rgba(255, 255, 255, 0.4),
-    inset -1px -1px 3px rgba(0, 0, 0, 0.6),
-    0 8px 18px rgba(35, 25, 22, 0.6),
-    0 2px 4px rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(168, 39, 47, 0.5);
-}
-
-/* 2. 1930s Western Union Telegram & Morse Signals */
-@keyframes morse-pulse {
-  0%, 100% {
-    opacity: 0.2;
-    transform: scale(0.95);
-    box-shadow: 0 0 0 rgba(197, 160, 89, 0);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.15);
-    box-shadow: 0 0 12px rgba(197, 160, 89, 0.8);
-  }
-}
-
-.animate-morse-signal {
-  animation: morse-pulse 1.2s ease-in-out infinite;
-}
-
-.vintage-telegram-paper {
-  background-color: #f2e6cb;
-  color: #241c18;
-  background-image: 
-    radial-gradient(#d3c2a0 0.75px, transparent 0.75px),
-    radial-gradient(#e4d6b8 0.75px, #f2e6cb 0.75px);
-  background-size: 20px 20px;
-  background-position: 0 0, 10px 10px;
-  box-shadow: 
-    0 18px 45px -10px rgba(0, 0, 0, 0.8),
-    0 3px 10px rgba(0, 0, 0, 0.35),
-    inset 0 0 35px rgba(160, 126, 75, 0.2);
-  border: 1px solid rgba(176, 138, 68, 0.5);
-}
-
-/* Telegram punched ticker strip side holes */
-.punched-ticker-edge {
-  background-image: radial-gradient(circle, #0b0908 4px, transparent 4.5px);
-  background-size: 16px 20px;
-  background-repeat: repeat-y;
-}
-
-/* 3. 1950s Par Avion Airmail Chevron Border & 3D Postcard Flip */
-.par-avion-chevrons {
-  background: repeating-linear-gradient(
-    135deg,
-    #a62626,
-    #a62626 14px,
-    #f8f4ec 14px,
-    #f8f4ec 20px,
-    #1d3557 20px,
-    #1d3557 34px,
-    #f8f4ec 34px,
-    #f8f4ec 40px
-  );
-}
-
-.perspective-1000 {
-  perspective: 1200px;
-}
-
-.preserve-3d {
-  transform-style: preserve-3d;
-}
-
-.backface-hidden {
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
-.rotate-y-180 {
-  transform: rotateY(180deg);
-}
-
-/* 4. 1970s Instant Polaroid Chemical Emulsion Develop Animation */
-@keyframes polaroid-chemical-develop {
-  0% {
-    filter: brightness(0.12) contrast(1.8) sepia(1) hue-rotate(190deg) blur(3px);
-    opacity: 0.85;
-  }
-  35% {
-    filter: brightness(0.4) contrast(1.4) sepia(0.8) hue-rotate(90deg) blur(1.5px);
-    opacity: 0.92;
-  }
-  70% {
-    filter: brightness(0.85) contrast(1.15) sepia(0.4) hue-rotate(20deg) blur(0.5px);
-    opacity: 0.97;
-  }
-  100% {
-    filter: brightness(1) contrast(1.05) sepia(0.2) hue-rotate(0deg) blur(0px);
-    opacity: 1;
-  }
-}
-
-.animate-polaroid-develop {
-  animation: polaroid-chemical-develop 3.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-}
-
-.polaroid-frame {
-  background: #fbf9f4;
-  box-shadow: 
-    0 16px 38px -8px rgba(0, 0, 0, 0.75),
-    0 4px 12px rgba(0, 0, 0, 0.35),
-    inset 0 0 12px rgba(180, 150, 110, 0.15);
-  border: 1px solid rgba(220, 205, 185, 0.8);
-}
-
-/* 5. Analog Film Projector Flicker */
-@keyframes film-projector-flicker {
-  0%, 100% { opacity: 0.97; filter: contrast(1.02) brightness(1); }
-  22% { opacity: 0.88; filter: contrast(1.08) brightness(1.06); }
-  45% { opacity: 0.98; filter: contrast(1.01) brightness(0.96); }
-  71% { opacity: 0.91; filter: contrast(1.05) brightness(1.03); }
-  89% { opacity: 0.99; filter: contrast(1) brightness(1); }
-}
-
-.animate-film-flicker {
-  animation: film-projector-flicker 0.28s infinite alternate;
-}
-
-/* 6. 35mm Film Reel Rotations */
-@keyframes reel-rotation {
+/* Slow Astrolabe Rotation for Loader */
+@keyframes astrolabe-spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
-.animate-reel-spin {
-  animation: reel-rotation 22s linear infinite;
-  transform-origin: center center;
+@keyframes astrolabe-spin-reverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
 }
 
-.animate-reel-spin-reverse {
-  animation: reel-rotation 28s linear infinite reverse;
-  transform-origin: center center;
+.animate-astrolabe {
+  animation: astrolabe-spin 14s linear infinite;
 }
 
-/* 7. Typewriter Caret Blink */
-@keyframes typewriter-caret-blink {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
+.animate-astrolabe-reverse {
+  animation: astrolabe-spin-reverse 20s linear infinite;
 }
 
-.animate-typewriter-caret {
-  animation: typewriter-caret-blink 0.85s steps(1) infinite;
-}
-
-/* 8. Postal Rubber Stamp Impact */
-@keyframes stamp-press-impact {
-  0% { transform: scale(1.6) rotate(-15deg); opacity: 0; }
-  65% { transform: scale(0.95) rotate(-6deg); opacity: 0.95; }
-  100% { transform: scale(1) rotate(-8deg); opacity: 0.88; }
-}
-
-.animate-stamp-impact {
-  animation: stamp-press-impact 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-}
-
-/* 9. Vintage Parchment Texture */
-.vintage-parchment {
-  background-color: #f7f2e7;
-  color: #231916;
-  background-image: 
-    radial-gradient(#d6c7b2 0.75px, transparent 0.75px),
-    radial-gradient(#e3d7c5 0.75px, #f7f2e7 0.75px);
-  background-size: 28px 28px;
-  background-position: 0 0, 14px 14px;
-  box-shadow: 
-    0 25px 70px -15px rgba(0, 0, 0, 0.9),
-    0 4px 14px rgba(0, 0, 0, 0.4),
-    inset 0 0 45px rgba(184, 145, 96, 0.18);
-  border: 1px solid rgba(196, 168, 130, 0.6);
-}
-
-/* 10. Vintage Postal Cancellation Postmark Stamp */
-.vintage-postmark {
-  border: 1.5px solid #a62626;
-  border-radius: 9999px;
-  color: #a62626;
-  font-family: 'Courier Prime', monospace;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  padding: 6px 14px;
-  transform: rotate(-8deg);
-  opacity: 0.88;
-  user-select: none;
-  box-shadow: inset 0 0 0 1px rgba(166, 38, 38, 0.2);
-}
-
-/* 11. Brass Corner Accents for Physical Framing */
-.vintage-brass-bracket-tl {
-  border-top: 2px solid #c5a059;
-  border-left: 2px solid #c5a059;
-}
-.vintage-brass-bracket-tr {
-  border-top: 2px solid #c5a059;
-  border-right: 2px solid #c5a059;
-}
-.vintage-brass-bracket-bl {
-  border-bottom: 2px solid #c5a059;
-  border-left: 2px solid #c5a059;
-}
-.vintage-brass-bracket-br {
-  border-bottom: 2px solid #c5a059;
-  border-right: 2px solid #c5a059;
+/* Subtle archival dot texture */
+.atelier-paper-dots {
+  background-image: radial-gradient(#DED7C8 0.75px, transparent 0.75px);
+  background-size: 24px 24px;
 }

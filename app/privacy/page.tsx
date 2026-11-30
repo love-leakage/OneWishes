@@ -9,21 +9,21 @@ export const metadata = {
 export default function PrivacyPolicy() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20 space-y-10">
-      <div className="space-y-4 border-b border-[#1a1d1b] pb-8">
-        <Link href="/" className="text-xs uppercase font-bold tracking-widest text-[#e5c07b] hover:text-[#f5f2eb]">
-          ← Back to OneWishes
+      <div className="space-y-3 border-b border-[#E4DDD0] pb-8">
+        <Link href="/" className="text-xs font-medium text-[#B5892E] hover:text-[#181614] transition-colors">
+          ← Back to Atelier
         </Link>
-        <h1 className="font-serif text-4xl sm:text-5xl font-bold uppercase tracking-tight text-[#f5f2eb]">
+        <h1 className="font-serif text-4xl sm:text-5xl text-[#181614]">
           Privacy Policy
         </h1>
-        <p className="text-xs uppercase tracking-widest text-[#a1b0a8]">
-          Last Updated: October 2024
+        <p className="font-courier text-xs uppercase tracking-widest text-[#9B948B]">
+          Last Updated: November 2026
         </p>
       </div>
 
-      <div className="space-y-8 text-sm leading-relaxed text-[#c6d4cc]">
-        <section className="space-y-3">
-          <h2 className="font-serif text-xl font-bold uppercase tracking-wider text-[#f3eee3]">
+      <div className="space-y-8 text-sm leading-relaxed text-[#6B655D]">
+        <section className="space-y-2.5">
+          <h2 className="font-serif text-xl text-[#181614]">
             1. Information We Collect
           </h2>
           <p>
@@ -31,13 +31,11 @@ export default function PrivacyPolicy() {
           </p>
         </section>
 
-        <section className="space-y-3">
-          <h2 className="font-serif text-xl font-bold uppercase tracking-wider text-[#f3eee3]">
+        <section className="space-y-2.5">
+          <h2 className="font-serif text-xl text-[#181614]">
             2. How We Use Information
           </h2>
-          <p>
-            We use your information exclusively to:
-          </p>
+          <p>We use your information exclusively to:</p>
           <ul className="list-disc list-inside space-y-1 pl-2">
             <li>Authenticate your account and maintain secure sessions.</li>
             <li>Enforce scarcity rules (1 permanent username per user, lifetime Golden Wish limits).</li>
@@ -45,22 +43,24 @@ export default function PrivacyPolicy() {
           </ul>
         </section>
 
-        <section className="space-y-3">
-          <h2 className="font-serif text-xl font-bold uppercase tracking-wider text-[#f3eee3]">
+        <section className="space-y-2.5">
+          <h2 className="font-serif text-xl text-[#181614]">
             3. Data Sharing & Third Parties
           </h2>
           <p>
-            We do not sell, rent, or trade your personal data. Authentication and database management are powered securely by Supabase.
+            We do not sell, rent, or trade your personal data.
           </p>
         </section>
 
-        <section className="space-y-3">
-          <h2 className="font-serif text-xl font-bold uppercase tracking-wider text-[#f3eee3]">
+        <section className="space-y-2.5">
+          <h2 className="font-serif text-xl text-[#181614]">
             4. Contact Us
           </h2>
           <p>
-            If you have questions about this policy or your account data, please reach out to us at{' '}
-            <span className="text-[#f3eee3] font-bold">support@onewishes.com</span>.
+            If you have questions regarding your privacy or wish to request data deletion, please contact us at{' '}
+            <a href="mailto:admin@onewishes.com" className="text-[#181614] underline hover:text-[#B5892E]">
+              admin@onewishes.com
+            </a>.
           </p>
         </section>
       </div>
