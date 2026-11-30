@@ -14,7 +14,7 @@ export default function ContactPage() {
     message: '',
   });
 
-  const email = 'admin@onewishes.com';
+  const email = 'welcome@onewishes.com';
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(email);
