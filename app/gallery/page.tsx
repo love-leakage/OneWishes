@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { Search, RefreshCw, AlertCircle, ArrowRight } from 'lucide-react';
 import { JarLoader } from '@/components/JarLoader';
 import { WishLikeButton } from '@/components/WishLikeButton';
+import { AdminDeleteWishButton } from '@/components/AdminDeleteWishButton';
 import { ImageParticleDispersion } from '@/components/ImageParticleDispersion';
 import { sounds } from '@/lib/sounds';
 
@@ -296,6 +297,14 @@ export default function GalleryPage() {
                     By <strong className="text-[#181614] font-medium">{w.from_name || `@${w.sender_username}`}</strong>
                   </span>
                   <div className="flex items-center gap-3 shrink-0">
+                    <AdminDeleteWishButton
+                      wishId={w.id}
+                      mediaUrl={w.media_url}
+                      compact
+                      onDeleted={(deletedId) =>
+                        setWishes((prev) => prev.filter((item) => item.id !== deletedId))
+                      }
+                    />
                     <WishLikeButton wishId={w.id} initialLikes={w.likes_count} />
                     <Link
                       href={wishHref}

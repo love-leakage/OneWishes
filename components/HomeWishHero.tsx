@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowDown, Check, Share2, Sparkles } from 'lucide-react';
 import { WishLikeButton } from '@/components/WishLikeButton';
+import { AdminDeleteWishButton } from '@/components/AdminDeleteWishButton';
 import { sounds } from '@/lib/sounds';
 
 interface PhotoParticle {
@@ -760,6 +761,10 @@ export function HomeWishHero({
                   <span>Open Folio</span>
                   <ArrowRight className="w-3 h-3" />
                 </Link>
+              )}
+
+              {wish?.id && (
+                <AdminDeleteWishButton wishId={wish.id} mediaUrl={wish.media_url} redirectTo="/" />
               )}
             </div>
           </div>

@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { Share2, ArrowRight, Check } from 'lucide-react';
 import { JarLoader } from '@/components/JarLoader';
 import { WishLikeButton } from '@/components/WishLikeButton';
+import { AdminDeleteWishButton } from '@/components/AdminDeleteWishButton';
 import { WishMediaGallery } from '@/components/WishMediaGallery';
 import { ParticleDispersion } from '@/components/ParticleDispersion';
 import { sounds } from '@/lib/sounds';
@@ -168,7 +169,10 @@ export default function ViewWishPage() {
           <div className="text-sm text-[#6B655D]">
             Sealed by <strong className="text-[#181614] font-medium">{wish.from_name || `@${wish.sender_username}`}</strong>
           </div>
-          <WishLikeButton wishId={wish.id} initialLikes={wish.likes_count} showText />
+          <div className="flex items-center gap-3">
+            <AdminDeleteWishButton wishId={wish.id} mediaUrl={wish.media_url} redirectTo="/gallery" />
+            <WishLikeButton wishId={wish.id} initialLikes={wish.likes_count} showText />
+          </div>
         </div>
         </div>
       </ParticleDispersion>

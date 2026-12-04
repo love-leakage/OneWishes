@@ -8,6 +8,7 @@ import { Instagram, Share2, Check, MessageCircle, Send, Sparkles, ArrowRight } f
 import { motion } from 'framer-motion';
 import { JarLoader } from '@/components/JarLoader';
 import { WishLikeButton } from '@/components/WishLikeButton';
+import { AdminDeleteWishButton } from '@/components/AdminDeleteWishButton';
 import { WishMediaGallery } from '@/components/WishMediaGallery';
 import { ParticleDispersion } from '@/components/ParticleDispersion';
 import { sounds } from '@/lib/sounds';
@@ -274,7 +275,10 @@ export default function DynamicRootPage() {
             <Link href={`/${onewish.sender_username}`} className="text-sm text-[#6B655D] hover:text-[#181614] transition-colors">
               Sealed by <strong className="text-[#181614] font-medium">@{onewish.sender_username}</strong>
             </Link>
-            <WishLikeButton wishId={onewish.id} initialLikes={onewish.likes_count} showText />
+            <div className="flex items-center gap-3">
+              <AdminDeleteWishButton wishId={onewish.id} mediaUrl={onewish.media_url} redirectTo="/" />
+              <WishLikeButton wishId={onewish.id} initialLikes={onewish.likes_count} showText />
+            </div>
           </div>
           </div>
         </ParticleDispersion>
@@ -511,6 +515,15 @@ export default function DynamicRootPage() {
                       {activeTab === 'received' ? `From @${w.sender_username}` : `To @${w.to_username || w.to_name || 'Recipient'}`}
                     </span>
                     <div className="flex items-center gap-3 shrink-0">
+                      <AdminDeleteWishButton
+                        wishId={w.id}
+                        mediaUrl={w.media_url}
+                        compact
+                        onDeleted={(deletedId) => {
+                          setReceivedWishes((prev) => prev.filter((item) => item.id !== deletedId));
+                          setSentWishes((prev) => prev.filter((item) => item.id !== deletedId));
+                        }}
+                      />
                       <WishLikeButton wishId={w.id} initialLikes={w.likes_count} />
                       <Link
                         href={wishHref}

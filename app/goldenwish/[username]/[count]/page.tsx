@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
 import { JarLoader } from '@/components/JarLoader';
 import { WishLikeButton } from '@/components/WishLikeButton';
+import { AdminDeleteWishButton } from '@/components/AdminDeleteWishButton';
 import { WishMediaGallery } from '@/components/WishMediaGallery';
 import { ParticleDispersion } from '@/components/ParticleDispersion';
 import { sounds } from '@/lib/sounds';
@@ -133,7 +134,10 @@ export default function GoldenWishPage() {
           <Link href={`/${wish.sender_username}`} className="text-sm text-[#6B655D] hover:text-[#181614] transition-colors">
             Sealed by <strong className="text-[#181614] font-medium">@{wish.sender_username}</strong>
           </Link>
-          <WishLikeButton wishId={wish.id} initialLikes={wish.likes_count} showText />
+          <div className="flex items-center gap-3">
+            <AdminDeleteWishButton wishId={wish.id} mediaUrl={wish.media_url} redirectTo="/gallery" />
+            <WishLikeButton wishId={wish.id} initialLikes={wish.likes_count} showText />
+          </div>
         </div>
         </div>
       </ParticleDispersion>
