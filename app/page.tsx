@@ -2,16 +2,13 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { 
-  ArrowRight, X, Upload, Loader2, Sparkles, 
-  CheckCircle2, Calendar, Share2, Check, Send, Eye, Lock, Globe
+  ArrowRight, X, Upload, Loader2, 
+  CheckCircle2, Calendar, Send, Eye, Lock, Globe
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { WishLikeButton } from '@/components/WishLikeButton';
-import { WishMediaGallery } from '@/components/WishMediaGallery';
-import { ParticleDispersion } from '@/components/ParticleDispersion';
 import { ImageParticleDispersion } from '@/components/ImageParticleDispersion';
+import { HomeWishHero } from '@/components/HomeWishHero';
 import { sounds } from '@/lib/sounds';
 import { compressMedia, formatBytes } from '@/lib/compressMedia';
 
@@ -53,7 +50,6 @@ export default function HomePage() {
   const [fromName, setFromName] = useState('');
   const [mediaList, setMediaList] = useState<MediaPreview[]>([]);
   const [privacy, setPrivacy] = useState<'public' | 'private'>('public');
-  const [copiedSpotlight, setCopiedSpotlight] = useState(false);
 
   const getLocalDateString = () => {
     const d = new Date();
@@ -241,17 +237,6 @@ export default function HomePage() {
   const scrollToStudio = () => {
     sounds.playChime();
     document.getElementById('inscription-studio')?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const handleCopySpotlight = () => {
-    if (typeof window === 'undefined') return;
-    const url = todayOnewish?.slug
-      ? `${window.location.origin}/w/${todayOnewish.slug}`
-      : `${window.location.origin}/${getLocalDateString()}`;
-    navigator.clipboard.writeText(url);
-    sounds.playChime();
-    setCopiedSpotlight(true);
-    setTimeout(() => setCopiedSpotlight(false), 2200);
   };
 
   // Ultra-Fast Direct Presigned & Edge Media Upload (Single File Only)
@@ -475,6 +460,10 @@ export default function HomePage() {
   });
 
   const spotlightMediaUrl = extractFirstMedia(todayOnewish?.media_url);
+  const spotlightIsVideo = !!(
+    spotlightMediaUrl &&
+    (todayOnewish?.media_type === 'video' || spotlightMediaUrl.match(/\.(mp4|webm|mov|ogg)$/i))
+  );
   const goldenRemaining = typeof currentUserProfile?.golden_used === 'number'
     ? Math.max(0, 3 - currentUserProfile.golden_used)
     : 3;
@@ -483,135 +472,15 @@ export default function HomePage() {
     <div className="min-h-screen bg-[#FBF9F5] text-[#181614] pb-20">
       
       {/* =====================================================================
-          SECTION 1: EDITORIAL MASTHEAD & TODAY'S WORLDWIDE MONUMENT
+          SECTION 1: FULL-VIEWPORT HOME WISH HERO (SLOW-MOTION BUTTERFLY PARTICLE DISPERSION)
          ===================================================================== */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-16 space-y-10">
-        
-        {/* Top Masthead Bar */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#E4DDD0] pb-8">
-          <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F3EFE6] border border-[#E4DDD0] text-[11px] font-courier uppercase tracking-[0.2em] text-[#6B655D]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#B5892E]" />
-              <span>Worldwide Monument • {todayFormatted}</span>
-            </div>
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-[#181614] leading-[1.08]">
-              A wish worth sending, <br className="hidden sm:block" />
-              <span className="italic text-[#B5892E]">sealed in scarcity.</span>
-            </h1>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <button
-              onClick={scrollToStudio}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] text-xs font-medium tracking-wide transition-all shadow-sm"
-            >
-              <span>Inscribe a Wish</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-            <Link
-              href="/gallery"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white border border-[#E4DDD0] hover:border-[#B5892E] text-[#181614] text-xs font-medium transition-colors"
-            >
-              <span>Browse Archive</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Today's Featured Monument Exhibition Plate */}
-        <ParticleDispersion intensity="subtle">
-          <div className="atelier-card rounded-2xl overflow-hidden">
-          <div className={`grid grid-cols-1 ${spotlightMediaUrl ? 'lg:grid-cols-12' : ''}`}>
-            
-            {/* Left / Main Text Column */}
-            <div className={`${spotlightMediaUrl ? 'lg:col-span-7' : ''} p-7 sm:p-10 lg:p-14 flex flex-col justify-between space-y-8`}>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DDD0] pb-5">
-                <div className="space-y-1">
-                  <span className="font-courier text-[10px] uppercase tracking-[0.22em] text-[#B5892E] font-bold block">
-                    {todayOnewish?.tier === 'onewish' ? 'TODAY’S WORLDWIDE ONEWISH' : 'FEATURED ARCHIVAL KEEPSAKE'}
-                  </span>
-                  <h2 className="font-serif text-2xl sm:text-3xl text-[#181614]">
-                    For {todayOnewish?.to_name || 'Someone Extraordinary'}
-                    {todayOnewish?.to_username && (
-                      <Link href={`/${todayOnewish.to_username}`} className="text-[#6B655D] hover:text-[#B5892E] text-lg ml-2 font-normal transition-colors">
-                        @{todayOnewish.to_username}
-                      </Link>
-                    )}
-                  </h2>
-                </div>
-
-                <span className="px-3 py-1 rounded-full atelier-gold-badge font-courier text-[10px] font-bold uppercase tracking-widest">
-                  ✦ Permanent Record
-                </span>
-              </div>
-
-              {/* Wish Message */}
-              <div className="py-2">
-                <p className="font-serif italic text-2xl sm:text-3xl lg:text-4xl text-[#181614] leading-[1.35] font-normal">
-                  “{todayOnewish?.message || 'May the rarest words you receive today outlive every fleeting notification.'}”
-                </p>
-              </div>
-
-              {/* Footer Attribution & Actions */}
-              <div className="pt-6 border-t border-[#E4DDD0] flex flex-wrap items-center justify-between gap-4">
-                <div className="space-y-0.5">
-                  <span className="font-courier text-[10px] uppercase tracking-widest text-[#9B948B] block">
-                    Sealed By
-                  </span>
-                  {todayOnewish?.sender_username ? (
-                    <Link href={`/${todayOnewish.sender_username}`} className="text-sm font-medium text-[#181614] hover:text-[#B5892E] transition-colors">
-                      {todayOnewish.from_name || `@${todayOnewish.sender_username}`}
-                    </Link>
-                  ) : (
-                    <span className="text-sm font-medium text-[#181614]">OneWishes Registry</span>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-3">
-                  {todayOnewish?.id && (
-                    <WishLikeButton wishId={todayOnewish.id} initialLikes={todayOnewish.likes_count} showText />
-                  )}
-
-                  <button
-                    onClick={handleCopySpotlight}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F3EFE6] hover:bg-[#EAE3D5] text-[#181614] text-xs font-medium transition-colors"
-                  >
-                    {copiedSpotlight ? <Check className="w-3.5 h-3.5 text-[#B5892E]" /> : <Share2 className="w-3.5 h-3.5 text-[#6B655D]" />}
-                    <span>{copiedSpotlight ? 'Copied' : 'Share'}</span>
-                  </button>
-
-                  {todayOnewish?.slug && (
-                    <Link
-                      href={`/w/${todayOnewish.slug}`}
-                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#181614] text-[#FBF9F5] text-xs font-medium hover:bg-[#2B2824] transition-colors"
-                    >
-                      <span>Inspect</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </Link>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Right Media Specimen Column */}
-            {spotlightMediaUrl && (
-              <div className="lg:col-span-5 bg-[#F3EFE6] border-t lg:border-t-0 lg:border-l border-[#E4DDD0] p-6 sm:p-8 flex flex-col justify-center">
-                <div className="bg-white p-3 rounded-xl border border-[#E4DDD0] shadow-sm overflow-hidden">
-                  <WishMediaGallery
-                    mediaUrl={todayOnewish.media_url}
-                    mediaType={todayOnewish.media_type}
-                    maxHeight="max-h-[380px]"
-                  />
-                </div>
-                <div className="mt-3 flex items-center justify-between text-[10px] font-courier uppercase tracking-widest text-[#6B655D]">
-                  <span>FIG. 01 — ARCHIVAL MEDIA</span>
-                  <span>VERIFIED</span>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-        </ParticleDispersion>
-      </section>
+      <HomeWishHero
+        wish={todayOnewish}
+        mediaUrl={spotlightMediaUrl}
+        isVideo={spotlightIsVideo}
+        todayFormatted={todayFormatted}
+        onInscribeClick={scrollToStudio}
+      />
 
       {/* =====================================================================
           SECTION 2: THE THREE PILLARS OF ARTIFICIAL SCARCITY
