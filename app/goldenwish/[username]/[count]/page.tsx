@@ -4,10 +4,10 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { JarLoader } from '@/components/JarLoader';
 import { WishLikeButton } from '@/components/WishLikeButton';
 import { WishMediaGallery } from '@/components/WishMediaGallery';
+import { ParticleDispersion } from '@/components/ParticleDispersion';
 import { sounds } from '@/lib/sounds';
 import { Sparkles, ArrowRight } from 'lucide-react';
 
@@ -100,12 +100,8 @@ export default function GoldenWishPage() {
         </p>
       </div>
       
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45 }}
-        className="atelier-card rounded-2xl p-7 sm:p-12 md:p-14 space-y-8"
-      >
+      <ParticleDispersion intensity="rich" showReplayButton>
+        <div className="atelier-card rounded-2xl p-7 sm:p-12 md:p-14 space-y-8">
         <div className="flex flex-wrap items-center justify-between border-b border-[#E4DDD0] pb-6 gap-4">
           <div>
             <span className="font-courier text-[10px] uppercase tracking-[0.2em] text-[#B5892E] font-bold block">
@@ -141,7 +137,8 @@ export default function GoldenWishPage() {
           </Link>
           <WishLikeButton wishId={wish.id} initialLikes={wish.likes_count} showText />
         </div>
-      </motion.div>
+        </div>
+      </ParticleDispersion>
 
       <div className="flex justify-center pt-2">
         <Link

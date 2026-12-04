@@ -10,6 +10,7 @@ import {
 import { supabase } from '@/lib/supabase';
 import { WishLikeButton } from '@/components/WishLikeButton';
 import { WishMediaGallery } from '@/components/WishMediaGallery';
+import { ParticleDispersion } from '@/components/ParticleDispersion';
 import { sounds } from '@/lib/sounds';
 import { compressMedia, formatBytes } from '@/lib/compressMedia';
 
@@ -252,34 +253,41 @@ export default function HomePage() {
     setTimeout(() => setCopiedSpotlight(false), 2200);
   };
 
-  // Ultra-Fast Direct Presigned & Edge Media Upload
+  // Ultra-Fast Direct Presigned & Edge Media Upload (Single File Only)
   const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (!files.length) return;
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-    if (mediaList.length + files.length > 4) {
-      alert('You may attach up to 4 photos or videos.');
-      return;
-    }
+    // Reset input value so the same file can be re-selected if removed
+    e.target.value = '';
 
     sounds.playTypewriterStrike();
 
-    for (const file of files) {
-      const isVideo = file.type.startsWith('video');
-      const tempId = Math.random().toString(36).substring(7);
-      const previewUrl = URL.createObjectURL(file);
+    // Clean up any previous preview URL before replacing
+    mediaList.forEach((m) => {
+      try {
+        URL.revokeObjectURL(m.previewUrl);
+      } catch {}
+    });
 
-      const newPreview: MediaPreview = {
-        id: tempId,
-        file,
-        previewUrl,
-        type: isVideo ? 'video' : 'image',
-        originalSize: file.size,
-        compressedSize: file.size,
-        isUploading: true,
-      };
+    const isVideo = file.type.startsWith('video');
+    const tempId = Math.random().toString(36).substring(7);
+    const previewUrl = URL.createObjectURL(file);
 
-      setMediaList((prev) => [...prev, newPreview]);
+    const newPreview: MediaPreview = {
+      id: tempId,
+      file,
+      previewUrl,
+      type: isVideo ? 'video' : 'image',
+      originalSize: file.size,
+      compressedSize: file.size,
+      isUploading: true,
+    };
+
+    // Strictly enforce only 1 uploaded specimen at a time
+    setMediaList([newPreview]);
+
+    {
 
       try {
         const compressedResult = await compressMedia(file);
@@ -509,12 +517,8 @@ export default function HomePage() {
         </div>
 
         {/* Today's Featured Monument Exhibition Plate */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="atelier-card rounded-2xl overflow-hidden"
-        >
+        <ParticleDispersion intensity="subtle">
+          <div className="atelier-card rounded-2xl overflow-hidden">
           <div className={`grid grid-cols-1 ${spotlightMediaUrl ? 'lg:grid-cols-12' : ''}`}>
             
             {/* Left / Main Text Column */}
@@ -604,7 +608,8 @@ export default function HomePage() {
               </div>
             )}
           </div>
-        </motion.div>
+        </div>
+        </ParticleDispersion>
       </section>
 
       {/* =====================================================================
@@ -858,33 +863,32 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Media Attachment */}
+            {/* Media Attachment (Single File Only) */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-medium text-[#181614]">
-                  Attach Photo or Video <span className="text-[#9B948B] font-normal">(up to 4)</span>
+                  Attach Photo or Video <span className="text-[#9B948B] font-normal">(1 file only)</span>
                 </label>
               </div>
 
-              <label className="flex flex-col items-center justify-center p-5 rounded-xl border border-dashed border-[#D6CFC2] hover:border-[#B5892E] bg-[#FBF9F5] hover:bg-white cursor-pointer transition-colors text-center">
-                <Upload className="w-5 h-5 text-[#B5892E] mb-1.5" />
-                <span className="text-xs font-medium text-[#181614]">Click to select photos or videos</span>
-                <span className="text-[11px] text-[#9B948B] mt-0.5">Automatically optimized for archival permanence</span>
-                <input
-                  type="file"
-                  multiple
-                  accept="image/*,video/*"
-                  onChange={handleMediaUpload}
-                  className="hidden"
-                />
-              </label>
-
-              {mediaList.length > 0 && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-                  {mediaList.map((m) => (
-                    <div key={m.id} className="relative rounded-lg overflow-hidden border border-[#E4DDD0] bg-[#F3EFE6] aspect-square group">
+              {mediaList.length === 0 ? (
+                <label className="flex flex-col items-center justify-center p-5 rounded-xl border border-dashed border-[#D6CFC2] hover:border-[#B5892E] bg-[#FBF9F5] hover:bg-white cursor-pointer transition-colors text-center">
+                  <Upload className="w-5 h-5 text-[#B5892E] mb-1.5" />
+                  <span className="text-xs font-medium text-[#181614]">Click to upload 1 photo or video</span>
+                  <span className="text-[11px] text-[#9B948B] mt-0.5">Automatically optimized for archival permanence</span>
+                  <input
+                    type="file"
+                    accept="image/*,video/*"
+                    onChange={handleMediaUpload}
+                    className="hidden"
+                  />
+                </label>
+              ) : (
+                <div className="space-y-2.5">
+                  {mediaList.slice(0, 1).map((m) => (
+                    <div key={m.id} className="relative rounded-xl overflow-hidden border border-[#E4DDD0] bg-[#F3EFE6] h-48 group">
                       {m.type === 'video' ? (
-                        <video src={m.previewUrl} className="w-full h-full object-cover" />
+                        <video src={m.previewUrl} className="w-full h-full object-cover" controls />
                       ) : (
                         <img src={m.previewUrl} alt="Upload preview" className="w-full h-full object-cover" />
                       )}
@@ -903,7 +907,7 @@ export default function HomePage() {
                       )}
 
                       {!m.isUploading && !m.uploadError && (
-                        <div className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-white/90 text-[9px] font-courier text-[#181614]">
+                        <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-white/90 text-[10px] font-courier text-[#181614] shadow-sm">
                           {formatBytes(m.compressedSize)}
                         </div>
                       )}
@@ -911,9 +915,10 @@ export default function HomePage() {
                       <button
                         type="button"
                         onClick={() => removeMedia(m.id)}
-                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[#181614]/80 text-white flex items-center justify-center hover:bg-[#8C2323] transition-colors"
+                        title="Remove file"
+                        className="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#181614]/85 text-white flex items-center justify-center hover:bg-[#8C2323] transition-colors shadow-sm"
                       >
-                        <X className="w-3 h-3" />
+                        <X className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   ))}

@@ -88,23 +88,44 @@
   color: #7D5B16;
 }
 
-/* Slow Astrolabe Rotation for Loader */
-@keyframes astrolabe-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+/* Compact Particle Dispersion Loader Keyframes */
+@keyframes particle-disperse {
+  0% {
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.4);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) translate3d(calc(var(--dx) * 0.25), calc(var(--dy) * 0.25), 0) scale(1);
+  }
+  80% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate(-50%, -50%) translate3d(var(--dx), var(--dy), 0) scale(0.15);
+    opacity: 0;
+  }
 }
 
-@keyframes astrolabe-spin-reverse {
-  from { transform: rotate(360deg); }
-  to { transform: rotate(0deg); }
+@keyframes core-breathe {
+  0%, 100% {
+    transform: scale(0.92);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
 }
 
-.animate-astrolabe {
-  animation: astrolabe-spin 14s linear infinite;
+.animate-particle-disperse {
+  animation: particle-disperse var(--dur, 1.8s) cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform, opacity;
 }
 
-.animate-astrolabe-reverse {
-  animation: astrolabe-spin-reverse 20s linear infinite;
+.animate-core-breathe {
+  animation: core-breathe 2s ease-in-out infinite;
 }
 
 /* Subtle archival dot texture */

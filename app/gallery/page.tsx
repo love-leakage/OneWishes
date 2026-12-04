@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
+import { motion } from 'framer-motion';
 import { Search, RefreshCw, AlertCircle, ArrowRight } from 'lucide-react';
 import { JarLoader } from '@/components/JarLoader';
 import { WishLikeButton } from '@/components/WishLikeButton';
@@ -234,7 +235,7 @@ export default function GalleryPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredWishes.map((w) => {
+          {filteredWishes.map((w, idx) => {
             const wishHref = w.slug
               ? `/w/${w.slug}`
               : (w.tier === 'onewish'
@@ -244,8 +245,11 @@ export default function GalleryPage() {
             const mediaPreview = extractFirstMedia(w.media_url);
 
             return (
-              <div
+              <motion.div
                 key={w.id}
+                initial={{ opacity: 0, scale: 0.96, y: 10, filter: 'blur(6px)' }}
+                animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ duration: 0.55, delay: Math.min(idx * 0.06, 0.4), ease: [0.22, 1, 0.36, 1] }}
                 className="atelier-card rounded-2xl p-6 flex flex-col justify-between hover:border-[#B5892E] transition-all group min-h-[280px]"
               >
                 <div className="space-y-4">
@@ -293,7 +297,7 @@ export default function GalleryPage() {
                     </Link>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>

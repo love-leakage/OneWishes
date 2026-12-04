@@ -5,10 +5,10 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { Share2, ArrowRight, Check } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { JarLoader } from '@/components/JarLoader';
 import { WishLikeButton } from '@/components/WishLikeButton';
 import { WishMediaGallery } from '@/components/WishMediaGallery';
+import { ParticleDispersion } from '@/components/ParticleDispersion';
 import { sounds } from '@/lib/sounds';
 
 interface Wish {
@@ -135,12 +135,8 @@ export default function ViewWishPage() {
         </h1>
       </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45 }}
-        className="atelier-card rounded-2xl p-7 sm:p-12 md:p-14 space-y-8"
-      >
+      <ParticleDispersion intensity="rich" showReplayButton>
+        <div className="atelier-card rounded-2xl p-7 sm:p-12 md:p-14 space-y-8">
         <div className="flex flex-wrap items-center justify-between border-b border-[#E4DDD0] pb-6 gap-4">
           <div className="space-y-1">
             <span className="font-courier text-[10px] uppercase tracking-[0.2em] text-[#9B948B] block">
@@ -176,7 +172,8 @@ export default function ViewWishPage() {
           </div>
           <WishLikeButton wishId={wish.id} initialLikes={wish.likes_count} showText />
         </div>
-      </motion.div>
+        </div>
+      </ParticleDispersion>
 
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
         <button

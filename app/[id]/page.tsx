@@ -9,6 +9,7 @@ import { motion } from 'framer-motion';
 import { JarLoader } from '@/components/JarLoader';
 import { WishLikeButton } from '@/components/WishLikeButton';
 import { WishMediaGallery } from '@/components/WishMediaGallery';
+import { ParticleDispersion } from '@/components/ParticleDispersion';
 import { sounds } from '@/lib/sounds';
 
 export default function DynamicRootPage() {
@@ -241,7 +242,8 @@ export default function DynamicRootPage() {
           </h1>
         </div>
         
-        <div className="atelier-card rounded-2xl p-7 sm:p-12 md:p-14 space-y-8">
+        <ParticleDispersion intensity="rich" showReplayButton>
+          <div className="atelier-card rounded-2xl p-7 sm:p-12 md:p-14 space-y-8">
           <div className="flex flex-wrap items-center justify-between border-b border-[#E4DDD0] pb-6 gap-4">
             <div>
               <span className="font-courier text-[10px] uppercase tracking-[0.2em] text-[#9B948B] block">
@@ -276,7 +278,8 @@ export default function DynamicRootPage() {
             </Link>
             <WishLikeButton wishId={onewish.id} initialLikes={onewish.likes_count} showText />
           </div>
-        </div>
+          </div>
+        </ParticleDispersion>
       </div>
     );
   }
@@ -467,7 +470,7 @@ export default function DynamicRootPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {activeWishesList.map((w) => {
+            {activeWishesList.map((w, idx) => {
               const wishHref = w.slug
                 ? `/w/${w.slug}`
                 : (w.tier === 'onewish'
@@ -475,8 +478,11 @@ export default function DynamicRootPage() {
                   : `/goldenwish/${w.to_username || profile.username}/1`);
 
               return (
-                <div
+                <motion.div
                   key={w.id}
+                  initial={{ opacity: 0, scale: 0.96, y: 10, filter: 'blur(6px)' }}
+                  animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
+                  transition={{ duration: 0.55, delay: Math.min(idx * 0.08, 0.4), ease: [0.22, 1, 0.36, 1] }}
                   className="atelier-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between group hover:border-[#B5892E] transition-all min-h-[260px]"
                 >
                   <div className="space-y-4">
@@ -517,7 +523,7 @@ export default function DynamicRootPage() {
                       </Link>
                     </div>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>
