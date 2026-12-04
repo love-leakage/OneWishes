@@ -265,10 +265,8 @@ export default function DynamicRootPage() {
           </div>
 
           {onewish.media_url && (
-            <div className="bg-[#F3EFE6] p-3 sm:p-4 rounded-2xl border border-[#E4DDD0] max-w-xl mx-auto">
-              <div className="overflow-hidden rounded-xl border border-[#E4DDD0] bg-white">
-                <WishMediaGallery mediaUrl={onewish.media_url} mediaType={onewish.media_type} />
-              </div>
+            <div className="max-w-xl mx-auto">
+              <WishMediaGallery mediaUrl={onewish.media_url} mediaType={onewish.media_type} />
             </div>
           )}
 

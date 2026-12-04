@@ -92,7 +92,7 @@ export function WishMediaGallery({
       <div
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className={`relative border border-[#E4DDD0] bg-[#FBF9F5] overflow-hidden group select-none rounded-xl ${className}`}
+        className={`relative overflow-visible group select-none ${className}`}
       >
         {/* Multi-item Story Progress Bars */}
         {items.length > 1 && (
@@ -133,9 +133,9 @@ export function WishMediaGallery({
         </button>
 
         {/* Media Canvas */}
-        <div className={`relative w-full flex items-center justify-center bg-[#F3EFE6] ${maxHeight} overflow-hidden min-h-[240px]`}>
+        <div className={`relative w-full flex items-center justify-center bg-transparent ${maxHeight} overflow-visible min-h-[240px]`}>
           {current.type === 'video' ? (
-            <div className="w-full h-full flex items-center justify-center bg-[#181614]">
+            <div className="w-full h-full flex items-center justify-center bg-[#181614] rounded-xl overflow-hidden">
               <video
                 ref={videoRef}
                 src={current.url}
@@ -158,7 +158,7 @@ export function WishMediaGallery({
               src={current.url}
               alt="Wish keepsake archive"
               className={`w-full ${maxHeight} min-h-[240px]`}
-              imgClassName={`w-full ${maxHeight} object-contain`}
+              imgClassName={`w-full ${maxHeight} object-contain drop-shadow-[0_18px_36px_rgba(24,22,20,0.16)]`}
               interactive={true}
               autoAssemble={true}
               loading="eager"

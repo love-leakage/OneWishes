@@ -11,6 +11,7 @@ import { ImageParticleDispersion } from '@/components/ImageParticleDispersion';
 import { HomeWishHero } from '@/components/HomeWishHero';
 import { sounds } from '@/lib/sounds';
 import { compressMedia, formatBytes } from '@/lib/compressMedia';
+import { cutoutImageSubject } from '@/lib/cutoutImage';
 
 interface MediaPreview {
   id: string;
@@ -21,6 +22,9 @@ interface MediaPreview {
   compressedSize: number;
   r2Url?: string;
   isUploading?: boolean;
+  isCuttingOut?: boolean;
+  cutoutProgress?: number;
+  wasCutout?: boolean;
   uploadError?: string;
 }
 
@@ -258,25 +262,62 @@ export default function HomePage() {
 
     const isVideo = file.type.startsWith('video');
     const tempId = Math.random().toString(36).substring(7);
-    const previewUrl = URL.createObjectURL(file);
+    const initialPreviewUrl = URL.createObjectURL(file);
 
     const newPreview: MediaPreview = {
       id: tempId,
       file,
-      previewUrl,
+      previewUrl: initialPreviewUrl,
       type: isVideo ? 'video' : 'image',
       originalSize: file.size,
       compressedSize: file.size,
       isUploading: true,
+      isCuttingOut: !isVideo,
+      cutoutProgress: isVideo ? 100 : 10,
+      wasCutout: false,
     };
 
     // Strictly enforce only 1 uploaded specimen at a time
     setMediaList([newPreview]);
 
     {
-
       try {
-        const compressedResult = await compressMedia(file);
+        let processedFile = file;
+
+        // 1. Cutout subject automatically for images right on upload!
+        if (!isVideo) {
+          const cutoutRes = await cutoutImageSubject(file, (pct) => {
+            setMediaList((prev) =>
+              prev.map((item) =>
+                item.id === tempId ? { ...item, cutoutProgress: pct } : item
+              )
+            );
+          });
+
+          processedFile = cutoutRes.file;
+          if (cutoutRes.previewUrl && cutoutRes.previewUrl !== initialPreviewUrl) {
+            try {
+              URL.revokeObjectURL(initialPreviewUrl);
+            } catch {}
+          }
+
+          setMediaList((prev) =>
+            prev.map((item) =>
+              item.id === tempId
+                ? {
+                    ...item,
+                    file: processedFile,
+                    previewUrl: cutoutRes.previewUrl,
+                    compressedSize: processedFile.size,
+                    isCuttingOut: false,
+                    wasCutout: cutoutRes.wasCutout,
+                  }
+                : item
+            )
+          );
+        }
+
+        const compressedResult = await compressMedia(processedFile);
         const compSize = compressedResult.compressedSize;
 
         setMediaList((prev) =>
@@ -289,7 +330,7 @@ export default function HomePage() {
 
         try {
           const presignRes = await fetch(
-            `/api/upload?filename=${encodeURIComponent(file.name)}&type=${encodeURIComponent(compressedResult.file.type || 'image/webp')}`
+            `/api/upload?filename=${encodeURIComponent(processedFile.name)}&type=${encodeURIComponent(compressedResult.file.type || 'image/webp')}`
           );
           if (presignRes.ok) {
             const { uploadUrl, publicUrl } = await presignRes.json();
@@ -336,7 +377,7 @@ export default function HomePage() {
         setMediaList((prev) =>
           prev.map((item) =>
             item.id === tempId
-              ? { ...item, isUploading: false, uploadError: err.message || 'Upload failed' }
+              ? { ...item, isUploading: false, isCuttingOut: false, uploadError: err.message || 'Upload failed' }
               : item
           )
         );
@@ -745,7 +786,7 @@ export default function HomePage() {
                 <label className="flex flex-col items-center justify-center p-5 rounded-xl border border-dashed border-[#D6CFC2] hover:border-[#B5892E] bg-[#FBF9F5] hover:bg-white cursor-pointer transition-colors text-center">
                   <Upload className="w-5 h-5 text-[#B5892E] mb-1.5" />
                   <span className="text-xs font-medium text-[#181614]">Click to upload 1 photo or video</span>
-                  <span className="text-[11px] text-[#9B948B] mt-0.5">Automatically optimized for archival permanence</span>
+                  <span className="text-[11px] text-[#9B948B] mt-0.5">Photos are automatically cut out &amp; optimized on upload</span>
                   <input
                     type="file"
                     accept="image/*,video/*"
@@ -756,17 +797,25 @@ export default function HomePage() {
               ) : (
                 <div className="space-y-2.5">
                   {mediaList.slice(0, 1).map((m) => (
-                    <div key={m.id} className="relative rounded-xl overflow-hidden border border-[#E4DDD0] bg-[#F3EFE6] h-48 group">
+                    <div key={m.id} className="relative rounded-xl overflow-hidden border border-[#E4DDD0] bg-[#F3EFE6]/70 atelier-paper-dots h-56 flex items-center justify-center p-3 group">
                       {m.type === 'video' ? (
-                        <video src={m.previewUrl} className="w-full h-full object-cover" controls />
+                        <video src={m.previewUrl} className="w-full h-full object-contain rounded-lg" controls />
                       ) : (
-                        <img src={m.previewUrl} alt="Upload preview" className="w-full h-full object-cover" />
+                        <img
+                          src={m.previewUrl}
+                          alt="Cutout upload preview"
+                          className="max-h-full max-w-full object-contain drop-shadow-[0_12px_20px_rgba(24,22,20,0.18)] transition-all duration-300"
+                        />
                       )}
 
                       {m.isUploading && (
-                        <div className="absolute inset-0 bg-[#181614]/60 flex flex-col items-center justify-center text-white text-[10px] font-courier">
-                          <Loader2 className="w-4 h-4 animate-spin mb-1" />
-                          <span>Saving</span>
+                        <div className="absolute inset-0 bg-[#181614]/55 backdrop-blur-[2px] flex flex-col items-center justify-center text-white text-[11px] font-courier gap-1.5">
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>
+                            {m.isCuttingOut
+                              ? `Cutting out background (${m.cutoutProgress || 15}%)...`
+                              : 'Saving cutout to archive...'}
+                          </span>
                         </div>
                       )}
 
@@ -777,8 +826,15 @@ export default function HomePage() {
                       )}
 
                       {!m.isUploading && !m.uploadError && (
-                        <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-white/90 text-[10px] font-courier text-[#181614] shadow-sm">
-                          {formatBytes(m.compressedSize)}
+                        <div className="absolute bottom-2 left-2 flex items-center gap-1.5">
+                          {m.wasCutout && (
+                            <span className="px-2 py-0.5 rounded-full bg-[#181614] text-[#FBF9F5] text-[10px] font-courier shadow-sm">
+                              ✦ Cutout Ready
+                            </span>
+                          )}
+                          <span className="px-2 py-0.5 rounded-full bg-white/90 text-[10px] font-courier text-[#181614] shadow-sm">
+                            {formatBytes(m.compressedSize)}
+                          </span>
                         </div>
                       )}
 
@@ -853,16 +909,16 @@ export default function HomePage() {
               </div>
 
               {mediaList.length > 0 && (
-                <div className="rounded-xl overflow-hidden border border-[#E4DDD0] bg-[#F3EFE6] aspect-[4/3]">
+                <div className="relative flex items-center justify-center min-h-[220px]">
                   {mediaList[0].type === 'video' ? (
-                    <video src={mediaList[0].previewUrl} className="w-full h-full object-cover" controls />
+                    <video src={mediaList[0].previewUrl} className="w-full max-h-[260px] object-contain rounded-xl" controls />
                   ) : (
                     <ImageParticleDispersion
-                      key={mediaList[0].id}
+                      key={mediaList[0].previewUrl}
                       src={mediaList[0].previewUrl}
-                      alt="Proof preview"
-                      className="w-full h-full"
-                      imgClassName="w-full h-full object-cover"
+                      alt="Cutout proof preview"
+                      className="w-full max-h-[260px]"
+                      imgClassName="max-h-[260px] w-full object-contain drop-shadow-[0_14px_26px_rgba(24,22,20,0.16)]"
                       interactive={true}
                       autoAssemble={true}
                     />

@@ -163,15 +163,16 @@ export async function compressMedia(file: File): Promise<CompressedMediaResult> 
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, 0, 0, targetW, targetH);
 
-    // Try WebP first (smallest size), fallback to JPEG
-    let blob = await canvasToBlobWithTimeout(canvas, 'image/webp', 0.80, 1500);
+    // Try WebP first (smallest size + preserves alpha transparency), fallback to PNG for transparent files or JPEG
+    let blob = await canvasToBlobWithTimeout(canvas, 'image/webp', 0.85, 1500);
     let outputFormat = 'image/webp';
     let outputExt = 'webp';
 
     if (!blob || blob.size === 0) {
-      blob = await canvasToBlobWithTimeout(canvas, 'image/jpeg', 0.80, 1500);
-      outputFormat = 'image/jpeg';
-      outputExt = 'jpg';
+      const keepAlpha = file.type === 'image/png' || file.type === 'image/webp' || file.name.includes('-cutout');
+      blob = await canvasToBlobWithTimeout(canvas, keepAlpha ? 'image/png' : 'image/jpeg', 0.85, 1500);
+      outputFormat = keepAlpha ? 'image/png' : 'image/jpeg';
+      outputExt = keepAlpha ? 'png' : 'jpg';
     }
 
     if (!blob || blob.size === 0) {
