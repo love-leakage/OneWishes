@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { Search, RefreshCw, AlertCircle, ArrowRight } from 'lucide-react';
 import { JarLoader } from '@/components/JarLoader';
 import { WishLikeButton } from '@/components/WishLikeButton';
+import { ImageParticleDispersion } from '@/components/ImageParticleDispersion';
 import { sounds } from '@/lib/sounds';
 
 interface Wish {
@@ -264,11 +265,19 @@ export default function GalleryPage() {
 
                   {mediaPreview && (
                     <Link href={wishHref} className="block rounded-xl overflow-hidden border border-[#E4DDD0] bg-[#F3EFE6] h-44">
-                      <img
-                        src={mediaPreview}
-                        alt={w.to_name}
-                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                      />
+                      {mediaPreview.match(/\.(mp4|webm|mov|ogg)$/i) || w.media_type === 'video' ? (
+                        <video src={mediaPreview} muted loop autoPlay playsInline className="w-full h-full object-cover" />
+                      ) : (
+                        <ImageParticleDispersion
+                          src={mediaPreview}
+                          alt={w.to_name || 'Wish photograph'}
+                          className="w-full h-full"
+                          imgClassName="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                          interactive={false}
+                          autoAssemble={true}
+                          loading="lazy"
+                        />
+                      )}
                     </Link>
                   )}
 

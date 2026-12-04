@@ -242,7 +242,7 @@ export default function DynamicRootPage() {
           </h1>
         </div>
         
-        <ParticleDispersion intensity="rich" showReplayButton>
+        <ParticleDispersion intensity="subtle">
           <div className="atelier-card rounded-2xl p-7 sm:p-12 md:p-14 space-y-8">
           <div className="flex flex-wrap items-center justify-between border-b border-[#E4DDD0] pb-6 gap-4">
             <div>

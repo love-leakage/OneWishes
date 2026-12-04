@@ -11,6 +11,7 @@ import { supabase } from '@/lib/supabase';
 import { WishLikeButton } from '@/components/WishLikeButton';
 import { WishMediaGallery } from '@/components/WishMediaGallery';
 import { ParticleDispersion } from '@/components/ParticleDispersion';
+import { ImageParticleDispersion } from '@/components/ImageParticleDispersion';
 import { sounds } from '@/lib/sounds';
 import { compressMedia, formatBytes } from '@/lib/compressMedia';
 
@@ -987,7 +988,15 @@ export default function HomePage() {
                   {mediaList[0].type === 'video' ? (
                     <video src={mediaList[0].previewUrl} className="w-full h-full object-cover" controls />
                   ) : (
-                    <img src={mediaList[0].previewUrl} alt="Proof preview" className="w-full h-full object-cover" />
+                    <ImageParticleDispersion
+                      key={mediaList[0].id}
+                      src={mediaList[0].previewUrl}
+                      alt="Proof preview"
+                      className="w-full h-full"
+                      imgClassName="w-full h-full object-cover"
+                      interactive={true}
+                      autoAssemble={true}
+                    />
                   )}
                 </div>
               )}
@@ -1054,7 +1063,19 @@ export default function HomePage() {
 
                     {thumb && (
                       <div className="rounded-xl overflow-hidden border border-[#E4DDD0] bg-[#F3EFE6] h-40">
-                        <img src={thumb} alt={w.to_name} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" />
+                        {thumb.match(/\.(mp4|webm|mov|ogg)$/i) || w.media_type === 'video' ? (
+                          <video src={thumb} muted loop autoPlay playsInline className="w-full h-full object-cover" />
+                        ) : (
+                          <ImageParticleDispersion
+                            src={thumb}
+                            alt={w.to_name || 'Wish photo'}
+                            className="w-full h-full"
+                            imgClassName="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                            interactive={false}
+                            autoAssemble={true}
+                            loading="lazy"
+                          />
+                        )}
                       </div>
                     )}
 
