@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Sparkles } from 'lucide-react';
 
-interface PixelParticle {
+interface ImageButterfly {
   homeX: number;
   homeY: number;
   startX: number;
@@ -12,13 +12,14 @@ interface PixelParticle {
   y: number;
   vx: number;
   vy: number;
-  size: number;
+  scale: number;
+  flapSpeed: number;
+  flapPhase: number;
+  heading: number;
   color: string;
-  r: number;
-  g: number;
-  b: number;
+  accentColor: string;
   delay: number;
-  turbulence: number;
+  swayPhase: number;
 }
 
 interface ImageParticleDispersionProps {
@@ -31,13 +32,72 @@ interface ImageParticleDispersionProps {
   loading?: 'eager' | 'lazy';
 }
 
-const FALLBACK_COLORS: [number, number, number][] = [
-  [181, 137, 46],  // Burnished Gold
-  [212, 175, 55],  // Luminous Gold
-  [24, 22, 20],    // Charcoal Ink
-  [140, 35, 35],   // Crimson Seal
-  [222, 200, 154], // Champagne
+const FALLBACK_COLORS = [
+  'rgb(181, 137, 46)',
+  'rgb(212, 175, 55)',
+  'rgb(24, 22, 20)',
+  'rgb(140, 35, 35)',
+  'rgb(222, 200, 154)',
 ];
+
+function smootherStep(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  return c * c * c * (c * (c * 6 - 15) + 10);
+}
+
+function drawButterfly(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  scale: number,
+  flapPhase: number,
+  heading: number,
+  color: string,
+  accentColor: string,
+  alpha: number
+) {
+  if (alpha <= 0.02) return;
+  const wingOpen = 0.2 + 0.8 * Math.abs(Math.cos(flapPhase));
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(heading + Math.PI / 2);
+  ctx.scale(scale, scale);
+
+  const drawWingSide = (sign: number) => {
+    const wx = sign * wingOpen;
+
+    ctx.globalAlpha = alpha * 0.92;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, -1);
+    ctx.bezierCurveTo(6 * wx, -10, 15 * wx, -9, 13 * wx, -1);
+    ctx.bezierCurveTo(10 * wx, 2, 4 * wx, 2, 0, 1);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.globalAlpha = alpha * 0.78;
+    ctx.fillStyle = accentColor;
+    ctx.beginPath();
+    ctx.moveTo(0, 1);
+    ctx.bezierCurveTo(5 * wx, 2, 11 * wx, 7, 8 * wx, 11);
+    ctx.bezierCurveTo(4 * wx, 12, 1.5 * wx, 6, 0, 3);
+    ctx.closePath();
+    ctx.fill();
+  };
+
+  drawWingSide(-1);
+  drawWingSide(1);
+
+  ctx.globalAlpha = alpha * 0.95;
+  ctx.fillStyle = '#181614';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 1.1, 4.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
 
 export function ImageParticleDispersion({
   src,
@@ -52,14 +112,17 @@ export function ImageParticleDispersion({
   const imgRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rafRef = useRef<number | null>(null);
-  const particlesRef = useRef<PixelParticle[]>([]);
+  const butterfliesRef = useRef<ImageButterfly[]>([]);
   const phaseRef = useRef<'idle' | 'assembling' | 'dispersing'>('idle');
+  const revealingFiredRef = useRef<boolean>(false);
   const startTimeRef = useRef<number>(0);
+  const lastFrameRef = useRef<number>(0);
 
   const [phase, setPhase] = useState<'idle' | 'assembling' | 'dispersing'>('idle');
+  const [imgRevealing, setImgRevealing] = useState(true);
   const [imgLoaded, setImgLoaded] = useState(false);
 
-  const buildParticles = useCallback(
+  const buildButterflies = useCallback(
     (mode: 'assembling' | 'dispersing') => {
       const wrapper = wrapperRef.current;
       const img = imgRef.current;
@@ -79,7 +142,6 @@ export function ImageParticleDispersion({
       if (!ctx) return false;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Compute exact image box inside wrapper (respecting object-contain/cover)
       const natW = img.naturalWidth || imgRect.width;
       const natH = img.naturalHeight || imgRect.height;
       const natRatio = natW / natH;
@@ -103,14 +165,11 @@ export function ImageParticleDispersion({
       const offsetX = imgRect.left - wrapRect.left + (boxW - drawW) / 2;
       const offsetY = imgRect.top - wrapRect.top + (boxH - drawH) / 2;
 
-      // Grid sampling resolution (~1,600 - 2,200 particles for crisp 60fps performance)
-      const cols = Math.min(54, Math.max(26, Math.round(drawW / 8)));
-      const rows = Math.min(54, Math.max(26, Math.round(drawH / 8)));
+      const cols = Math.min(20, Math.max(10, Math.round(drawW / 22)));
+      const rows = Math.min(20, Math.max(10, Math.round(drawH / 22)));
       const cellW = drawW / cols;
       const cellH = drawH / rows;
-      const pSize = Math.max(2.2, Math.min(cellW, cellH) * 0.92);
 
-      // Try sampling real image pixel colors
       let sampledData: Uint8ClampedArray | null = null;
       try {
         const off = document.createElement('canvas');
@@ -125,7 +184,7 @@ export function ImageParticleDispersion({
         sampledData = null;
       }
 
-      const list: PixelParticle[] = [];
+      const list: ImageButterfly[] = [];
       const cx = offsetX + drawW / 2;
       const cy = offsetY + drawH / 2;
 
@@ -134,32 +193,21 @@ export function ImageParticleDispersion({
           const homeX = offsetX + (col + 0.5) * cellW;
           const homeY = offsetY + (row + 0.5) * cellH;
 
-          let r = 181;
-          let g = 137;
-          let b = 46;
-
+          let colorStr = FALLBACK_COLORS[(row + col) % FALLBACK_COLORS.length];
           if (sampledData) {
             const idx = (row * cols + col) * 4;
-            const a = sampledData[idx + 3];
-            if (a < 25) continue;
-            r = sampledData[idx];
-            g = sampledData[idx + 1];
-            b = sampledData[idx + 2];
-          } else {
-            const fallback = FALLBACK_COLORS[(row + col) % FALLBACK_COLORS.length];
-            [r, g, b] = fallback;
+            if (sampledData[idx + 3] < 25) continue;
+            colorStr = `rgb(${sampledData[idx]},${sampledData[idx + 1]},${sampledData[idx + 2]})`;
           }
 
           const dx = homeX - cx;
           const dy = homeY - cy;
-          const dist = Math.hypot(dx, dy) || 1;
-          const angle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 1.1;
-          const scatterDist = 45 + Math.random() * 130;
-
-          const startX = mode === 'assembling' ? homeX + Math.cos(angle) * scatterDist : homeX;
-          const startY = mode === 'assembling' ? homeY + Math.sin(angle) * scatterDist - 18 : homeY;
-
-          const burstSpeed = 1.1 + (dist / Math.max(drawW, drawH)) * 2.8 + Math.random() * 2.2;
+          const outAngle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 1.1;
+          const scatterDist = 50 + Math.random() * 140;
+          const startX = mode === 'assembling' ? homeX + Math.cos(outAngle) * scatterDist : homeX;
+          const startY = mode === 'assembling' ? homeY + Math.sin(outAngle) * scatterDist - 18 : homeY;
+          const inAngle = Math.atan2(homeY - startY, homeX - startX);
+          const outSpeed = 55 + Math.random() * 95;
 
           list.push({
             homeX,
@@ -168,20 +216,21 @@ export function ImageParticleDispersion({
             startY,
             x: startX,
             y: startY,
-            vx: Math.cos(angle) * burstSpeed + (Math.random() - 0.35) * 1.4,
-            vy: Math.sin(angle) * burstSpeed - 1.1 - Math.random() * 1.5,
-            size: pSize,
-            color: `rgb(${r},${g},${b})`,
-            r,
-            g,
-            b,
-            delay: (col / cols) * 0.28 + Math.random() * 0.14,
-            turbulence: Math.random() * Math.PI * 2,
+            vx: Math.cos(outAngle) * outSpeed,
+            vy: Math.sin(outAngle) * outSpeed - 24,
+            scale: 0.58 + Math.random() * 0.45,
+            flapSpeed: 8.5 + Math.random() * 4.5,
+            flapPhase: Math.random() * Math.PI * 2,
+            heading: mode === 'assembling' ? inAngle : outAngle,
+            color: colorStr,
+            accentColor: 'rgb(212, 175, 55)',
+            delay: (col / cols) * 0.25 + Math.random() * 0.18,
+            swayPhase: Math.random() * Math.PI * 2,
           });
         }
       }
 
-      particlesRef.current = list;
+      butterfliesRef.current = list;
       return list.length > 0;
     },
     [imgClassName]
@@ -194,13 +243,15 @@ export function ImageParticleDispersion({
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (prefersReduced) {
         phaseRef.current = 'idle';
+        setImgRevealing(true);
         setPhase('idle');
         return;
       }
 
-      const ok = buildParticles(mode);
+      const ok = buildButterflies(mode);
       if (!ok) {
         phaseRef.current = 'idle';
+        setImgRevealing(true);
         setPhase('idle');
         return;
       }
@@ -208,13 +259,19 @@ export function ImageParticleDispersion({
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
 
       phaseRef.current = mode;
+      revealingFiredRef.current = false;
+      setImgRevealing(false);
       setPhase(mode);
       startTimeRef.current = performance.now();
+      lastFrameRef.current = startTimeRef.current;
 
-      const assembleDuration = 1350;
-      const disperseDuration = 1550;
+      const ASSEMBLE_MS = 2600;
+      const DISPERSE_MS = 2400;
 
       const step = (now: number) => {
+        const dt = Math.min(0.035, Math.max(0.004, (now - lastFrameRef.current) / 1000));
+        lastFrameRef.current = now;
+
         const canvas = canvasRef.current;
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
@@ -230,65 +287,67 @@ export function ImageParticleDispersion({
 
         if (currentMode === 'assembling') {
           let allDone = true;
-          for (const p of particlesRef.current) {
-            const localT = Math.max(0, Math.min(1, (elapsed - p.delay * 550) / (assembleDuration * 0.72)));
-            if (localT < 1) allDone = false;
+          for (const b of butterfliesRef.current) {
+            b.flapPhase += b.flapSpeed * dt;
+            const t = Math.max(0, Math.min(1, (elapsed - b.delay * 650) / (ASSEMBLE_MS * 0.72)));
+            if (t < 1) allDone = false;
 
-            // Smooth cubic ease-out back to exact home pixel
-            const ease = 1 - Math.pow(1 - localT, 3);
-            const swirl = (1 - ease) * 18 * Math.sin(p.turbulence + localT * Math.PI);
-            const px = p.startX + (p.homeX - p.startX) * ease + swirl;
-            const py = p.startY + (p.homeY - p.startY) * ease;
-            const alpha = Math.min(1, localT * 1.35);
-            const s = p.size * (0.55 + 0.45 * ease);
+            const ease = smootherStep(t);
+            const sway = (1 - ease) * 24 * Math.sin(b.swayPhase + t * Math.PI * 1.5);
+            const prevX = b.x;
+            const prevY = b.y;
+            b.x = b.startX + (b.homeX - b.startX) * ease + sway;
+            b.y = b.startY + (b.homeY - b.startY) * ease;
+            if (Math.hypot(b.x - prevX, b.y - prevY) > 0.1) {
+              b.heading = Math.atan2(b.y - prevY, b.x - prevX);
+            }
 
-            ctx.globalAlpha = alpha;
-            ctx.fillStyle = p.color;
-            ctx.fillRect(px - s / 2, py - s / 2, s, s);
+            const alpha = t < 0.72 ? Math.min(0.95, t * 2) : Math.max(0, (1 - t) / 0.28);
+            drawButterfly(ctx, b.x, b.y, b.scale, b.flapPhase, b.heading, b.color, b.accentColor, alpha);
           }
-          ctx.globalAlpha = 1;
 
-          if (allDone || elapsed >= assembleDuration + 180) {
+          if (!revealingFiredRef.current && elapsed >= ASSEMBLE_MS * 0.56) {
+            revealingFiredRef.current = true;
+            setImgRevealing(true);
+          }
+
+          if (allDone || elapsed >= ASSEMBLE_MS + 180) {
             ctx.clearRect(0, 0, w, h);
             phaseRef.current = 'idle';
+            setImgRevealing(true);
             setPhase('idle');
             return;
           }
         } else if (currentMode === 'dispersing') {
-          const globalT = elapsed / disperseDuration;
+          const globalT = elapsed / DISPERSE_MS;
           let anyVisible = false;
 
-          for (const p of particlesRef.current) {
-            const activeT = elapsed / 1000 - p.delay * 0.65;
-            if (activeT <= 0) {
+          for (const b of butterfliesRef.current) {
+            b.flapPhase += b.flapSpeed * dt;
+            const activeSec = elapsed / 1000 - b.delay * 0.6;
+            if (activeSec <= 0) {
               anyVisible = true;
-              ctx.globalAlpha = 1;
-              ctx.fillStyle = p.color;
-              ctx.fillRect(p.homeX - p.size / 2, p.homeY - p.size / 2, p.size, p.size);
+              drawButterfly(ctx, b.homeX, b.homeY, b.scale * 0.85, b.flapPhase, b.heading, b.color, b.accentColor, 0.9);
               continue;
             }
 
-            p.turbulence += 0.08;
-            p.x += p.vx + Math.sin(p.turbulence) * 0.45;
-            p.y += p.vy + Math.cos(p.turbulence * 0.7) * 0.25;
-            p.vx *= 0.992;
-            p.vy -= 0.015; // Gentle buoyant wind lift
+            b.swayPhase += dt * 2.4;
+            const prevX = b.x;
+            const prevY = b.y;
+            b.x += (b.vx + Math.sin(b.swayPhase) * 24) * dt;
+            b.y += (b.vy + Math.cos(b.swayPhase * 0.8) * 14) * dt;
+            b.vx *= Math.pow(0.9, dt);
+            b.vy -= 14 * dt;
+            b.heading = Math.atan2(b.y - prevY, b.x - prevX);
 
-            const fade = Math.max(0, 1 - activeT / 1.18);
+            const fade = Math.max(0, 1 - activeSec / 1.85);
             if (fade > 0.02) {
               anyVisible = true;
-              const s = p.size * (0.35 + 0.65 * fade);
-              ctx.globalAlpha = fade;
-              ctx.fillStyle = p.color;
-              ctx.beginPath();
-              ctx.arc(p.x, p.y, Math.max(0.8, s * 0.58), 0, Math.PI * 2);
-              ctx.fill();
+              drawButterfly(ctx, b.x, b.y, b.scale, b.flapPhase, b.heading, b.color, b.accentColor, fade * 0.95);
             }
           }
-          ctx.globalAlpha = 1;
 
-          if (!anyVisible || globalT >= 1.15) {
-            // Reform back from dispersed particles smoothly!
+          if (!anyVisible || globalT >= 1.05) {
             startAnimation('assembling');
             return;
           }
@@ -299,15 +358,15 @@ export function ImageParticleDispersion({
 
       rafRef.current = requestAnimationFrame(step);
     },
-    [buildParticles]
+    [buildButterflies]
   );
 
   useEffect(() => {
     setImgLoaded(false);
     phaseRef.current = 'idle';
+    setImgRevealing(true);
     setPhase('idle');
 
-    // If image is already synchronously cached by the browser, trigger assemble immediately
     const img = imgRef.current;
     if (img && img.complete && img.naturalWidth > 0) {
       setImgLoaded(true);
@@ -324,7 +383,6 @@ export function ImageParticleDispersion({
   const handleImageLoad = () => {
     setImgLoaded(true);
     if (autoAssemble) {
-      // Wait a micro-tick so layout rect is settled
       requestAnimationFrame(() => startAnimation('assembling'));
     }
   };
@@ -342,9 +400,8 @@ export function ImageParticleDispersion({
     <div
       ref={wrapperRef}
       onClick={interactive ? handleTriggerDisperse : undefined}
-      className={`relative flex items-center justify-center overflow-hidden ${interactive ? 'cursor-pointer' : ''} ${className}`}
+      className={`relative flex items-center justify-center overflow-visible ${interactive ? 'cursor-pointer' : ''} ${className}`}
     >
-      {/* Hidden CORS-enabled probe or direct crossOrigin when same/CORS domain */}
       <img
         ref={imgRef}
         src={src}
@@ -353,19 +410,18 @@ export function ImageParticleDispersion({
         loading={loading}
         onLoad={handleImageLoad}
         onError={(e) => {
-          // Fallback if external domain rejects crossOrigin="anonymous"
           const target = e.currentTarget;
           if (target.getAttribute('crossorigin')) {
             target.removeAttribute('crossorigin');
             target.src = src;
           }
         }}
-        className={`${imgClassName} transition-opacity duration-300 ${
-          phase === 'idle' ? 'opacity-100' : 'opacity-0'
+        className={`${imgClassName} transition-opacity duration-500 ${
+          imgRevealing || phase === 'idle' ? 'opacity-100' : 'opacity-0'
         }`}
       />
 
-      {/* Pixel-Color Particle Dispersion Canvas */}
+      {/* Butterfly-Only Particle Canvas */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
@@ -374,12 +430,11 @@ export function ImageParticleDispersion({
         }`}
       />
 
-      {/* Interactive Disperse Trigger Pill */}
       {interactive && imgLoaded && (
         <button
           type="button"
           onClick={handleTriggerDisperse}
-          title="Trigger Particle Dispersion on Photo"
+          title="Animate Butterflies"
           className={`absolute bottom-3 right-3 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FBF9F5]/90 backdrop-blur-md border border-[#E4DDD0] hover:border-[#B5892E] text-[10px] font-courier font-bold uppercase tracking-wider text-[#181614] shadow-sm transition-all ${
             phase === 'idle' ? 'opacity-90 hover:opacity-100' : 'opacity-0 pointer-events-none'
           }`}

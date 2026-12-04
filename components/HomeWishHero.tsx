@@ -7,7 +7,7 @@ import { WishLikeButton } from '@/components/WishLikeButton';
 import { AdminDeleteWishButton } from '@/components/AdminDeleteWishButton';
 import { sounds } from '@/lib/sounds';
 
-interface PhotoParticle {
+interface ImageButterfly {
   homeX: number;
   homeY: number;
   startX: number;
@@ -16,19 +16,19 @@ interface PhotoParticle {
   y: number;
   vx: number;
   vy: number;
-  size: number;
+  scale: number;
+  flapSpeed: number;
+  flapPhase: number;
+  heading: number;
   color: string;
+  accentColor: string;
   delay: number;
-  phase: number;
+  swayPhase: number;
 }
 
-interface ButterflyParticle {
+interface AmbientButterfly {
   x: number;
   y: number;
-  startX: number;
-  startY: number;
-  targetX: number;
-  targetY: number;
   vx: number;
   vy: number;
   scale: number;
@@ -37,17 +37,7 @@ interface ButterflyParticle {
   heading: number;
   color: string;
   accentColor: string;
-  mode: 'deliver' | 'ambient' | 'scatter';
-}
-
-interface TrailSpark {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  size: number;
-  alpha: number;
-  color: string;
+  seed: number;
 }
 
 interface HomeWishHeroProps {
@@ -71,70 +61,68 @@ function smootherStep(t: number): number {
   return c * c * c * (c * (c * 6 - 15) + 10);
 }
 
-function drawParticleButterfly(
+/**
+ * Draws a crisp, graceful butterfly with fluttering wings.
+ * Used exclusively for both image IN/OUT dispersion and ambient flight.
+ */
+function drawButterfly(
   ctx: CanvasRenderingContext2D,
-  b: ButterflyParticle,
+  x: number,
+  y: number,
+  scale: number,
+  flapPhase: number,
+  heading: number,
+  color: string,
+  accentColor: string,
   alpha: number
 ) {
   if (alpha <= 0.02) return;
-  const wingOpen = 0.24 + 0.76 * Math.abs(Math.cos(b.flapPhase));
-  const s = b.scale;
+  const wingOpen = 0.2 + 0.8 * Math.abs(Math.cos(flapPhase));
 
   ctx.save();
-  ctx.translate(b.x, b.y);
-  ctx.rotate(b.heading + Math.PI / 2);
+  ctx.translate(x, y);
+  ctx.rotate(heading + Math.PI / 2);
+  ctx.scale(scale, scale);
 
-  ctx.globalAlpha = alpha * 0.2;
-  ctx.fillStyle = b.accentColor;
+  // Soft golden aura
+  ctx.globalAlpha = alpha * 0.16;
+  ctx.fillStyle = accentColor;
   ctx.beginPath();
-  ctx.arc(0, 0, 14 * s, 0, Math.PI * 2);
+  ctx.arc(0, 0, 12, 0, Math.PI * 2);
   ctx.fill();
 
-  const foreWingPts: [number, number, number][] = [
-    [5, -4, 2.1],
-    [9, -7, 2.4],
-    [13, -8, 2.0],
-    [14, -4, 2.2],
-    [11, -1, 1.9],
-    [7, -2, 1.7],
-    [11, -5, 1.8],
-  ];
-  const hindWingPts: [number, number, number][] = [
-    [4, 2, 1.8],
-    [9, 4, 2.1],
-    [11, 8, 1.8],
-    [7, 9, 1.9],
-    [4, 6, 1.6],
-  ];
+  const drawWingSide = (sign: number) => {
+    const wx = sign * wingOpen;
 
-  const drawSide = (sign: number) => {
-    for (let i = 0; i < foreWingPts.length; i++) {
-      const [px, py, r] = foreWingPts[i];
-      ctx.globalAlpha = alpha * (i % 2 === 0 ? 0.92 : 0.74);
-      ctx.fillStyle = i % 3 === 0 ? b.accentColor : b.color;
-      ctx.beginPath();
-      ctx.arc(px * sign * wingOpen * s, py * s, r * s, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    for (let i = 0; i < hindWingPts.length; i++) {
-      const [px, py, r] = hindWingPts[i];
-      ctx.globalAlpha = alpha * 0.82;
-      ctx.fillStyle = i % 2 === 0 ? b.color : b.accentColor;
-      ctx.beginPath();
-      ctx.arc(px * sign * wingOpen * s, py * s, r * s, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    // Upper forewing
+    ctx.globalAlpha = alpha * 0.9;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, -1);
+    ctx.bezierCurveTo(6 * wx, -10, 15 * wx, -9, 13 * wx, -1);
+    ctx.bezierCurveTo(10 * wx, 2, 4 * wx, 2, 0, 1);
+    ctx.closePath();
+    ctx.fill();
+
+    // Lower hindwing
+    ctx.globalAlpha = alpha * 0.78;
+    ctx.fillStyle = accentColor;
+    ctx.beginPath();
+    ctx.moveTo(0, 1);
+    ctx.bezierCurveTo(5 * wx, 2, 11 * wx, 7, 8 * wx, 11);
+    ctx.bezierCurveTo(4 * wx, 12, 1.5 * wx, 6, 0, 3);
+    ctx.closePath();
+    ctx.fill();
   };
 
-  drawSide(-1);
-  drawSide(1);
+  drawWingSide(-1);
+  drawWingSide(1);
 
+  // Body
   ctx.globalAlpha = alpha * 0.95;
   ctx.fillStyle = '#181614';
   ctx.beginPath();
-  ctx.arc(0, -3 * s, 1.3 * s, 0, Math.PI * 2);
-  ctx.arc(0, 0, 1.5 * s, 0, Math.PI * 2);
-  ctx.arc(0, 3.5 * s, 1.1 * s, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, 1.1, 4.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.restore();
@@ -152,9 +140,8 @@ export function HomeWishHero({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
 
-  const photoParticlesRef = useRef<PhotoParticle[]>([]);
-  const butterfliesRef = useRef<ButterflyParticle[]>([]);
-  const trailsRef = useRef<TrailSpark[]>([]);
+  const imageButterfliesRef = useRef<ImageButterfly[]>([]);
+  const ambientButterfliesRef = useRef<AmbientButterfly[]>([]);
   const sampledColorsRef = useRef<string[]>(ATELIER_PALETTE);
 
   const phaseRef = useRef<'ambient' | 'assembling' | 'dispersing'>('ambient');
@@ -169,50 +156,44 @@ export function HomeWishHero({
   const [imgLoaded, setImgLoaded] = useState(false);
   const [copiedSpotlight, setCopiedSpotlight] = useState(false);
 
-  const getResponsiveCounts = useCallback((w: number) => {
+  const getResponsiveConfig = useCallback((w: number) => {
     if (w < 640) {
-      return { butterflies: 10, maxGrid: 32, baseScale: 0.78 };
+      return { ambientCount: 10, maxSampleGrid: 16, butterflyScale: 0.72 };
     }
     if (w < 1024) {
-      return { butterflies: 16, maxGrid: 42, baseScale: 0.92 };
+      return { ambientCount: 14, maxSampleGrid: 20, butterflyScale: 0.85 };
     }
-    return { butterflies: 24, maxGrid: 52, baseScale: 1.06 };
+    return { ambientCount: 20, maxSampleGrid: 24, butterflyScale: 0.96 };
   }, []);
 
   const spawnAmbientButterflies = useCallback(
     (w: number, h: number, count: number, baseScale: number) => {
       const colors = sampledColorsRef.current.length ? sampledColorsRef.current : ATELIER_PALETTE;
-      const created: ButterflyParticle[] = [];
+      const list: AmbientButterfly[] = [];
       for (let i = 0; i < count; i++) {
-        const x = Math.random() * w;
-        const y = Math.random() * h;
         const angle = Math.random() * Math.PI * 2;
-        const speed = 28 + Math.random() * 24; // pixels/second for smooth normalized delta time
-        created.push({
-          x,
-          y,
-          startX: x,
-          startY: y,
-          targetX: x,
-          targetY: y,
+        const speed = 26 + Math.random() * 22;
+        list.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 4,
-          scale: baseScale * (0.72 + Math.random() * 0.58),
-          flapSpeed: 6.5 + Math.random() * 4.5, // rad/sec
+          vy: Math.sin(angle) * speed,
+          scale: baseScale * (0.65 + Math.random() * 0.5),
+          flapSpeed: 6.5 + Math.random() * 4.5,
           flapPhase: Math.random() * Math.PI * 2,
           heading: angle,
           color: colors[Math.floor(Math.random() * colors.length)],
           accentColor: 'rgb(212, 175, 55)',
-          mode: 'ambient',
+          seed: Math.random() * 100,
         });
       }
-      return created;
+      return list;
     },
     []
   );
 
-  // Full-Screen Cutout Photo Particle Choreography
-  const triggerPhotoChoreography = useCallback(
+  // Only-Butterflies Image IN / OUT Animation
+  const triggerButterflyImageAnimation = useCallback(
     (mode: 'assembling' | 'dispersing') => {
       const hero = heroRef.current;
       const img = imgRef.current;
@@ -234,9 +215,9 @@ export function HomeWishHero({
 
       const w = heroRect.width;
       const h = heroRect.height;
-      const { butterflies: bCount, maxGrid, baseScale } = getResponsiveCounts(w);
+      const { maxSampleGrid, butterflyScale } = getResponsiveConfig(w);
 
-      // Compute exact rendered cutout rectangle aligned right on desktop, centered on mobile
+      // Compute exact rendered image rectangle in hero coordinates
       const natW = img.naturalWidth || imgRect.width;
       const natH = img.naturalHeight || imgRect.height;
       const natRatio = natW / natH;
@@ -256,15 +237,14 @@ export function HomeWishHero({
 
       const isDesktop = w >= 1024;
       const offsetX = isDesktop
-        ? imgRect.left - heroRect.left + (boxW - drawW) // object-right alignment
+        ? imgRect.left - heroRect.left + (boxW - drawW)
         : imgRect.left - heroRect.left + (boxW - drawW) / 2;
       const offsetY = imgRect.top - heroRect.top + (boxH - drawH) / 2;
 
-      const cols = Math.min(maxGrid, Math.max(26, Math.round(drawW / 10)));
-      const rows = Math.min(maxGrid, Math.max(26, Math.round(drawH / 10)));
+      const cols = Math.min(maxSampleGrid, Math.max(12, Math.round(drawW / 24)));
+      const rows = Math.min(maxSampleGrid, Math.max(12, Math.round(drawH / 24)));
       const cellW = drawW / cols;
       const cellH = drawH / rows;
-      const pSize = Math.max(2.6, Math.min(cellW, cellH) * 0.96);
 
       let sampledData: Uint8ClampedArray | null = null;
       try {
@@ -280,7 +260,7 @@ export function HomeWishHero({
         sampledData = null;
       }
 
-      const particles: PhotoParticle[] = [];
+      const butterflies: ImageButterfly[] = [];
       const extractedColors: string[] = [];
       const cx = offsetX + drawW / 2;
       const cy = offsetY + drawH / 2;
@@ -293,40 +273,46 @@ export function HomeWishHero({
           let colorStr = ATELIER_PALETTE[(r + c) % ATELIER_PALETTE.length];
           if (sampledData) {
             const idx = (r * cols + c) * 4;
-            // Skip transparent cutout background so ONLY the cutout silhouette becomes butterflies & particles!
+            // Only spawn butterflies from the actual cutout silhouette pixels
             if (sampledData[idx + 3] < 24) continue;
             colorStr = `rgb(${sampledData[idx]},${sampledData[idx + 1]},${sampledData[idx + 2]})`;
-            if ((r + c) % 14 === 0 && extractedColors.length < 28) {
+            if ((r + c) % 5 === 0 && extractedColors.length < 32) {
               extractedColors.push(colorStr);
             }
           }
 
-          // Scatter particles across the full screen (mostly drifting in from edges & left/top/bottom)
-          const scatterSpread = Math.random();
+          // Start/scatter positions across the full desktop or mobile screen
+          const edgePick = Math.random();
           let startX = Math.random() * w;
           let startY = Math.random() * h;
-          if (scatterSpread < 0.35) {
-            startX = Math.random() < 0.65 ? Math.random() * (w * 0.3) : w - Math.random() * (w * 0.12);
+          if (edgePick < 0.45) {
+            startX = Math.random() < 0.5 ? -30 + Math.random() * (w * 0.22) : w * 0.78 + Math.random() * (w * 0.25);
           }
 
           const dx = homeX - cx;
           const dy = homeY - cy;
-          const angle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 1.15;
-          const burstSpeed = 42 + Math.random() * 98; // px/sec slow-motion drift
+          const outAngle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 1.1;
+          const outSpeed = 65 + Math.random() * 115;
 
-          particles.push({
+          const inAngle = Math.atan2(homeY - startY, homeX - startX);
+
+          butterflies.push({
             homeX,
             homeY,
             startX: mode === 'assembling' ? startX : homeX,
             startY: mode === 'assembling' ? startY : homeY,
             x: mode === 'assembling' ? startX : homeX,
             y: mode === 'assembling' ? startY : homeY,
-            vx: Math.cos(angle) * burstSpeed,
-            vy: Math.sin(angle) * burstSpeed - 24,
-            size: pSize,
+            vx: Math.cos(outAngle) * outSpeed,
+            vy: Math.sin(outAngle) * outSpeed - 28,
+            scale: butterflyScale * (0.65 + Math.random() * 0.55),
+            flapSpeed: 8.5 + Math.random() * 5.0,
+            flapPhase: Math.random() * Math.PI * 2,
+            heading: mode === 'assembling' ? inAngle : outAngle,
             color: colorStr,
-            delay: (c / cols) * 0.28 + Math.random() * 0.2,
-            phase: Math.random() * Math.PI * 2,
+            accentColor: 'rgb(212, 175, 55)',
+            delay: (c / cols) * 0.25 + Math.random() * 0.22,
+            swayPhase: Math.random() * Math.PI * 2,
           });
         }
       }
@@ -335,62 +321,17 @@ export function HomeWishHero({
         sampledColorsRef.current = [...extractedColors, ...ATELIER_PALETTE];
       }
 
-      photoParticlesRef.current = particles;
-
-      // Spawn particle-butterflies flying across the full screen directly into/from the cutout subject pixels
-      const colors = sampledColorsRef.current;
-      const specialButterflies: ButterflyParticle[] = [];
-      const deliveryCount = Math.max(8, Math.round(bCount * 0.7));
-
-      for (let i = 0; i < deliveryCount; i++) {
-        const edgeX = Math.random() * w;
-        const edgeY = Math.random() < 0.5 ? -20 + Math.random() * (h * 0.35) : h * 0.65 + Math.random() * (h * 0.38);
-
-        // Pick an actual opaque cutout pixel point if available!
-        const sampleP = particles.length > 0
-          ? particles[Math.floor(Math.random() * particles.length)]
-          : null;
-        const photoTargetX = sampleP ? sampleP.homeX : offsetX + Math.random() * drawW;
-        const photoTargetY = sampleP ? sampleP.homeY : offsetY + Math.random() * drawH;
-
-        const sx = mode === 'assembling' ? edgeX : photoTargetX;
-        const sy = mode === 'assembling' ? edgeY : photoTargetY;
-        const tx = mode === 'assembling' ? photoTargetX : edgeX;
-        const ty = mode === 'assembling' ? photoTargetY : edgeY;
-
-        const angle = Math.atan2(ty - sy, tx - sx);
-        specialButterflies.push({
-          x: sx,
-          y: sy,
-          startX: sx,
-          startY: sy,
-          targetX: tx,
-          targetY: ty,
-          vx: 0,
-          vy: 0,
-          scale: baseScale * (0.85 + Math.random() * 0.55),
-          flapSpeed: 8.5 + Math.random() * 4.5,
-          flapPhase: Math.random() * Math.PI * 2,
-          heading: angle,
-          color: sampleP ? sampleP.color : colors[Math.floor(Math.random() * colors.length)],
-          accentColor: 'rgb(212, 175, 55)',
-          mode: mode === 'assembling' ? 'deliver' : 'scatter',
-        });
-      }
-
-      const ambientKeep = butterfliesRef.current.filter((b) => b.mode === 'ambient').slice(0, bCount);
-      butterfliesRef.current = [...ambientKeep, ...specialButterflies];
-
+      imageButterfliesRef.current = butterflies;
       phaseRef.current = mode;
       revealingFiredRef.current = false;
       setImgRevealing(false);
       setPhase(mode);
       startTimeRef.current = performance.now();
     },
-    [getResponsiveCounts, isVideo, mediaUrl]
+    [getResponsiveConfig, isVideo, mediaUrl]
   );
 
-  // Unified 60fps/120fps delta-normalized animation loop
+  // Unified 60/120fps Butterfly-Only Canvas Loop
   useEffect(() => {
     const hero = heroRef.current;
     const canvas = canvasRef.current;
@@ -414,10 +355,9 @@ export function HomeWishHero({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       sizeRef.current = { w, h };
 
-      const { butterflies: targetCount, baseScale } = getResponsiveCounts(w);
-      const currentAmbient = butterfliesRef.current.filter((b) => b.mode === 'ambient');
-      if (currentAmbient.length === 0) {
-        butterfliesRef.current = spawnAmbientButterflies(w, h, targetCount, baseScale);
+      const { ambientCount, butterflyScale } = getResponsiveConfig(w);
+      if (ambientButterfliesRef.current.length === 0) {
+        ambientButterfliesRef.current = spawnAmbientButterflies(w, h, ambientCount, butterflyScale);
       }
     };
 
@@ -425,8 +365,8 @@ export function HomeWishHero({
     const resizeObserver = new ResizeObserver(updateSize);
     resizeObserver.observe(hero);
 
-    const ASSEMBLE_MS = 4000;
-    const DISPERSE_MS = 3800;
+    const ASSEMBLE_MS = 3800;
+    const DISPERSE_MS = 3600;
     lastFrameRef.current = performance.now();
 
     const loop = (now: number) => {
@@ -439,184 +379,90 @@ export function HomeWishHero({
       const elapsed = now - startTimeRef.current;
       const mode = phaseRef.current;
 
-      // 1. Render Slow-Motion Photo Cutout Particles
-      if (mode === 'assembling' && photoParticlesRef.current.length > 0) {
-        let finished = true;
-        for (const p of photoParticlesRef.current) {
-          const t = Math.max(0, Math.min(1, (elapsed - p.delay * 920) / (ASSEMBLE_MS * 0.72)));
-          if (t < 1) finished = false;
+      // 1. Image-Forming / Image-Dispersing Butterflies (ONLY Butterflies!)
+      if (mode === 'assembling' && imageButterfliesRef.current.length > 0) {
+        let allArrived = true;
+        for (const b of imageButterfliesRef.current) {
+          b.flapPhase += b.flapSpeed * dt;
+          const t = Math.max(0, Math.min(1, (elapsed - b.delay * 900) / (ASSEMBLE_MS * 0.74)));
+          if (t < 1) allArrived = false;
 
           const ease = smootherStep(t);
-          const flutterArc = (1 - ease) * 32 * Math.sin(p.phase + t * Math.PI * 1.4);
-          const px = p.startX + (p.homeX - p.startX) * ease + flutterArc;
-          const py = p.startY + (p.homeY - p.startY) * ease - (1 - ease) * 16 * Math.cos(p.phase);
+          const sway = (1 - ease) * 34 * Math.sin(b.swayPhase + t * Math.PI * 2);
+          const prevX = b.x;
+          const prevY = b.y;
+          b.x = b.startX + (b.homeX - b.startX) * ease + sway;
+          b.y = b.startY + (b.homeY - b.startY) * ease;
+          if (Math.hypot(b.x - prevX, b.y - prevY) > 0.1) {
+            b.heading = Math.atan2(b.y - prevY, b.x - prevX);
+          }
 
-          const alpha = Math.min(1, t * 1.5);
-          const s = p.size * (0.65 + 0.35 * ease);
-
-          ctx.globalAlpha = alpha;
-          ctx.fillStyle = p.color;
-          ctx.fillRect(px - s / 2, py - s / 2, s, s);
+          const alpha = t < 0.72 ? Math.min(0.95, t * 2.2) : Math.max(0, (1 - t) / 0.28);
+          drawButterfly(ctx, b.x, b.y, b.scale, b.flapPhase, b.heading, b.color, b.accentColor, alpha);
         }
-        ctx.globalAlpha = 1;
 
-        if (!revealingFiredRef.current && elapsed >= ASSEMBLE_MS * 0.65) {
+        if (!revealingFiredRef.current && elapsed >= ASSEMBLE_MS * 0.56) {
           revealingFiredRef.current = true;
           setImgRevealing(true);
         }
 
-        if (finished || elapsed >= ASSEMBLE_MS + 280) {
-          photoParticlesRef.current = [];
-          butterfliesRef.current = butterfliesRef.current.filter((b) => b.mode === 'ambient');
+        if (allArrived || elapsed >= ASSEMBLE_MS + 200) {
+          imageButterfliesRef.current = [];
           phaseRef.current = 'ambient';
           setImgRevealing(true);
           setPhase('ambient');
         }
-      } else if (mode === 'dispersing' && photoParticlesRef.current.length > 0) {
+      } else if (mode === 'dispersing' && imageButterfliesRef.current.length > 0) {
         const globalT = elapsed / DISPERSE_MS;
         let anyVisible = false;
 
-        for (const p of photoParticlesRef.current) {
-          const activeSec = elapsed / 1000 - p.delay * 0.85;
+        for (const b of imageButterfliesRef.current) {
+          b.flapPhase += b.flapSpeed * dt;
+          const activeSec = elapsed / 1000 - b.delay * 0.75;
           if (activeSec <= 0) {
             anyVisible = true;
-            ctx.globalAlpha = 1;
-            ctx.fillStyle = p.color;
-            ctx.fillRect(p.homeX - p.size / 2, p.homeY - p.size / 2, p.size, p.size);
+            drawButterfly(ctx, b.homeX, b.homeY, b.scale * 0.85, b.flapPhase, b.heading, b.color, b.accentColor, 0.9);
             continue;
           }
 
-          p.phase += dt * 2.5;
-          p.x += (p.vx + Math.sin(p.phase) * 28) * dt;
-          p.y += (p.vy + Math.cos(p.phase * 0.7) * 16) * dt;
-          p.vx *= Math.pow(0.86, dt);
-          p.vy -= 14 * dt;
+          b.swayPhase += dt * 2.4;
+          const prevX = b.x;
+          const prevY = b.y;
+          b.x += (b.vx + Math.sin(b.swayPhase) * 30) * dt;
+          b.y += (b.vy + Math.cos(b.swayPhase * 0.8) * 18) * dt;
+          b.vx *= Math.pow(0.9, dt);
+          b.vy -= 18 * dt;
+          b.heading = Math.atan2(b.y - prevY, b.x - prevX);
 
-          const fade = Math.max(0, 1 - activeSec / 2.75);
+          const fade = Math.max(0, 1 - activeSec / 2.65);
           if (fade > 0.02) {
             anyVisible = true;
-            const s = p.size * (0.45 + 0.55 * fade);
-            ctx.globalAlpha = fade;
-            ctx.fillStyle = p.color;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, Math.max(0.9, s * 0.56), 0, Math.PI * 2);
-            ctx.fill();
+            drawButterfly(ctx, b.x, b.y, b.scale, b.flapPhase, b.heading, b.color, b.accentColor, fade * 0.95);
           }
         }
-        ctx.globalAlpha = 1;
 
         if (!anyVisible || globalT >= 1.02) {
-          triggerPhotoChoreography('assembling');
+          triggerButterflyImageAnimation('assembling');
         }
       }
 
-      // 2. Render & Animate Full-Screen Smooth Butterflies
-      const nextButterflies: ButterflyParticle[] = [];
-      for (const b of butterfliesRef.current) {
+      // 2. Ambient Full-Screen Butterflies
+      for (const b of ambientButterfliesRef.current) {
         b.flapPhase += b.flapSpeed * dt;
+        b.heading += Math.sin(now * 0.0007 + b.seed) * 0.9 * dt + (Math.random() - 0.5) * 1.3 * dt;
+        const speed = 32 + 14 * Math.sin(b.flapPhase * 0.4);
+        b.vx = Math.cos(b.heading) * speed;
+        b.vy = Math.sin(b.heading) * speed - 3;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
 
-        if (b.mode === 'ambient') {
-          b.heading += Math.sin(now * 0.0007 + b.startX) * 0.85 * dt + (Math.random() - 0.5) * 1.4 * dt;
-          const speed = 32 + 14 * Math.sin(b.flapPhase * 0.4);
-          b.vx = Math.cos(b.heading) * speed;
-          b.vy = Math.sin(b.heading) * speed - 3;
-          b.x += b.vx * dt;
-          b.y += b.vy * dt;
+        if (b.x < -30) b.x = w + 30;
+        if (b.x > w + 30) b.x = -30;
+        if (b.y < -30) b.y = h + 30;
+        if (b.y > h + 30) b.y = -30;
 
-          if (b.x < -30) b.x = w + 30;
-          if (b.x > w + 30) b.x = -30;
-          if (b.y < -30) b.y = h + 30;
-          if (b.y > h + 30) b.y = -30;
-
-          drawParticleButterfly(ctx, b, 0.88);
-          nextButterflies.push(b);
-
-          if (Math.random() < 0.08 && trailsRef.current.length < 75) {
-            trailsRef.current.push({
-              x: b.x,
-              y: b.y,
-              vx: (Math.random() - 0.5) * 14,
-              vy: 8 + Math.random() * 12,
-              size: 1.1 + Math.random() * 1.4,
-              alpha: 0.62,
-              color: b.accentColor,
-            });
-          }
-        } else if (b.mode === 'deliver') {
-          const t = Math.min(1, elapsed / (ASSEMBLE_MS * 0.88));
-          const ease = smootherStep(t);
-          const sway = (1 - ease) * 38 * Math.sin(t * Math.PI * 2 + b.startX * 0.01);
-
-          const prevX = b.x;
-          const prevY = b.y;
-          b.x = b.startX + (b.targetX - b.startX) * ease + sway;
-          b.y = b.startY + (b.targetY - b.startY) * ease;
-          b.heading = Math.atan2(b.y - prevY, b.x - prevX);
-
-          const alpha = t < 0.78 ? 0.95 : Math.max(0, (1 - t) / 0.22);
-          drawParticleButterfly(ctx, b, alpha);
-
-          if (Math.random() < 0.22 && trailsRef.current.length < 95) {
-            trailsRef.current.push({
-              x: b.x,
-              y: b.y,
-              vx: (Math.random() - 0.5) * 20,
-              vy: (Math.random() - 0.5) * 20,
-              size: 1.3 + Math.random() * 1.8,
-              alpha: 0.72,
-              color: b.color,
-            });
-          }
-
-          if (t < 1) nextButterflies.push(b);
-        } else if (b.mode === 'scatter') {
-          const t = Math.min(1, elapsed / (DISPERSE_MS * 0.92));
-          const ease = smootherStep(t);
-          const sway = ease * 34 * Math.cos(t * Math.PI * 2 + b.startY * 0.02);
-
-          const prevX = b.x;
-          const prevY = b.y;
-          b.x = b.startX + (b.targetX - b.startX) * ease + sway;
-          b.y = b.startY + (b.targetY - b.startY) * ease;
-          b.heading = Math.atan2(b.y - prevY, b.x - prevX);
-
-          const alpha = Math.max(0, 1 - t * 0.95);
-          drawParticleButterfly(ctx, b, alpha);
-
-          if (Math.random() < 0.2 && trailsRef.current.length < 95) {
-            trailsRef.current.push({
-              x: b.x,
-              y: b.y,
-              vx: (Math.random() - 0.5) * 20,
-              vy: -12,
-              size: 1.2 + Math.random() * 1.6,
-              alpha: 0.7,
-              color: b.color,
-            });
-          }
-
-          if (t < 1) nextButterflies.push(b);
-        }
+        drawButterfly(ctx, b.x, b.y, b.scale, b.flapPhase, b.heading, b.color, b.accentColor, 0.88);
       }
-      butterfliesRef.current = nextButterflies;
-
-      // 3. Smooth Delta-Timed Wing Dust Sparks
-      const aliveTrails: TrailSpark[] = [];
-      for (const s of trailsRef.current) {
-        s.x += s.vx * dt;
-        s.y += s.vy * dt;
-        s.alpha -= 0.55 * dt;
-        if (s.alpha > 0.02) {
-          ctx.globalAlpha = s.alpha;
-          ctx.fillStyle = s.color;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
-          ctx.fill();
-          aliveTrails.push(s);
-        }
-      }
-      ctx.globalAlpha = 1;
-      trailsRef.current = aliveTrails;
 
       rafRef.current = requestAnimationFrame(loop);
     };
@@ -627,21 +473,21 @@ export function HomeWishHero({
       resizeObserver.disconnect();
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [getResponsiveCounts, spawnAmbientButterflies, triggerPhotoChoreography]);
+  }, [getResponsiveConfig, spawnAmbientButterflies, triggerButterflyImageAnimation]);
 
   useEffect(() => {
     setImgLoaded(false);
     const img = imgRef.current;
     if (img && img.complete && img.naturalWidth > 0 && !isVideo) {
       setImgLoaded(true);
-      requestAnimationFrame(() => triggerPhotoChoreography('assembling'));
+      requestAnimationFrame(() => triggerButterflyImageAnimation('assembling'));
     }
-  }, [mediaUrl, isVideo, triggerPhotoChoreography]);
+  }, [mediaUrl, isVideo, triggerButterflyImageAnimation]);
 
   const handleImageLoad = () => {
     setImgLoaded(true);
     if (!isVideo) {
-      requestAnimationFrame(() => triggerPhotoChoreography('assembling'));
+      requestAnimationFrame(() => triggerButterflyImageAnimation('assembling'));
     }
   };
 
@@ -649,7 +495,7 @@ export function HomeWishHero({
     if (!imgLoaded || isVideo) return;
     if (phaseRef.current === 'ambient') {
       sounds.playChime();
-      triggerPhotoChoreography('dispersing');
+      triggerButterflyImageAnimation('dispersing');
     }
   };
 
@@ -671,16 +517,16 @@ export function HomeWishHero({
       ref={heroRef}
       className="relative w-full min-h-[calc(100svh-4rem)] flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#FBF9F5] via-[#FAF6EE] to-[#F3EFE6] border-b border-[#E4DDD0]"
     >
-      {/* Full-Screen Desktop/Mobile Responsive Butterfly & Particle Canvas */}
+      {/* Full-Screen Desktop/Mobile Butterfly-Only Canvas */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 w-full h-full z-20"
       />
 
-      {/* Top Subtle Status Strip */}
-      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 pt-5 sm:pt-7 flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 backdrop-blur-sm border border-[#E4DDD0] text-[10px] sm:text-[11px] font-courier uppercase tracking-[0.2em] text-[#6B655D]">
+      {/* Top Floating Bar */}
+      <div className="relative z-30 w-full px-4 sm:px-6 lg:px-10 pt-4 sm:pt-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 backdrop-blur-sm border border-[#E4DDD0] text-[10px] sm:text-[11px] font-courier uppercase tracking-[0.2em] text-[#6B655D]">
           <span className="w-1.5 h-1.5 rounded-full bg-[#B5892E] animate-pulse" />
           <span>{wish?.tier === 'onewish' ? 'Today’s Worldwide OneWish' : 'Featured Eternal Wish'} • {todayFormatted}</span>
         </div>
@@ -702,11 +548,11 @@ export function HomeWishHero({
         </div>
       </div>
 
-      {/* Main Full-Screen Stage: Text Left + Full Right-Side Cutout (Zero Box!) */}
-      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 flex-1 flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-4 py-4 lg:py-0">
+      {/* Main Full-Screen Stage: Text Left + Full-Height/Full-Width Right Cutout Image */}
+      <div className="relative z-10 w-full flex-1 flex flex-col lg:flex-row items-center justify-between">
         
         {/* Left: Poetic Wish Text Column */}
-        <div className={`${mediaUrl ? 'w-full lg:w-[44%] order-2 lg:order-1' : 'max-w-3xl mx-auto text-center'} space-y-5 sm:space-y-6 py-2 lg:py-10`}>
+        <div className={`${mediaUrl ? 'w-full lg:w-[42%] order-2 lg:order-1 px-4 sm:px-6 lg:pl-12 xl:pl-20 py-6 lg:py-10' : 'max-w-3xl mx-auto text-center px-4 py-12'} space-y-5 sm:space-y-6`}>
           <div className="space-y-2">
             <span className="font-courier text-[11px] uppercase tracking-[0.22em] text-[#B5892E] font-bold block">
               ✦ PERMANENT ARCHIVAL WISH
@@ -770,11 +616,11 @@ export function HomeWishHero({
           </div>
         </div>
 
-        {/* Right: Unboxed Full Screen-Height Cutout Image */}
+        {/* Right: FULL-SIZE Unboxed Cutout Image (Fills Desktop right side & Mobile full hero width/height) */}
         {mediaUrl && (
           <div
             onClick={handleDispersePhoto}
-            className={`w-full lg:w-[56%] order-1 lg:order-2 h-[44svh] sm:h-[52svh] lg:h-[calc(100svh-8rem)] relative flex items-center justify-center lg:justify-end ${
+            className={`w-full lg:w-[58%] order-1 lg:order-2 h-[64svh] sm:h-[68svh] lg:h-[calc(100svh-7rem)] relative flex items-center justify-center lg:justify-end ${
               !isVideo ? 'cursor-pointer' : ''
             }`}
           >
@@ -786,7 +632,7 @@ export function HomeWishHero({
                 muted
                 playsInline
                 controls
-                className="w-full h-full max-h-full object-contain rounded-2xl drop-shadow-[0_24px_45px_rgba(24,22,20,0.16)]"
+                className="w-full h-full object-contain drop-shadow-[0_24px_45px_rgba(24,22,20,0.16)]"
               />
             ) : (
               <img
@@ -815,7 +661,7 @@ export function HomeWishHero({
                   e.stopPropagation();
                   handleDispersePhoto();
                 }}
-                className={`absolute bottom-2 right-2 lg:bottom-4 lg:right-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-[#E4DDD0] hover:border-[#B5892E] text-[10px] font-courier font-bold uppercase tracking-wider text-[#181614] shadow-sm transition-all z-30 ${
+                className={`absolute bottom-3 right-3 lg:bottom-5 lg:right-6 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-[#E4DDD0] hover:border-[#B5892E] text-[10px] font-courier font-bold uppercase tracking-wider text-[#181614] shadow-sm transition-all z-30 ${
                   phase === 'ambient' ? 'opacity-90 hover:scale-105' : 'opacity-50 pointer-events-none'
                 }`}
               >
@@ -828,7 +674,7 @@ export function HomeWishHero({
       </div>
 
       {/* Bottom Scroll Cue */}
-      <div className="relative z-10 pb-4 text-center">
+      <div className="relative z-10 pb-3 text-center">
         <button
           onClick={onInscribeClick}
           className="inline-flex items-center gap-1.5 text-[11px] font-courier uppercase tracking-[0.2em] text-[#6B655D] hover:text-[#181614] transition-colors"
