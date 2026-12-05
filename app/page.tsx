@@ -82,7 +82,8 @@ export default function HomePage() {
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Today's Onewish & Recent Public Wishes
+  // Daily Hero Wish & Date Navigator State
+  const [selectedHeroDate, setSelectedHeroDate] = useState<string>(() => getLocalDateString());
   const [todayOnewish, setTodayOnewish] = useState<any>(() => {
     if (typeof window === 'undefined') return null;
     try {
@@ -93,6 +94,8 @@ export default function HomePage() {
       return null;
     }
   });
+  const [isHeroDateBooked, setIsHeroDateBooked] = useState<boolean>(() => !!todayOnewish);
+  const [isLoadingHeroDaily, setIsLoadingHeroDaily] = useState<boolean>(() => !todayOnewish);
 
   const [recentWishes, setRecentWishes] = useState<any[]>([]);
 
@@ -146,6 +149,44 @@ export default function HomePage() {
     return () => { active = false; };
   }, [bookingDate, selectedTier]);
 
+  // Load wish for a specific daily date
+  const fetchHeroWishForDate = async (targetDate: string) => {
+    setIsLoadingHeroDaily(true);
+    try {
+      const { data: booking } = await supabase
+        .from('onewish_bookings')
+        .select('wish_id')
+        .eq('booking_date', targetDate)
+        .maybeSingle();
+
+      if (booking?.wish_id) {
+        const { data: directWish } = await supabase
+          .from('wishes')
+          .select('*')
+          .eq('id', booking.wish_id)
+          .maybeSingle();
+
+        if (directWish) {
+          setTodayOnewish(directWish);
+          setIsHeroDateBooked(true);
+          try {
+            sessionStorage.setItem(`onewishes_today_${targetDate}`, JSON.stringify(directWish));
+          } catch {}
+          setIsLoadingHeroDaily(false);
+          return;
+        }
+      }
+
+      // No booking for this exact date
+      setTodayOnewish(null);
+      setIsHeroDateBooked(false);
+    } catch (e) {
+      console.error('Daily wish lookup error:', e);
+    } finally {
+      setIsLoadingHeroDaily(false);
+    }
+  };
+
   useEffect(() => {
     if (currentUserProfile?.username) {
       setFromName((prev) => prev || `@${currentUserProfile.username}`);
@@ -154,12 +195,8 @@ export default function HomePage() {
     async function loadInitialData() {
       try {
         const today = getLocalDateString();
-        const [bookingRes, sessionRes, recentRes] = await Promise.all([
-          supabase
-            .from('onewish_bookings')
-            .select('wish_id')
-            .eq('booking_date', today)
-            .maybeSingle(),
+        const [, sessionRes, recentRes] = await Promise.all([
+          fetchHeroWishForDate(today),
           supabase.auth.getSession(),
           supabase
             .from('wishes')
@@ -171,36 +208,6 @@ export default function HomePage() {
 
         if (recentRes.data) {
           setRecentWishes(recentRes.data);
-        }
-
-        let loadedWish: any = null;
-
-        if (bookingRes.data?.wish_id) {
-          const { data: directWish } = await supabase
-            .from('wishes')
-            .select('*')
-            .eq('id', bookingRes.data.wish_id)
-            .maybeSingle();
-          loadedWish = directWish;
-        }
-
-        // Fallback to latest public wish if today has no booking
-        if (!loadedWish) {
-          const { data: latestWish } = await supabase
-            .from('wishes')
-            .select('*')
-            .eq('privacy', 'public')
-            .order('created_at', { ascending: false })
-            .limit(1)
-            .maybeSingle();
-          loadedWish = latestWish;
-        }
-
-        if (loadedWish) {
-          setTodayOnewish(loadedWish);
-          try {
-            sessionStorage.setItem(`onewishes_today_${today}`, JSON.stringify(loadedWish));
-          } catch (e) {}
         }
 
         if (sessionRes.data?.session?.user) {
@@ -233,6 +240,22 @@ export default function HomePage() {
     window.addEventListener('onewishes:profile-updated', handleProfileUpdate);
     return () => window.removeEventListener('onewishes:profile-updated', handleProfileUpdate);
   }, []);
+
+  const handleStepHeroDate = (deltaDays: number) => {
+    sounds.playTypewriterStrike();
+    const d = new Date(selectedHeroDate + 'T00:00:00');
+    d.setDate(d.getDate() + deltaDays);
+    const nextDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    setSelectedHeroDate(nextDate);
+    fetchHeroWishForDate(nextDate);
+  };
+
+  const handleClaimHeroDate = () => {
+    sounds.playChime();
+    setSelectedTier('onewish');
+    setBookingDate(selectedHeroDate);
+    document.getElementById('inscription-studio')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   const scrollToStudio = () => {
     sounds.playChime();
@@ -497,11 +520,15 @@ export default function HomePage() {
     window.location.href = `/w/${slug}`;
   };
 
-  const todayFormatted = new Date().toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  const selectedDateObj = new Date(selectedHeroDate + 'T00:00:00');
+  const selectedDateFormatted = !isNaN(selectedDateObj.getTime())
+    ? selectedDateObj.toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+      })
+    : selectedHeroDate;
+  const isSelectedToday = selectedHeroDate === getLocalDateString();
 
   const spotlightMediaUrl = extractFirstMedia(todayOnewish?.media_url);
   const spotlightIsVideo = !!(
@@ -516,13 +543,19 @@ export default function HomePage() {
     <div className="min-h-screen bg-[#FBF9F5] text-[#181614] pb-20">
       
       {/* =====================================================================
-          SECTION 1: FULL-VIEWPORT HOME WISH HERO (SLOW-MOTION BUTTERFLY PARTICLE DISPERSION)
+          SECTION 1: FULL-VIEWPORT DAILY HOME WISH HERO (BUTTERFLY PARTICLE DISPERSION)
          ===================================================================== */}
       <HomeWishHero
         wish={todayOnewish}
         mediaUrl={spotlightMediaUrl}
         isVideo={spotlightIsVideo}
-        todayFormatted={todayFormatted}
+        selectedDate={selectedHeroDate}
+        selectedDateFormatted={selectedDateFormatted}
+        isToday={isSelectedToday}
+        isDateBooked={isHeroDateBooked}
+        isLoadingDaily={isLoadingHeroDaily}
+        onStepDate={handleStepHeroDate}
+        onClaimDate={handleClaimHeroDate}
         onInscribeClick={scrollToStudio}
       />
 

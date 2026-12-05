@@ -2,9 +2,10 @@
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ArrowDown, Check, Share2, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowDown, Check, Share2, Sparkles, ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
 import { WishLikeButton } from '@/components/WishLikeButton';
 import { AdminDeleteWishButton } from '@/components/AdminDeleteWishButton';
+import { JarLoader } from '@/components/JarLoader';
 import { sounds } from '@/lib/sounds';
 
 interface ImageButterfly {
@@ -44,7 +45,13 @@ interface HomeWishHeroProps {
   wish: any;
   mediaUrl: string | null;
   isVideo: boolean;
-  todayFormatted: string;
+  selectedDate: string;
+  selectedDateFormatted: string;
+  isToday: boolean;
+  isDateBooked: boolean;
+  isLoadingDaily: boolean;
+  onStepDate: (deltaDays: number) => void;
+  onClaimDate: () => void;
   onInscribeClick: () => void;
 }
 
@@ -123,7 +130,13 @@ export function HomeWishHero({
   wish,
   mediaUrl,
   isVideo,
-  todayFormatted,
+  selectedDate,
+  selectedDateFormatted,
+  isToday,
+  isDateBooked,
+  isLoadingDaily,
+  onStepDate,
+  onClaimDate,
   onInscribeClick,
 }: HomeWishHeroProps) {
   const heroRef = useRef<HTMLElement>(null);
@@ -514,14 +527,48 @@ export function HomeWishHero({
         className="pointer-events-none absolute inset-0 w-full h-full z-20"
       />
 
-      {/* Top Floating Bar */}
+      {/* Top Floating Bar with Daily Date Navigator */}
       <div className="relative z-30 w-full px-4 sm:px-6 lg:px-10 pt-4 sm:pt-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 backdrop-blur-sm border border-[#E4DDD0] text-[10px] sm:text-[11px] font-courier uppercase tracking-[0.2em] text-[#6B655D]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#B5892E] animate-pulse" />
-          <span>{wish?.tier === 'onewish' ? 'Today’s Worldwide OneWish' : 'Featured Eternal Wish'} • {todayFormatted}</span>
+        <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-white/90 backdrop-blur-sm border border-[#E4DDD0] text-[10px] sm:text-[11px] font-courier uppercase tracking-[0.16em] text-[#6B655D] shadow-sm">
+          <button
+            type="button"
+            onClick={() => onStepDate(-1)}
+            title="Previous Day"
+            className="w-6 h-6 rounded-full hover:bg-[#F3EFE6] flex items-center justify-center text-[#181614] transition-colors"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+          </button>
+
+          <Link
+            href={`/${selectedDate}`}
+            className="inline-flex items-center gap-1.5 px-2 py-0.5 hover:text-[#181614] transition-colors"
+          >
+            <span className={`w-1.5 h-1.5 rounded-full ${isDateBooked ? 'bg-[#B5892E] animate-pulse' : 'bg-emerald-600'}`} />
+            <span>
+              {isToday ? 'Today' : selectedDate} • {selectedDateFormatted}
+            </span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => onStepDate(1)}
+            title="Next Day"
+            className="w-6 h-6 rounded-full hover:bg-[#F3EFE6] flex items-center justify-center text-[#181614] transition-colors"
+          >
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
         </div>
 
         <div className="flex items-center gap-2.5">
+          {!isDateBooked && !isLoadingDaily && (
+            <button
+              onClick={onClaimDate}
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#B5892E] hover:bg-[#9A7222] text-white text-xs font-medium transition-all shadow-sm"
+            >
+              <Calendar className="w-3 h-3" />
+              <span>Claim {isToday ? 'Today' : selectedDate}</span>
+            </button>
+          )}
           <button
             onClick={onInscribeClick}
             className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] text-xs font-medium transition-all shadow-sm"
@@ -538,14 +585,47 @@ export function HomeWishHero({
         </div>
       </div>
 
-      {/* Main Full-Screen Stage: Text Left + Full-Height/Full-Width Right Cutout Image */}
-      <div className="relative z-10 w-full flex-1 flex flex-col lg:flex-row items-center justify-between">
+      {/* Main Full-Screen Stage: Loading / Empty Open Day / Daily Wish Showcase */}
+      {isLoadingDaily ? (
+        <div className="relative z-10 w-full flex-1 flex items-center justify-center py-20">
+          <JarLoader text="ONEWISHES" subtext={`Loading ${selectedDateFormatted}...`} size="md" />
+        </div>
+      ) : !wish ? (
+        <div className="relative z-10 w-full max-w-2xl mx-auto px-4 flex-1 flex flex-col items-center justify-center text-center space-y-6 py-16">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-courier font-bold uppercase tracking-widest">
+            <span>✦ {isToday ? 'Today’s Worldwide Slot Is Open' : `Slot Open • ${selectedDate}`}</span>
+          </div>
+          <h1 className="font-serif text-4xl sm:text-5xl text-[#181614] leading-tight">
+            {selectedDateFormatted}
+          </h1>
+          <p className="text-sm sm:text-base text-[#6B655D] max-w-md leading-relaxed">
+            No one has claimed this calendar date worldwide yet. Be the sole voice on Earth to seal a wish on {selectedDateFormatted} forever.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button
+              onClick={onClaimDate}
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] text-xs font-medium transition-all shadow-md"
+            >
+              <span>Claim {selectedDate} Spotlight</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => onStepDate(-1)}
+              className="inline-flex items-center gap-1.5 px-5 py-3.5 rounded-full bg-white border border-[#E4DDD0] hover:border-[#B5892E] text-[#181614] text-xs font-medium transition-colors"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+              <span>View Previous Day</span>
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="relative z-10 w-full flex-1 flex flex-col lg:flex-row items-center justify-between">
         
         {/* Left: Poetic Wish Text Column */}
         <div className={`${mediaUrl ? 'w-full lg:w-[42%] order-2 lg:order-1 px-4 sm:px-6 lg:pl-12 xl:pl-20 py-6 lg:py-10' : 'max-w-3xl mx-auto text-center px-4 py-12'} space-y-5 sm:space-y-6`}>
           <div className="space-y-2">
             <span className="font-courier text-[11px] uppercase tracking-[0.22em] text-[#B5892E] font-bold block">
-              ✦ PERMANENT ARCHIVAL WISH
+              {isDateBooked ? `✦ WORLDWIDE ONEWISH • ${selectedDate}` : '✦ ARCHIVAL SPOTLIGHT FALLBACK'}
             </span>
             <h1 className="font-serif text-3xl sm:text-5xl lg:text-[3.5rem] text-[#181614] leading-[1.08] tracking-tight">
               For {wish?.to_name || 'Someone Extraordinary'}
@@ -661,7 +741,8 @@ export function HomeWishHero({
             )}
           </div>
         )}
-      </div>
+        </div>
+      )}
 
       {/* Bottom Scroll Cue */}
       <div className="relative z-10 pb-3 text-center">
