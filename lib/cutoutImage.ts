@@ -180,17 +180,20 @@ export async function cutoutImageSubject(
 
   try {
     onProgress?.(10);
-    const resizedBlob = await preResizeForSegmentation(file, 960);
+    // 640px max segmentation size uses ~55% less RAM on mobile and prevents tab crashes
+    const resizedBlob = await preResizeForSegmentation(file, 640);
 
     const { removeBackground } = await import('@imgly/background-removal');
 
-    // Race against a 35-second safety timeout so slow mobile connections never hang indefinitely
+    // Race against a 30-second safety timeout so slow mobile connections never hang indefinitely
     const cutoutBlob = await Promise.race<Blob>([
       removeBackground(resizedBlob, {
         model: 'isnet_quint8',
+        device: 'cpu',
+        proxyToWorker: false,
         output: {
           format: 'image/png',
-          quality: 0.92,
+          quality: 0.9,
         },
         progress: (_key: string, current: number, total: number) => {
           if (total > 0) {

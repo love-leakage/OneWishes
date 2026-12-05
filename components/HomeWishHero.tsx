@@ -84,33 +84,25 @@ function drawButterfly(
   ctx.rotate(heading + Math.PI / 2);
   ctx.scale(scale, scale);
 
-  // Soft golden aura
-  ctx.globalAlpha = alpha * 0.16;
-  ctx.fillStyle = accentColor;
-  ctx.beginPath();
-  ctx.arc(0, 0, 12, 0, Math.PI * 2);
-  ctx.fill();
-
+  // Upper & lower wings (fast quadratic path for smooth 60fps across mobile & desktop)
   const drawWingSide = (sign: number) => {
     const wx = sign * wingOpen;
 
-    // Upper forewing
-    ctx.globalAlpha = alpha * 0.9;
+    ctx.globalAlpha = alpha * 0.92;
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.moveTo(0, -1);
-    ctx.bezierCurveTo(6 * wx, -10, 15 * wx, -9, 13 * wx, -1);
-    ctx.bezierCurveTo(10 * wx, 2, 4 * wx, 2, 0, 1);
+    ctx.quadraticCurveTo(15 * wx, -10, 12 * wx, 0);
+    ctx.quadraticCurveTo(6 * wx, 2, 0, 1);
     ctx.closePath();
     ctx.fill();
 
-    // Lower hindwing
     ctx.globalAlpha = alpha * 0.78;
     ctx.fillStyle = accentColor;
     ctx.beginPath();
     ctx.moveTo(0, 1);
-    ctx.bezierCurveTo(5 * wx, 2, 11 * wx, 7, 8 * wx, 11);
-    ctx.bezierCurveTo(4 * wx, 12, 1.5 * wx, 6, 0, 3);
+    ctx.quadraticCurveTo(10 * wx, 5, 7 * wx, 11);
+    ctx.quadraticCurveTo(3 * wx, 9, 0, 3);
     ctx.closePath();
     ctx.fill();
   };
@@ -121,9 +113,7 @@ function drawButterfly(
   // Body
   ctx.globalAlpha = alpha * 0.95;
   ctx.fillStyle = '#181614';
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 1.1, 4.5, 0, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.fillRect(-0.9, -4, 1.8, 8);
 
   ctx.restore();
   ctx.globalAlpha = 1;
@@ -158,12 +148,12 @@ export function HomeWishHero({
 
   const getResponsiveConfig = useCallback((w: number) => {
     if (w < 640) {
-      return { ambientCount: 10, maxSampleGrid: 16, butterflyScale: 0.72 };
+      return { ambientCount: 8, maxSampleGrid: 11, butterflyScale: 0.76 };
     }
     if (w < 1024) {
-      return { ambientCount: 14, maxSampleGrid: 20, butterflyScale: 0.85 };
+      return { ambientCount: 12, maxSampleGrid: 13, butterflyScale: 0.88 };
     }
-    return { ambientCount: 20, maxSampleGrid: 24, butterflyScale: 0.96 };
+    return { ambientCount: 16, maxSampleGrid: 15, butterflyScale: 0.98 };
   }, []);
 
   const spawnAmbientButterflies = useCallback(

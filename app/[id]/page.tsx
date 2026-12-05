@@ -66,22 +66,17 @@ export default function DynamicRootPage() {
         setIsDate(true);
         const { data: booking } = await supabase
           .from('onewish_bookings')
-          .select('wish_id, wishes (*)')
+          .select('wish_id')
           .eq('booking_date', cleanUser)
           .maybeSingle();
 
-        if (booking) {
-          const joinedWish = (booking as any).wishes;
-          if (joinedWish) {
-            setOnewish(Array.isArray(joinedWish) ? joinedWish[0] : joinedWish);
-          } else if (booking.wish_id) {
-            const { data: directWish } = await supabase
-              .from('wishes')
-              .select('*')
-              .eq('id', booking.wish_id)
-              .maybeSingle();
-            setOnewish(directWish);
-          }
+        if (booking?.wish_id) {
+          const { data: directWish } = await supabase
+            .from('wishes')
+            .select('*')
+            .eq('id', booking.wish_id)
+            .maybeSingle();
+          setOnewish(directWish || null);
         }
         setLoading(false);
         return;

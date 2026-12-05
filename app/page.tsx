@@ -86,7 +86,7 @@ export default function HomePage() {
   const [todayOnewish, setTodayOnewish] = useState<any>(() => {
     if (typeof window === 'undefined') return null;
     try {
-      const today = new Date().toISOString().split('T')[0];
+      const today = getLocalDateString();
       const cached = sessionStorage.getItem(`onewishes_today_${today}`);
       return cached ? JSON.parse(cached) : null;
     } catch (e) {
@@ -153,11 +153,11 @@ export default function HomePage() {
 
     async function loadInitialData() {
       try {
-        const today = new Date().toISOString().split('T')[0];
+        const today = getLocalDateString();
         const [bookingRes, sessionRes, recentRes] = await Promise.all([
           supabase
             .from('onewish_bookings')
-            .select('wish_id, wishes (*)')
+            .select('wish_id')
             .eq('booking_date', today)
             .maybeSingle(),
           supabase.auth.getSession(),
@@ -176,16 +176,12 @@ export default function HomePage() {
         let loadedWish: any = null;
 
         if (bookingRes.data?.wish_id) {
-          const rawWish = (bookingRes.data as any).wishes;
-          loadedWish = Array.isArray(rawWish) ? rawWish[0] : rawWish;
-          if (!loadedWish) {
-            const { data: directWish } = await supabase
-              .from('wishes')
-              .select('*')
-              .eq('id', bookingRes.data.wish_id)
-              .maybeSingle();
-            loadedWish = directWish;
-          }
+          const { data: directWish } = await supabase
+            .from('wishes')
+            .select('*')
+            .eq('id', bookingRes.data.wish_id)
+            .maybeSingle();
+          loadedWish = directWish;
         }
 
         // Fallback to latest public wish if today has no booking
@@ -490,6 +486,13 @@ export default function HomePage() {
         return;
       }
     }
+
+    try {
+      sessionStorage.removeItem('onewishes_gallery_cache');
+      Object.keys(sessionStorage).forEach((k) => {
+        if (k.startsWith('onewishes_today_')) sessionStorage.removeItem(k);
+      });
+    } catch {}
 
     window.location.href = `/w/${slug}`;
   };

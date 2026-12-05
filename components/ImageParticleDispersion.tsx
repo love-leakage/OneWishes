@@ -71,8 +71,8 @@ function drawButterfly(
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.moveTo(0, -1);
-    ctx.bezierCurveTo(6 * wx, -10, 15 * wx, -9, 13 * wx, -1);
-    ctx.bezierCurveTo(10 * wx, 2, 4 * wx, 2, 0, 1);
+    ctx.quadraticCurveTo(15 * wx, -10, 12 * wx, 0);
+    ctx.quadraticCurveTo(6 * wx, 2, 0, 1);
     ctx.closePath();
     ctx.fill();
 
@@ -80,8 +80,8 @@ function drawButterfly(
     ctx.fillStyle = accentColor;
     ctx.beginPath();
     ctx.moveTo(0, 1);
-    ctx.bezierCurveTo(5 * wx, 2, 11 * wx, 7, 8 * wx, 11);
-    ctx.bezierCurveTo(4 * wx, 12, 1.5 * wx, 6, 0, 3);
+    ctx.quadraticCurveTo(10 * wx, 5, 7 * wx, 11);
+    ctx.quadraticCurveTo(3 * wx, 9, 0, 3);
     ctx.closePath();
     ctx.fill();
   };
@@ -91,9 +91,7 @@ function drawButterfly(
 
   ctx.globalAlpha = alpha * 0.95;
   ctx.fillStyle = '#181614';
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 1.1, 4.5, 0, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.fillRect(-0.9, -4, 1.8, 8);
 
   ctx.restore();
   ctx.globalAlpha = 1;
@@ -165,8 +163,8 @@ export function ImageParticleDispersion({
       const offsetX = imgRect.left - wrapRect.left + (boxW - drawW) / 2;
       const offsetY = imgRect.top - wrapRect.top + (boxH - drawH) / 2;
 
-      const cols = Math.min(20, Math.max(10, Math.round(drawW / 22)));
-      const rows = Math.min(20, Math.max(10, Math.round(drawH / 22)));
+      const cols = Math.min(13, Math.max(8, Math.round(drawW / 28)));
+      const rows = Math.min(13, Math.max(8, Math.round(drawH / 28)));
       const cellW = drawW / cols;
       const cellH = drawH / rows;
 

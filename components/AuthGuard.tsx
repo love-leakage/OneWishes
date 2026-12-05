@@ -195,6 +195,21 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('onewishes:profile-updated', { detail: finalProfile }));
     }
+
+    // Send Welcome Email from welcome@onewishes.com in the background
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.access_token) {
+        fetch('/api/welcome-email', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({ username: cleanUsername }),
+        }).catch(() => {});
+      }
+    });
+
     setSaving(false);
   };
 
