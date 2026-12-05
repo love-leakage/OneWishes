@@ -12,7 +12,7 @@ interface JarLoaderProps {
 }
 
 /**
- * Universal route & section loader using the Flying Butterfly animation
+ * Universal route & section loader using a natural-flying Monarch Butterfly
  * WITHOUT blanking the background (transparent stage).
  */
 export function JarLoader({
@@ -22,30 +22,30 @@ export function JarLoader({
   size = 'md',
 }: JarLoaderProps) {
   const sizeMap = {
-    sm: { butterfly: 40, textClass: 'text-[10px]', subClass: 'text-[11px]' },
-    md: { butterfly: 52, textClass: 'text-xs', subClass: 'text-xs' },
-    lg: { butterfly: 64, textClass: 'text-xs', subClass: 'text-xs' },
+    sm: { butterfly: 46, textClass: 'text-[10px]', subClass: 'text-[11px]' },
+    md: { butterfly: 60, textClass: 'text-xs', subClass: 'text-xs' },
+    lg: { butterfly: 72, textClass: 'text-xs', subClass: 'text-xs' },
   };
 
   const { butterfly, textClass, subClass } = sizeMap[size];
 
   const content = (
     <div className="flex flex-col items-center justify-center text-center select-none py-6 px-4 bg-transparent">
-      {/* Graceful Flying Figure-Eight Butterfly (Background Never Blanked) */}
+      {/* Organic Bobbing & Banking Butterfly Flight (Background Never Blanked) */}
       <motion.div
         animate={{
-          x: [-22, 0, 22, 0, -22],
-          y: [4, -10, 4, 10, 4],
-          rotate: [-14, 0, 14, 0, -14],
+          x: [-28, -12, 16, 30, 12, -16, -28],
+          y: [4, -14, -6, -18, 6, 12, 4],
+          rotate: [-22, 14, 24, 18, -18, -28, -22],
         }}
         transition={{
-          duration: 3.2,
+          duration: 4.4,
           repeat: Infinity,
           ease: 'easeInOut',
         }}
         className="mb-3"
       >
-        <ButterflyFlightIcon size={butterfly} flapSpeed={0.3} />
+        <ButterflyFlightIcon size={butterfly} flapSpeed={0.56} />
       </motion.div>
 
       <div className="space-y-0.5">

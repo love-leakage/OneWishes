@@ -57,41 +57,48 @@ function drawButterfly(
   alpha: number
 ) {
   if (alpha <= 0.02) return;
-  const wingOpen = 0.2 + 0.8 * Math.abs(Math.cos(flapPhase));
+  const raw = 0.5 + 0.5 * Math.cos(flapPhase);
+  const wingOpen = 0.14 + 0.86 * Math.pow(raw, 0.72);
+  const liftOffset = (1 - raw) * -2.5 * scale;
 
   ctx.save();
-  ctx.translate(x, y);
+  ctx.translate(x, y + liftOffset);
   ctx.rotate(heading + Math.PI / 2);
   ctx.scale(scale, scale);
 
   const drawWingSide = (sign: number) => {
     const wx = sign * wingOpen;
 
-    ctx.globalAlpha = alpha * 0.92;
+    ctx.globalAlpha = alpha * 0.94;
     ctx.fillStyle = color;
+    ctx.strokeStyle = '#1D1814';
+    ctx.lineWidth = 1.25;
     ctx.beginPath();
-    ctx.moveTo(0, -1);
-    ctx.quadraticCurveTo(15 * wx, -10, 12 * wx, 0);
-    ctx.quadraticCurveTo(6 * wx, 2, 0, 1);
+    ctx.moveTo(0, -1.5);
+    ctx.quadraticCurveTo(11 * wx, -13, 15.5 * wx, -7.5);
+    ctx.quadraticCurveTo(14 * wx, 0, 0, 1.5);
     ctx.closePath();
     ctx.fill();
+    ctx.stroke();
 
-    ctx.globalAlpha = alpha * 0.78;
+    ctx.globalAlpha = alpha * 0.86;
     ctx.fillStyle = accentColor;
+    ctx.lineWidth = 1.1;
     ctx.beginPath();
     ctx.moveTo(0, 1);
-    ctx.quadraticCurveTo(10 * wx, 5, 7 * wx, 11);
-    ctx.quadraticCurveTo(3 * wx, 9, 0, 3);
+    ctx.quadraticCurveTo(10 * wx, 2.5, 9 * wx, 9);
+    ctx.quadraticCurveTo(4 * wx, 13, 0, 4);
     ctx.closePath();
     ctx.fill();
+    ctx.stroke();
   };
 
   drawWingSide(-1);
   drawWingSide(1);
 
-  ctx.globalAlpha = alpha * 0.95;
+  ctx.globalAlpha = alpha * 0.96;
   ctx.fillStyle = '#181614';
-  ctx.fillRect(-0.9, -4, 1.8, 8);
+  ctx.fillRect(-0.85, -4.5, 1.7, 9);
 
   ctx.restore();
   ctx.globalAlpha = 1;

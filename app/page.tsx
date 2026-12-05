@@ -51,14 +51,8 @@ export default function HomePage() {
   const router = useRouter();
   const [selectedTier, setSelectedTier] = useState<'golden' | 'onewish'>('golden');
 
-  const [isInitialBootReady, setIsInitialBootReady] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    try {
-      return sessionStorage.getItem('onewishes_boot_ready') === '1';
-    } catch {
-      return false;
-    }
-  });
+  // SSR & first-client-render match identically (zero hydration mismatch on mobile!)
+  const [isInitialBootReady, setIsInitialBootReady] = useState<boolean>(false);
 
   // Form states
   const [toName, setToName] = useState('');
@@ -95,32 +89,15 @@ export default function HomePage() {
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Daily Hero Wish & Date Navigator State
+  // Daily Hero Wish & Date Navigator State (Hydration-safe defaults)
   const [selectedHeroDate, setSelectedHeroDate] = useState<string>(() => getLocalDateString());
-  const [todayOnewish, setTodayOnewish] = useState<any>(() => {
-    if (typeof window === 'undefined') return null;
-    try {
-      const today = getLocalDateString();
-      const cached = sessionStorage.getItem(`onewishes_today_${today}`);
-      return cached ? JSON.parse(cached) : null;
-    } catch (e) {
-      return null;
-    }
-  });
-  const [isHeroDateBooked, setIsHeroDateBooked] = useState<boolean>(() => !!todayOnewish);
-  const [isLoadingHeroDaily, setIsLoadingHeroDaily] = useState<boolean>(() => !todayOnewish);
+  const [todayOnewish, setTodayOnewish] = useState<any>(null);
+  const [isHeroDateBooked, setIsHeroDateBooked] = useState<boolean>(false);
+  const [isLoadingHeroDaily, setIsLoadingHeroDaily] = useState<boolean>(true);
 
   const [recentWishes, setRecentWishes] = useState<any[]>([]);
 
-  const [currentUserProfile, setCurrentUserProfile] = useState<any>(() => {
-    if (typeof window === 'undefined') return null;
-    try {
-      const cached = localStorage.getItem('onewishes_cached_profile');
-      return cached ? JSON.parse(cached) : null;
-    } catch (e) {
-      return null;
-    }
-  });
+  const [currentUserProfile, setCurrentUserProfile] = useState<any>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -162,52 +139,83 @@ export default function HomePage() {
     return () => { active = false; };
   }, [bookingDate, selectedTier]);
 
-  // Load wish for a specific daily date
+  // Load wish for a specific daily date with 2s failsafe timeout
   const fetchHeroWishForDate = async (targetDate: string) => {
     setIsLoadingHeroDaily(true);
     try {
-      const { data: booking } = await supabase
-        .from('onewish_bookings')
-        .select('wish_id')
-        .eq('booking_date', targetDate)
-        .maybeSingle();
-
-      if (booking?.wish_id) {
-        const { data: directWish } = await supabase
-          .from('wishes')
-          .select('*')
-          .eq('id', booking.wish_id)
+      const queryWork = (async () => {
+        const { data: booking } = await supabase
+          .from('onewish_bookings')
+          .select('wish_id')
+          .eq('booking_date', targetDate)
           .maybeSingle();
 
-        if (directWish) {
-          setTodayOnewish(directWish);
-          setIsHeroDateBooked(true);
-          try {
-            sessionStorage.setItem(`onewishes_today_${targetDate}`, JSON.stringify(directWish));
-          } catch {}
-          setIsLoadingHeroDaily(false);
-          return;
-        }
-      }
+        if (booking?.wish_id) {
+          const { data: directWish } = await supabase
+            .from('wishes')
+            .select('*')
+            .eq('id', booking.wish_id)
+            .maybeSingle();
 
-      // No booking for this exact date
-      setTodayOnewish(null);
-      setIsHeroDateBooked(false);
+          if (directWish) {
+            setTodayOnewish(directWish);
+            setIsHeroDateBooked(true);
+            try {
+              sessionStorage.setItem(`onewishes_today_${targetDate}`, JSON.stringify(directWish));
+            } catch {}
+            return true;
+          }
+        }
+        return false;
+      })();
+
+      const found = await Promise.race([
+        queryWork,
+        new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 2000)),
+      ]);
+
+      if (!found) {
+        setTodayOnewish(null);
+        setIsHeroDateBooked(false);
+      }
     } catch (e) {
       console.error('Daily wish lookup error:', e);
+      setTodayOnewish(null);
+      setIsHeroDateBooked(false);
     } finally {
       setIsLoadingHeroDaily(false);
     }
   };
 
   useEffect(() => {
-    if (currentUserProfile?.username) {
-      setFromName((prev) => prev || `@${currentUserProfile.username}`);
-    }
+    const today = getLocalDateString();
+
+    // Instant client cache hydration without SSR hydration mismatch
+    try {
+      if (sessionStorage.getItem('onewishes_boot_ready') === '1') {
+        setIsInitialBootReady(true);
+      }
+      const cachedToday = sessionStorage.getItem(`onewishes_today_${today}`);
+      if (cachedToday) {
+        setTodayOnewish(JSON.parse(cachedToday));
+        setIsHeroDateBooked(true);
+        setIsLoadingHeroDaily(false);
+      }
+      const cachedProf = localStorage.getItem('onewishes_cached_profile');
+      if (cachedProf) {
+        const parsed = JSON.parse(cachedProf);
+        setCurrentUserProfile(parsed);
+        if (parsed?.username) setFromName((prev) => prev || `@${parsed.username}`);
+      }
+    } catch {}
+
+    // Hard 2.2s mobile safety fallback: never allow opening splash or daily loader to hang
+    const emergencyTimer = setTimeout(() => {
+      setIsInitialBootReady(true);
+      setIsLoadingHeroDaily(false);
+    }, 2200);
 
     async function loadInitialData() {
-      const today = getLocalDateString();
-
       // Prefetch all navigation routes right when website opens so clicking pages is 0ms instant
       ['/gallery', '/goldenwish', '/onewish', '/about', '/contact', '/profile'].forEach((route) => {
         try {
@@ -253,7 +261,6 @@ export default function HomePage() {
                 sessionStorage.setItem(`onewishes_prof_${cleanHandle}`, JSON.stringify(prof));
               } catch {}
 
-              // Pre-warm user's Received & Sent wishes in background for instant 0ms Profile click
               Promise.allSettled([
                 supabase
                   .from('wishes')
@@ -282,12 +289,12 @@ export default function HomePage() {
         }
       })();
 
-      // Guarantee full-screen splash never stalls past 2.6 seconds even on slow mobile networks
       await Promise.race([
         preloadPromise,
-        new Promise((resolve) => setTimeout(resolve, 2600)),
+        new Promise((resolve) => setTimeout(resolve, 2100)),
       ]);
 
+      clearTimeout(emergencyTimer);
       setIsInitialBootReady(true);
       try {
         sessionStorage.setItem('onewishes_boot_ready', '1');
@@ -303,7 +310,10 @@ export default function HomePage() {
       }
     };
     window.addEventListener('onewishes:profile-updated', handleProfileUpdate);
-    return () => window.removeEventListener('onewishes:profile-updated', handleProfileUpdate);
+    return () => {
+      clearTimeout(emergencyTimer);
+      window.removeEventListener('onewishes:profile-updated', handleProfileUpdate);
+    };
   }, []);
 
   const handleStepHeroDate = (deltaDays: number) => {
