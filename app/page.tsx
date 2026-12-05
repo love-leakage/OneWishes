@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 import { 
   ArrowRight, X, Upload, Loader2, 
   CheckCircle2, Calendar, Send, Eye, Lock, Globe
@@ -9,6 +11,7 @@ import {
 import { supabase } from '@/lib/supabase';
 import { ImageParticleDispersion } from '@/components/ImageParticleDispersion';
 import { HomeWishHero } from '@/components/HomeWishHero';
+import { HomeOpeningSplash } from '@/components/HomeOpeningSplash';
 import { sounds } from '@/lib/sounds';
 import { compressMedia, formatBytes } from '@/lib/compressMedia';
 import { cutoutImageSubject } from '@/lib/cutoutImage';
@@ -45,7 +48,17 @@ function extractFirstMedia(raw?: string | null): string | null {
 }
 
 export default function HomePage() {
+  const router = useRouter();
   const [selectedTier, setSelectedTier] = useState<'golden' | 'onewish'>('golden');
+
+  const [isInitialBootReady, setIsInitialBootReady] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return sessionStorage.getItem('onewishes_boot_ready') === '1';
+    } catch {
+      return false;
+    }
+  });
 
   // Form states
   const [toName, setToName] = useState('');
@@ -193,40 +206,92 @@ export default function HomePage() {
     }
 
     async function loadInitialData() {
-      try {
-        const today = getLocalDateString();
-        const [, sessionRes, recentRes] = await Promise.all([
-          fetchHeroWishForDate(today),
-          supabase.auth.getSession(),
-          supabase
-            .from('wishes')
-            .select('id, sender_username, tier, from_name, to_name, to_username, message, media_url, media_type, slug, likes_count, created_at')
-            .eq('privacy', 'public')
-            .order('created_at', { ascending: false })
-            .limit(3),
-        ]);
+      const today = getLocalDateString();
 
-        if (recentRes.data) {
-          setRecentWishes(recentRes.data);
-        }
+      // Prefetch all navigation routes right when website opens so clicking pages is 0ms instant
+      ['/gallery', '/goldenwish', '/onewish', '/about', '/contact', '/profile'].forEach((route) => {
+        try {
+          router.prefetch(route);
+        } catch {}
+      });
 
-        if (sessionRes.data?.session?.user) {
-          const { data: prof } = await supabase
-            .from('profiles')
-            .select('username, golden_used')
-            .eq('id', sessionRes.data.session.user.id)
-            .maybeSingle();
-          if (prof?.username) {
-            setCurrentUserProfile(prof);
-            setFromName((prev) => prev || `@${prof.username}`);
+      const preloadPromise = (async () => {
+        try {
+          const [, sessionRes, galleryRes] = await Promise.allSettled([
+            fetchHeroWishForDate(today),
+            supabase.auth.getSession(),
+            supabase
+              .from('wishes')
+              .select('id, sender_username, tier, from_name, to_name, to_username, message, media_url, media_type, privacy, slug, likes_count, created_at')
+              .eq('privacy', 'public')
+              .order('created_at', { ascending: false })
+              .limit(60),
+          ]);
+
+          if (galleryRes.status === 'fulfilled' && galleryRes.value.data) {
+            const allPublic = galleryRes.value.data;
+            setRecentWishes(allPublic.slice(0, 3));
             try {
-              localStorage.setItem('onewishes_cached_profile', JSON.stringify(prof));
-            } catch (e) {}
+              sessionStorage.setItem('onewishes_gallery_cache', JSON.stringify(allPublic));
+            } catch {}
           }
+
+          if (sessionRes.status === 'fulfilled' && sessionRes.value.data?.session?.user) {
+            const userId = sessionRes.value.data.session.user.id;
+            const { data: prof } = await supabase
+              .from('profiles')
+              .select('*')
+              .eq('id', userId)
+              .maybeSingle();
+
+            if (prof?.username) {
+              const cleanHandle = prof.username.toLowerCase();
+              setCurrentUserProfile(prof);
+              setFromName((prev) => prev || `@${prof.username}`);
+              try {
+                localStorage.setItem('onewishes_cached_profile', JSON.stringify(prof));
+                sessionStorage.setItem(`onewishes_prof_${cleanHandle}`, JSON.stringify(prof));
+              } catch {}
+
+              // Pre-warm user's Received & Sent wishes in background for instant 0ms Profile click
+              Promise.allSettled([
+                supabase
+                  .from('wishes')
+                  .select('*')
+                  .or(`to_username.ilike.${cleanHandle},to_name.ilike.${cleanHandle}`)
+                  .order('created_at', { ascending: false }),
+                supabase
+                  .from('wishes')
+                  .select('*')
+                  .ilike('sender_username', cleanHandle)
+                  .order('created_at', { ascending: false }),
+              ]).then(([recRes, sntRes]) => {
+                try {
+                  if (recRes.status === 'fulfilled' && recRes.value.data) {
+                    sessionStorage.setItem(`onewishes_received_${cleanHandle}`, JSON.stringify(recRes.value.data));
+                  }
+                  if (sntRes.status === 'fulfilled' && sntRes.value.data) {
+                    sessionStorage.setItem(`onewishes_sent_${cleanHandle}`, JSON.stringify(sntRes.value.data));
+                  }
+                } catch {}
+              });
+            }
+          }
+        } catch (e) {
+          console.error('Home load error:', e);
         }
-      } catch (e) {
-        console.error('Home load error:', e);
-      }
+      })();
+
+      // Guarantee full-screen splash never stalls past 2.6 seconds even on slow mobile networks
+      await Promise.race([
+        preloadPromise,
+        new Promise((resolve) => setTimeout(resolve, 2600)),
+      ]);
+
+      setIsInitialBootReady(true);
+      try {
+        sessionStorage.setItem('onewishes_boot_ready', '1');
+      } catch {}
     }
 
     loadInitialData();
@@ -540,7 +605,15 @@ export default function HomePage() {
     : 3;
 
   return (
-    <div className="min-h-screen bg-[#FBF9F5] text-[#181614] pb-20">
+    <>
+      <HomeOpeningSplash ready={isInitialBootReady} />
+
+      <motion.div
+        initial={isInitialBootReady ? false : { opacity: 0, y: 26, scale: 0.985 }}
+        animate={isInitialBootReady ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 26, scale: 0.985 }}
+        transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+        className="min-h-screen bg-[#FBF9F5] text-[#181614] pb-20"
+      >
       
       {/* =====================================================================
           SECTION 1: FULL-VIEWPORT DAILY HOME WISH HERO (BUTTERFLY PARTICLE DISPERSION)
@@ -1059,6 +1132,7 @@ export default function HomePage() {
           </div>
         </section>
       )}
-    </div>
+      </motion.div>
+    </>
   );
 }
