@@ -422,19 +422,35 @@ export default function HomePage() {
 
         let uploadedUrl: string | null = null;
 
+        const fetchWithTimeout = async (url: string, options: RequestInit, timeoutMs: number) => {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), timeoutMs);
+          try {
+            return await fetch(url, { ...options, signal: controller.signal });
+          } finally {
+            clearTimeout(timer);
+          }
+        };
+
         try {
-          const presignRes = await fetch(
-            `/api/upload?filename=${encodeURIComponent(processedFile.name)}&type=${encodeURIComponent(compressedResult.file.type || 'image/webp')}`
+          const presignRes = await fetchWithTimeout(
+            `/api/upload?filename=${encodeURIComponent(processedFile.name)}&type=${encodeURIComponent(compressedResult.file.type || 'image/webp')}`,
+            {},
+            10000
           );
           if (presignRes.ok) {
             const { uploadUrl, publicUrl } = await presignRes.json();
-            const r2Put = await fetch(uploadUrl, {
-              method: 'PUT',
-              headers: {
-                'Content-Type': compressedResult.file.type || 'image/webp',
+            const r2Put = await fetchWithTimeout(
+              uploadUrl,
+              {
+                method: 'PUT',
+                headers: {
+                  'Content-Type': compressedResult.file.type || 'image/webp',
+                },
+                body: compressedResult.file,
               },
-              body: compressedResult.file,
-            });
+              20000
+            );
             if (r2Put.ok) {
               uploadedUrl = publicUrl;
             }
@@ -447,10 +463,14 @@ export default function HomePage() {
           const formData = new FormData();
           formData.append('file', compressedResult.file);
 
-          const res = await fetch('/api/upload', {
-            method: 'POST',
-            body: formData,
-          });
+          const res = await fetchWithTimeout(
+            '/api/upload',
+            {
+              method: 'POST',
+              body: formData,
+            },
+            25000
+          );
 
           if (!res.ok) {
             throw new Error('Upload to vault failed');
@@ -486,113 +506,156 @@ export default function HomePage() {
 
   const handleWishSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    setStatusMsg('Sealing your wish into the permanent archive...');
+    if (isSubmitting) return;
 
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session?.user) {
-      setIsSubmitting(false);
-      await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href }});
-      return;
-    }
-
-    const { data: userProf } = await supabase
-      .from('profiles')
-      .select('username')
-      .eq('id', session.user.id)
-      .maybeSingle();
-
-    const senderUsername = userProf?.username || session.user.email?.split('@')[0] || 'user';
-
-    if (selectedTier === 'golden') {
-      const { data: claimed, error: rpcErr } = await supabase.rpc('claim_golden_wish');
-      if (rpcErr || !claimed) {
-        setIsSubmitting(false);
-        setStatusMsg('All 3 lifetime Golden Wishes have already been used.');
-        return;
-      }
-    }
-
-    const stillUploading = mediaList.some(m => m.isUploading);
+    const stillUploading = mediaList.some((m) => m.isUploading);
     if (stillUploading) {
-      setIsSubmitting(false);
       setStatusMsg('Please wait while your attached media finishes uploading...');
       return;
     }
 
-    const activeMediaItems = mediaList.filter(m => m.r2Url);
-
-    let finalMediaUrl: string | null = null;
-    let finalMediaType: 'image' | 'video' | null = null;
-
-    if (activeMediaItems.length === 1) {
-      finalMediaUrl = activeMediaItems[0].r2Url!;
-      finalMediaType = activeMediaItems[0].type;
-    } else if (activeMediaItems.length > 1) {
-      finalMediaUrl = JSON.stringify(
-        activeMediaItems.map(m => ({ url: m.r2Url, type: m.type }))
-      );
-      finalMediaType = activeMediaItems.some(m => m.type === 'video') ? 'video' : 'image';
-    }
-
-    const slug = Math.random().toString(36).substring(2, 9);
     const cleanToUsername = toUsername ? toUsername.trim().replace(/^@/, '').toLowerCase() : null;
-
     if (selectedTier === 'golden' && !cleanToUsername && !toName.trim()) {
-      setIsSubmitting(false);
-      setStatusMsg('Please specify a Recipient Name or Username.');
+      setStatusMsg('Please specify a Recipient Name or @Handle.');
       return;
     }
 
-    const formattedMessage = message || 'May our hopes outlive the stars and time itself.';
-
-    const wishData = {
-      user_id: session.user.id,
-      sender_username: senderUsername,
-      tier: selectedTier,
-      from_name: fromName || `@${senderUsername}`,
-      to_name: toName || (cleanToUsername ? '' : 'Esteemed Recipient'),
-      to_username: cleanToUsername,
-      message: formattedMessage,
-      media_url: finalMediaUrl,
-      media_type: finalMediaType,
-      privacy,
-      slug,
-    };
-
-    const { data, error } = await supabase.from('wishes').insert([wishData]).select().single();
-
-    if (error) {
-      setIsSubmitting(false);
-      setStatusMsg('Error archiving wish: ' + error.message);
+    if (selectedTier === 'onewish' && dateAvailability === 'booked') {
+      setStatusMsg('Selected date is already claimed. Please pick another date.');
       return;
     }
 
-    sounds.playSeal();
-
-    if (selectedTier === 'onewish') {
-      const dateVal = bookingDate || getLocalDateString();
-      const { error: bookErr } = await supabase.from('onewish_bookings').insert({
-        booking_date: dateVal,
-        user_id: session.user.id,
-        wish_id: data.id,
-      });
-
-      if (bookErr) {
-        setIsSubmitting(false);
-        setStatusMsg('Wish created, but date allocation conflict: ' + bookErr.message);
-        return;
-      }
-    }
+    setIsSubmitting(true);
+    setStatusMsg('Sealing your wish into the permanent archive...');
 
     try {
-      sessionStorage.removeItem('onewishes_gallery_cache');
-      Object.keys(sessionStorage).forEach((k) => {
-        if (k.startsWith('onewishes_today_')) sessionStorage.removeItem(k);
-      });
-    } catch {}
+      let { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        setIsSubmitting(false);
+        setStatusMsg(null);
+        await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href } });
+        return;
+      }
 
-    window.location.href = `/w/${slug}`;
+      let { data: userProf } = await supabase
+        .from('profiles')
+        .select('id, username, golden_used')
+        .eq('id', session.user.id)
+        .maybeSingle();
+
+      // Ensure profile row exists so golden wish claim RPC never fails on missing profile
+      if (!userProf) {
+        const { data: createdProf } = await supabase
+          .from('profiles')
+          .upsert(
+            {
+              id: session.user.id,
+              email: session.user.email || null,
+              golden_used: 0,
+            },
+            { onConflict: 'id' }
+          )
+          .select('id, username, golden_used')
+          .maybeSingle();
+        userProf = createdProf;
+      }
+
+      const senderUsername = userProf?.username || session.user.email?.split('@')[0] || 'user';
+
+      if (selectedTier === 'golden') {
+        const { data: claimed, error: rpcErr } = await supabase.rpc('claim_golden_wish');
+        if (rpcErr || !claimed) {
+          setIsSubmitting(false);
+          setStatusMsg(
+            rpcErr
+              ? `Could not claim Golden Wish: ${rpcErr.message}`
+              : 'All 3 lifetime Golden Wishes have already been used.'
+          );
+          return;
+        }
+      }
+
+      const activeMediaItems = mediaList.filter((m) => m.r2Url);
+
+      let finalMediaUrl: string | null = null;
+      let finalMediaType: 'image' | 'video' | null = null;
+
+      if (activeMediaItems.length === 1) {
+        finalMediaUrl = activeMediaItems[0].r2Url!;
+        finalMediaType = activeMediaItems[0].type;
+      } else if (activeMediaItems.length > 1) {
+        finalMediaUrl = JSON.stringify(
+          activeMediaItems.map((m) => ({ url: m.r2Url, type: m.type }))
+        );
+        finalMediaType = activeMediaItems.some((m) => m.type === 'video') ? 'video' : 'image';
+      }
+
+      const slug = Math.random().toString(36).substring(2, 9);
+      const formattedMessage = message.trim() || 'May our hopes outlive the stars and time itself.';
+
+      const wishData = {
+        user_id: session.user.id,
+        sender_username: senderUsername,
+        tier: selectedTier,
+        from_name: fromName.trim() || `@${senderUsername}`,
+        to_name: toName.trim() || (cleanToUsername ? `@${cleanToUsername}` : 'Esteemed Recipient'),
+        to_username: cleanToUsername,
+        message: formattedMessage,
+        media_url: finalMediaUrl,
+        media_type: finalMediaType,
+        privacy,
+        slug,
+      };
+
+      let { data, error } = await supabase.from('wishes').insert([wishData]).select().single();
+
+      // Retry once if JWT expired and refresh fixes it
+      if (error && /jwt|token|row-level security/i.test(error.message)) {
+        const refreshed = await supabase.auth.refreshSession();
+        if (refreshed.data?.session?.user) {
+          session = refreshed.data.session;
+          const retry = await supabase.from('wishes').insert([wishData]).select().single();
+          data = retry.data;
+          error = retry.error;
+        }
+      }
+
+      if (error || !data) {
+        setIsSubmitting(false);
+        setStatusMsg('Error archiving wish: ' + (error?.message || 'Unknown error'));
+        return;
+      }
+
+      sounds.playSeal();
+
+      if (selectedTier === 'onewish') {
+        const dateVal = bookingDate || getLocalDateString();
+        const { error: bookErr } = await supabase.from('onewish_bookings').insert({
+          booking_date: dateVal,
+          user_id: session.user.id,
+          wish_id: data.id,
+        });
+
+        if (bookErr) {
+          setIsSubmitting(false);
+          setStatusMsg('Wish created, but date allocation conflict: ' + bookErr.message);
+          return;
+        }
+      }
+
+      try {
+        sessionStorage.removeItem('onewishes_gallery_cache');
+        Object.keys(sessionStorage).forEach((k) => {
+          if (k.startsWith('onewishes_today_')) sessionStorage.removeItem(k);
+        });
+      } catch {}
+
+      window.location.href = `/w/${slug}`;
+    } catch (err: any) {
+      console.error('Wish submit unexpected error:', err);
+      setIsSubmitting(false);
+      setStatusMsg('Error archiving wish: ' + (err?.message || 'Network error. Please try again.'));
+    }
   };
 
   const selectedDateObj = new Date(selectedHeroDate + 'T00:00:00');
@@ -1031,6 +1094,12 @@ export default function HomePage() {
                 <div className="relative flex items-center justify-center min-h-[220px]">
                   {mediaList[0].type === 'video' ? (
                     <video src={mediaList[0].previewUrl} className="w-full max-h-[260px] object-contain rounded-xl" controls />
+                  ) : mediaList[0].isUploading || mediaList[0].isCuttingOut ? (
+                    <img
+                      src={mediaList[0].previewUrl}
+                      alt="Cutout proof preview"
+                      className="max-h-[260px] w-full object-contain drop-shadow-[0_14px_26px_rgba(24,22,20,0.16)]"
+                    />
                   ) : (
                     <ImageParticleDispersion
                       key={mediaList[0].previewUrl}
