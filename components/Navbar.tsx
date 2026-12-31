@@ -142,25 +142,25 @@ export const Navbar = () => {
   const userProfileHref = profile?.username ? `/${profile.username}` : '/profile';
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#FBF9F5]/85 backdrop-blur-md border-b border-[#E4DDD0] transition-colors">
+    <header className="sticky top-0 z-50 w-full bg-[#090D1A]/85 backdrop-blur-md border-b border-[#2C244D] transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         
         {/* Brand Monogram & Wordmark */}
         <Link href="/" className="flex items-center gap-3 group shrink-0">
-          <div className="w-8 h-8 rounded-full bg-[#181614] text-[#FBF9F5] flex items-center justify-center font-serif italic text-sm transition-transform group-hover:scale-105 shadow-sm">
+          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#F4C752] to-[#B5892E] text-[#090D1A] flex items-center justify-center font-serif italic text-sm font-bold transition-transform group-hover:scale-105 shadow-sm">
             ✦
           </div>
           <div className="flex flex-col">
-            <span className="font-serif text-lg font-medium tracking-tight text-[#181614] leading-none">
+            <span className="font-serif text-lg font-medium tracking-tight text-[#F5F3EE] leading-none">
               OneWishes
             </span>
-            <span className="font-courier text-[9px] uppercase tracking-[0.22em] text-[#9B948B] mt-0.5">
-              Permanent Wish Studio
+            <span className="font-courier text-[9px] uppercase tracking-[0.22em] text-[#F4C752]/80 mt-0.5">
+              Permanent Wishes
             </span>
           </div>
         </Link>
 
-        {/* Desktop Editorial Links */}
+        {/* Desktop Links */}
         <nav className="hidden lg:flex items-center gap-7">
           {navItems.map((item) => {
             const isActive = pathname === item.href;
@@ -171,13 +171,13 @@ export const Navbar = () => {
                 onClick={() => sounds.playTypewriterStrike()}
                 className={`text-xs font-medium tracking-wide transition-colors relative py-1 ${
                   isActive
-                    ? 'text-[#181614]'
-                    : 'text-[#6B655D] hover:text-[#181614]'
+                    ? 'text-[#F4C752]'
+                    : 'text-[#C7C2D6] hover:text-[#F5F3EE]'
                 }`}
               >
                 {item.label}
                 {isActive && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#B5892E]" />
+                  <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#F4C752]" />
                 )}
               </Link>
             );
@@ -193,18 +193,18 @@ export const Navbar = () => {
               setSoundOn(next);
               if (next) sounds.playChime();
             }}
-            title={soundOn ? 'Mute Studio Chimes' : 'Enable Studio Chimes'}
-            className="w-8 h-8 rounded-full border border-[#E4DDD0] bg-white hover:border-[#B5892E] flex items-center justify-center text-[#6B655D] hover:text-[#181614] transition-colors"
+            title={soundOn ? 'Mute Chimes' : 'Enable Chimes'}
+            className="w-8 h-8 rounded-full border border-[#2C244D] bg-[#131936] hover:border-[#F4C752] flex items-center justify-center text-[#C7C2D6] hover:text-[#F4C752] transition-colors"
           >
             {soundOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
           </button>
 
-          {/* Auth / Citizen Pill */}
+          {/* Auth Pill */}
           {user ? (
             <div className="hidden sm:flex items-center gap-2">
               <Link
                 href={userProfileHref}
-                className="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-white border border-[#E4DDD0] hover:border-[#B5892E] transition-colors shadow-sm"
+                className="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-[#131936] border border-[#2C244D] hover:border-[#F4C752] transition-colors shadow-sm"
               >
                 {profile?.avatar_url ? (
                   <img
@@ -213,15 +213,15 @@ export const Navbar = () => {
                     className="w-6 h-6 rounded-full object-cover"
                   />
                 ) : (
-                  <div className="w-6 h-6 rounded-full bg-[#F3EFE6] text-[#181614] flex items-center justify-center font-serif text-xs font-semibold">
+                  <div className="w-6 h-6 rounded-full bg-[#231942] text-[#F4C752] flex items-center justify-center font-serif text-xs font-semibold">
                     {(profile?.username || user.email || 'U').charAt(0).toUpperCase()}
                   </div>
                 )}
-                <span className="text-xs font-medium text-[#181614]">
+                <span className="text-xs font-medium text-[#F5F3EE]">
                   {profile?.username ? `@${profile.username}` : 'My Page'}
                 </span>
                 {typeof profile?.golden_used === 'number' && (
-                  <span className="text-[10px] font-courier px-1.5 py-0.5 rounded-full bg-[#F6EFE0] text-[#7D5B16] font-bold">
+                  <span className="text-[10px] font-courier px-1.5 py-0.5 rounded-full bg-[#F4C752]/20 text-[#F4C752] font-bold">
                     {Math.max(0, 3 - profile.golden_used)}/3
                   </span>
                 )}
@@ -229,7 +229,7 @@ export const Navbar = () => {
               <button
                 onClick={handleLogout}
                 title="Sign Out"
-                className="w-8 h-8 rounded-full border border-[#E4DDD0] bg-white hover:border-[#8C2323] hover:text-[#8C2323] flex items-center justify-center text-[#6B655D] transition-colors"
+                className="w-8 h-8 rounded-full border border-[#2C244D] bg-[#131936] hover:border-rose-400 hover:text-rose-400 flex items-center justify-center text-[#C7C2D6] transition-colors"
               >
                 <LogOut className="w-3.5 h-3.5" />
               </button>
@@ -237,7 +237,7 @@ export const Navbar = () => {
           ) : (
             <button
               onClick={handleGoogleLogin}
-              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] text-xs font-medium tracking-wide transition-all shadow-sm"
+              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[#F4C752] to-[#D4AF37] hover:opacity-95 text-[#090D1A] text-xs font-semibold tracking-wide transition-all shadow-sm"
             >
               <span>Sign In</span>
             </button>
@@ -247,7 +247,7 @@ export const Navbar = () => {
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle menu"
-            className="lg:hidden w-9 h-9 rounded-full border border-[#E4DDD0] bg-white flex items-center justify-center text-[#181614]"
+            className="lg:hidden w-9 h-9 rounded-full border border-[#2C244D] bg-[#131936] flex items-center justify-center text-[#F5F3EE]"
           >
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
@@ -256,7 +256,7 @@ export const Navbar = () => {
 
       {/* Mobile Dropdown Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#FBF9F5] border-b border-[#E4DDD0] px-4 py-5 space-y-4">
+        <div className="lg:hidden bg-[#090D1A] border-b border-[#2C244D] px-4 py-5 space-y-4">
           <div className="grid grid-cols-2 gap-2">
             {navItems.map((item) => {
               const isActive = pathname === item.href;
@@ -270,8 +270,8 @@ export const Navbar = () => {
                   }}
                   className={`px-3 py-2.5 rounded-lg text-xs font-medium border transition-colors ${
                     isActive
-                      ? 'bg-[#181614] text-[#FBF9F5] border-[#181614]'
-                      : 'bg-white text-[#181614] border-[#E4DDD0]'
+                      ? 'bg-[#F4C752] text-[#090D1A] border-[#F4C752] font-semibold'
+                      : 'bg-[#131936] text-[#F5F3EE] border-[#2C244D]'
                   }`}
                 >
                   {item.label}
@@ -280,19 +280,19 @@ export const Navbar = () => {
             })}
           </div>
 
-          <div className="pt-3 border-t border-[#E4DDD0] flex items-center justify-between">
+          <div className="pt-3 border-t border-[#2C244D] flex items-center justify-between">
             {user ? (
               <>
                 <Link
                   href={userProfileHref}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="text-xs font-medium text-[#181614] underline underline-offset-4"
+                  className="text-xs font-medium text-[#F4C752] underline underline-offset-4"
                 >
                   {profile?.username ? `@${profile.username}` : 'View My Page'}
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="text-xs font-medium text-[#8C2323] flex items-center gap-1"
+                  className="text-xs font-medium text-rose-400 flex items-center gap-1"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Sign Out</span>
@@ -301,7 +301,7 @@ export const Navbar = () => {
             ) : (
               <button
                 onClick={handleGoogleLogin}
-                className="w-full py-2.5 rounded-full bg-[#181614] text-[#FBF9F5] text-xs font-medium"
+                className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#F4C752] to-[#D4AF37] text-[#090D1A] text-xs font-semibold"
               >
                 Sign In with Google
               </button>

@@ -734,39 +734,39 @@ export default function HomePage() {
           SECTION 2: THE THREE PILLARS OF ARTIFICIAL SCARCITY
          ===================================================================== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 border-t border-b border-[#E4DDD0] py-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 border-t border-b border-[#2C244D] py-12">
           <div className="space-y-2.5">
-            <span className="font-courier text-[11px] font-bold text-[#B5892E] tracking-widest">
-              01 / LIFETIME SCARCITY
+            <span className="font-courier text-[11px] font-bold text-[#F4C752] tracking-widest">
+              01 / LIFETIME LIMIT
             </span>
-            <h3 className="font-serif text-xl font-medium text-[#181614]">
+            <h3 className="font-serif text-xl font-medium text-[#F5F3EE]">
               Three Golden Wishes
             </h3>
-            <p className="text-sm text-[#6B655D] leading-relaxed">
+            <p className="text-sm text-[#C7C2D6] leading-relaxed">
               Every person receives only three Golden Wishes for their entire lifetime. No top-ups, no subscriptions—pure human weight.
             </p>
           </div>
 
-          <div className="space-y-2.5 md:border-l md:border-[#E4DDD0] md:pl-8">
-            <span className="font-courier text-[11px] font-bold text-[#B5892E] tracking-widest">
-              02 / GLOBAL EXCLUSIVITY
+          <div className="space-y-2.5 md:border-l md:border-[#2C244D] md:pl-8">
+            <span className="font-courier text-[11px] font-bold text-[#F4C752] tracking-widest">
+              02 / ONE DAY WORLDWIDE
             </span>
-            <h3 className="font-serif text-xl font-medium text-[#181614]">
+            <h3 className="font-serif text-xl font-medium text-[#F5F3EE]">
               One Worldwide Day
             </h3>
-            <p className="text-sm text-[#6B655D] leading-relaxed">
+            <p className="text-sm text-[#C7C2D6] leading-relaxed">
               Each calendar date on Earth holds a single OneWish Spotlight slot. Once claimed, that day belongs to your message forever.
             </p>
           </div>
 
-          <div className="space-y-2.5 md:border-l md:border-[#E4DDD0] md:pl-8">
-            <span className="font-courier text-[11px] font-bold text-[#B5892E] tracking-widest">
+          <div className="space-y-2.5 md:border-l md:border-[#2C244D] md:pl-8">
+            <span className="font-courier text-[11px] font-bold text-[#F4C752] tracking-widest">
               03 / PERMANENT PAGE
             </span>
-            <h3 className="font-serif text-xl font-medium text-[#181614]">
+            <h3 className="font-serif text-xl font-medium text-[#F5F3EE]">
               Preserved Without Noise
             </h3>
-            <p className="text-sm text-[#6B655D] leading-relaxed">
+            <p className="text-sm text-[#C7C2D6] leading-relaxed">
               Zero algorithmic feeds or disappearing stories. Your written words and photographs live at a dedicated permanent address.
             </p>
           </div>
@@ -774,7 +774,7 @@ export default function HomePage() {
       </section>
 
       {/* =====================================================================
-          SECTION 3: THE INSCRIPTION ATELIER (2-COLUMN COMPOSER & LIVE PROOF)
+          SECTION 3: WRITE A WISH (2-COLUMN COMPOSER & LIVE PROOF)
          ===================================================================== */}
       <section
         id="inscription-studio"
@@ -786,13 +786,13 @@ export default function HomePage() {
         <div id="darkroom-studio" className="sr-only" />
 
         <div className="mb-10 max-w-2xl space-y-2">
-          <span className="font-courier text-[11px] font-bold uppercase tracking-[0.22em] text-[#B5892E]">
-            THE WISH STUDIO
+          <span className="font-courier text-[11px] font-bold uppercase tracking-[0.22em] text-[#F4C752]">
+            WRITE A WISH
           </span>
-          <h2 className="font-serif text-3xl sm:text-4xl text-[#181614]">
+          <h2 className="font-serif text-3xl sm:text-4xl text-[#F5F3EE]">
             Write & Seal a Permanent Wish
           </h2>
-          <p className="text-sm text-[#6B655D]">
+          <p className="text-sm text-[#C7C2D6]">
             Choose between one of your 3 lifetime Golden Wishes or reserve an exclusive global date.
           </p>
         </div>
@@ -806,11 +806,11 @@ export default function HomePage() {
           >
             {/* Tier Selection */}
             <div className="space-y-2">
-              <label className="text-xs font-medium text-[#181614] block">
+              <label className="text-xs font-medium text-[#F5F3EE] block">
                 Select Format
               </label>
-              <p className="text-xs text-[#6B655D]">
-                <strong className="text-[#181614] font-medium">Golden Wish</strong> is one of your 3 lifetime wishes for someone special; <strong className="text-[#181614] font-medium">OneWish Spotlight</strong> puts your wish on the global home page for one exclusive day.
+              <p className="text-xs text-[#C7C2D6]">
+                <strong className="text-[#F4C752] font-medium">Golden Wish</strong> is one of your 3 lifetime wishes for someone special; <strong className="text-[#F4C752] font-medium">OneWish Spotlight</strong> puts your wish on the global home page for one exclusive day.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
@@ -821,20 +821,20 @@ export default function HomePage() {
                   }}
                   className={`p-4 rounded-xl border text-left transition-all ${
                     selectedTier === 'golden'
-                      ? 'bg-[#181614] text-[#FBF9F5] border-[#181614] shadow-md'
-                      : 'bg-[#FBF9F5] text-[#181614] border-[#E4DDD0] hover:border-[#B5892E]'
+                      ? 'bg-gradient-to-br from-[#F4C752] to-[#D4AF37] text-[#090D1A] border-[#F4C752] shadow-md'
+                      : 'bg-[#0B1022] text-[#F5F3EE] border-[#2C244D] hover:border-[#F4C752]'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
                     <span className="font-serif text-base font-medium">Golden Wish</span>
                     <span className={`font-courier text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                      selectedTier === 'golden' ? 'bg-[#B5892E] text-[#181614]' : 'bg-[#F6EFE0] text-[#7D5B16]'
+                      selectedTier === 'golden' ? 'bg-[#090D1A] text-[#F4C752]' : 'bg-[#F4C752]/20 text-[#F4C752]'
                     }`}>
                       {goldenRemaining}/3 LEFT
                     </span>
                   </div>
-                  <p className={`text-xs ${selectedTier === 'golden' ? 'text-[#D6CFC2]' : 'text-[#6B655D]'}`}>
-                    1 of your 3 lifetime seals for someone irreplaceable.
+                  <p className={`text-xs ${selectedTier === 'golden' ? 'text-[#181614]/85' : 'text-[#C7C2D6]'}`}>
+                    1 of your 3 lifetime seals for someone special.
                   </p>
                 </button>
 
@@ -846,19 +846,19 @@ export default function HomePage() {
                   }}
                   className={`p-4 rounded-xl border text-left transition-all ${
                     selectedTier === 'onewish'
-                      ? 'bg-[#181614] text-[#FBF9F5] border-[#181614] shadow-md'
-                      : 'bg-[#FBF9F5] text-[#181614] border-[#E4DDD0] hover:border-[#B5892E]'
+                      ? 'bg-gradient-to-br from-[#6D4AFF] to-[#4A2EC4] text-[#F5F3EE] border-[#8D72FF] shadow-md'
+                      : 'bg-[#0B1022] text-[#F5F3EE] border-[#2C244D] hover:border-[#6D4AFF]'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
                     <span className="font-serif text-base font-medium">OneWish Spotlight</span>
                     <span className={`font-courier text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                      selectedTier === 'onewish' ? 'bg-[#B5892E] text-[#181614]' : 'bg-[#F6EFE0] text-[#7D5B16]'
+                      selectedTier === 'onewish' ? 'bg-[#090D1A]/60 text-[#F4C752]' : 'bg-[#6D4AFF]/25 text-[#C7C2D6]'
                     }`}>
                       1/DAY GLOBAL
                     </span>
                   </div>
-                  <p className={`text-xs ${selectedTier === 'onewish' ? 'text-[#D6CFC2]' : 'text-[#6B655D]'}`}>
+                  <p className={`text-xs ${selectedTier === 'onewish' ? 'text-[#F5F3EE]/85' : 'text-[#C7C2D6]'}`}>
                     Own the front page worldwide for one calendar date.
                   </p>
                 </button>
@@ -867,22 +867,22 @@ export default function HomePage() {
 
             {/* Date Picker for OneWish */}
             {selectedTier === 'onewish' && (
-              <div className="p-4 rounded-xl bg-[#F3EFE6] border border-[#E4DDD0] space-y-2">
+              <div className="p-4 rounded-xl bg-[#0B1022] border border-[#2C244D] space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-medium text-[#181614] flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#B5892E]" />
+                  <label className="text-xs font-medium text-[#F5F3EE] flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-[#F4C752]" />
                     <span>Select Worldwide Date</span>
                   </label>
                   {dateAvailability === 'checking' && (
-                    <span className="font-courier text-[10px] text-[#6B655D]">Checking ledger...</span>
+                    <span className="font-courier text-[10px] text-[#C7C2D6]">Checking availability...</span>
                   )}
                   {dateAvailability === 'available' && (
-                    <span className="font-courier text-[10px] font-bold text-emerald-700 flex items-center gap-1">
+                    <span className="font-courier text-[10px] font-bold text-emerald-400 flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3" /> Available
                     </span>
                   )}
                   {dateAvailability === 'booked' && (
-                    <span className="font-courier text-[10px] font-bold text-[#8C2323]">
+                    <span className="font-courier text-[10px] font-bold text-rose-400">
                       Already Claimed
                     </span>
                   )}
@@ -892,7 +892,7 @@ export default function HomePage() {
                   value={bookingDate}
                   min={getLocalDateString()}
                   onChange={(e) => setBookingDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-white border border-[#E4DDD0] rounded-lg text-sm font-courier text-[#181614] focus:outline-none focus:border-[#B5892E]"
+                  className="w-full px-3.5 py-2.5 bg-[#131936] border border-[#2C244D] rounded-lg text-sm font-courier text-[#F5F3EE] focus:outline-none focus:border-[#F4C752]"
                 />
               </div>
             )}
@@ -900,7 +900,7 @@ export default function HomePage() {
             {/* Recipient Fields */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#181614] block">
+                <label className="text-xs font-medium text-[#F5F3EE] block">
                   Recipient Name
                 </label>
                 <input
@@ -908,43 +908,43 @@ export default function HomePage() {
                   value={toName}
                   onChange={(e) => setToName(e.target.value)}
                   placeholder="e.g. Elena Vance"
-                  className="w-full px-3.5 py-2.5 bg-[#FBF9F5] border border-[#E4DDD0] rounded-lg text-sm text-[#181614] placeholder-[#9B948B] focus:outline-none focus:border-[#B5892E] focus:bg-white transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-[#0B1022] border border-[#2C244D] rounded-lg text-sm text-[#F5F3EE] placeholder-[#7B7499] focus:outline-none focus:border-[#F4C752] transition-colors"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#181614] block">
-                  Recipient @Handle <span className="text-[#9B948B] font-normal">(optional)</span>
+                <label className="text-xs font-medium text-[#F5F3EE] block">
+                  Recipient @Handle <span className="text-[#9C95B5] font-normal">(optional)</span>
                 </label>
                 <input
                   type="text"
                   value={toUsername}
                   onChange={(e) => setToUsername(e.target.value)}
                   placeholder="e.g. @elena"
-                  className="w-full px-3.5 py-2.5 bg-[#FBF9F5] border border-[#E4DDD0] rounded-lg text-sm font-courier text-[#181614] placeholder-[#9B948B] focus:outline-none focus:border-[#B5892E] focus:bg-white transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-[#0B1022] border border-[#2C244D] rounded-lg text-sm font-courier text-[#F5F3EE] placeholder-[#7B7499] focus:outline-none focus:border-[#F4C752] transition-colors"
                 />
               </div>
             </div>
 
             {/* Message */}
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#181614] block">
-                Your Wish Inscription
+              <label className="text-xs font-medium text-[#F5F3EE] block">
+                Your Wish Message
               </label>
               <textarea
                 required
                 rows={4}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Write something worthy of permanence..."
-                className="w-full px-4 py-3 bg-[#FBF9F5] border border-[#E4DDD0] rounded-xl font-serif text-base text-[#181614] placeholder-[#9B948B] focus:outline-none focus:border-[#B5892E] focus:bg-white transition-colors resize-none"
+                placeholder="Write something from the heart..."
+                className="w-full px-4 py-3 bg-[#0B1022] border border-[#2C244D] rounded-xl font-serif text-base text-[#F5F3EE] placeholder-[#7B7499] focus:outline-none focus:border-[#F4C752] transition-colors resize-none"
               />
             </div>
 
             {/* From Name & Privacy */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#181614] block">
+                <label className="text-xs font-medium text-[#F5F3EE] block">
                   Signed By (From)
                 </label>
                 <input
@@ -952,13 +952,13 @@ export default function HomePage() {
                   value={fromName}
                   onChange={(e) => setFromName(e.target.value)}
                   placeholder="Your name or @handle"
-                  className="w-full px-3.5 py-2.5 bg-[#FBF9F5] border border-[#E4DDD0] rounded-lg text-sm text-[#181614] placeholder-[#9B948B] focus:outline-none focus:border-[#B5892E] focus:bg-white transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-[#0B1022] border border-[#2C244D] rounded-lg text-sm text-[#F5F3EE] placeholder-[#7B7499] focus:outline-none focus:border-[#F4C752] transition-colors"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#181614] block">
-                  Archive Visibility
+                <label className="text-xs font-medium text-[#F5F3EE] block">
+                  Who Can See This
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -966,8 +966,8 @@ export default function HomePage() {
                     onClick={() => setPrivacy('public')}
                     className={`py-2.5 px-3 rounded-lg border text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${
                       privacy === 'public'
-                        ? 'bg-[#F6EFE0] border-[#B5892E] text-[#7D5B16]'
-                        : 'bg-[#FBF9F5] border-[#E4DDD0] text-[#6B655D]'
+                        ? 'bg-[#F4C752]/20 border-[#F4C752] text-[#F4C752]'
+                        : 'bg-[#0B1022] border-[#2C244D] text-[#C7C2D6]'
                     }`}
                   >
                     <Globe className="w-3.5 h-3.5" />
@@ -978,8 +978,8 @@ export default function HomePage() {
                     onClick={() => setPrivacy('private')}
                     className={`py-2.5 px-3 rounded-lg border text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${
                       privacy === 'private'
-                        ? 'bg-[#F6EFE0] border-[#B5892E] text-[#7D5B16]'
-                        : 'bg-[#FBF9F5] border-[#E4DDD0] text-[#6B655D]'
+                        ? 'bg-[#F4C752]/20 border-[#F4C752] text-[#F4C752]'
+                        : 'bg-[#0B1022] border-[#2C244D] text-[#C7C2D6]'
                     }`}
                   >
                     <Lock className="w-3.5 h-3.5" />
@@ -992,16 +992,16 @@ export default function HomePage() {
             {/* Media Attachment (Single File Only) */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-[#181614]">
-                  Attach Photo or Video <span className="text-[#9B948B] font-normal">(1 file only)</span>
+                <label className="text-xs font-medium text-[#F5F3EE]">
+                  Attach Photo or Video <span className="text-[#9C95B5] font-normal">(1 file only)</span>
                 </label>
               </div>
 
               {mediaList.length === 0 ? (
-                <label className="flex flex-col items-center justify-center p-5 rounded-xl border border-dashed border-[#D6CFC2] hover:border-[#B5892E] bg-[#FBF9F5] hover:bg-white cursor-pointer transition-colors text-center">
-                  <Upload className="w-5 h-5 text-[#B5892E] mb-1.5" />
-                  <span className="text-xs font-medium text-[#181614]">Click to upload 1 photo or video</span>
-                  <span className="text-[11px] text-[#9B948B] mt-0.5">Photos are automatically cut out &amp; optimized on upload</span>
+                <label className="flex flex-col items-center justify-center p-5 rounded-xl border border-dashed border-[#2C244D] hover:border-[#F4C752] bg-[#0B1022] hover:bg-[#131936] cursor-pointer transition-colors text-center">
+                  <Upload className="w-5 h-5 text-[#F4C752] mb-1.5" />
+                  <span className="text-xs font-medium text-[#F5F3EE]">Click to upload 1 photo or video</span>
+                  <span className="text-[11px] text-[#9C95B5] mt-0.5">Photos are automatically cut out &amp; optimized on upload</span>
                   <input
                     type="file"
                     accept="image/*,video/*"
@@ -1012,30 +1012,30 @@ export default function HomePage() {
               ) : (
                 <div className="space-y-2.5">
                   {mediaList.slice(0, 1).map((m) => (
-                    <div key={m.id} className="relative rounded-xl overflow-hidden border border-[#E4DDD0] bg-[#F3EFE6]/70 atelier-paper-dots h-56 flex items-center justify-center p-3 group">
+                    <div key={m.id} className="relative rounded-xl overflow-hidden border border-[#2C244D] bg-[#0B1022] atelier-paper-dots h-56 flex items-center justify-center p-3 group">
                       {m.type === 'video' ? (
                         <video src={m.previewUrl} className="w-full h-full object-contain rounded-lg" controls />
                       ) : (
                         <img
                           src={m.previewUrl}
                           alt="Cutout upload preview"
-                          className="max-h-full max-w-full object-contain drop-shadow-[0_12px_20px_rgba(24,22,20,0.18)] transition-all duration-300"
+                          className="max-h-full max-w-full object-contain drop-shadow-[0_12px_20px_rgba(244,199,82,0.18)] transition-all duration-300"
                         />
                       )}
 
                       {m.isUploading && (
-                        <div className="absolute inset-0 bg-[#181614]/55 backdrop-blur-[2px] flex flex-col items-center justify-center text-white text-[11px] font-courier gap-2">
+                        <div className="absolute inset-0 bg-[#070B18]/75 backdrop-blur-[2px] flex flex-col items-center justify-center text-[#F5F3EE] text-[11px] font-courier gap-2">
                           <ButterflyFlightIcon size={40} flapSpeed={0.5} />
                           <span>
                             {m.isCuttingOut
                               ? `Cutting out background (${m.cutoutProgress || 12}%)...`
-                              : 'Saving cutout to archive...'}
+                              : 'Saving cutout...'}
                           </span>
                         </div>
                       )}
 
                       {m.uploadError && (
-                        <div className="absolute inset-0 bg-[#8C2323]/80 flex items-center justify-center p-2 text-center text-[10px] text-white">
+                        <div className="absolute inset-0 bg-rose-900/85 flex items-center justify-center p-2 text-center text-[10px] text-white">
                           {m.uploadError}
                         </div>
                       )}
@@ -1043,15 +1043,15 @@ export default function HomePage() {
                       {!m.isUploading && !m.uploadError && (
                         <div className="absolute bottom-2 left-2 flex flex-wrap items-center gap-1.5">
                           {m.wasCutout ? (
-                            <span className="px-2 py-0.5 rounded-full bg-[#181614] text-[#FBF9F5] text-[10px] font-courier shadow-sm">
+                            <span className="px-2 py-0.5 rounded-full bg-[#F4C752] text-[#090D1A] font-semibold text-[10px] font-courier shadow-sm">
                               ✦ Cutout Ready
                             </span>
                           ) : m.type === 'image' ? (
-                            <span className="px-2 py-0.5 rounded-full bg-[#8C2323]/90 text-white text-[10px] font-courier shadow-sm">
+                            <span className="px-2 py-0.5 rounded-full bg-rose-700/90 text-white text-[10px] font-courier shadow-sm">
                               {m.cutoutError ? `Cutout skipped` : 'Original'}
                             </span>
                           ) : null}
-                          <span className="px-2 py-0.5 rounded-full bg-white/90 text-[10px] font-courier text-[#181614] shadow-sm">
+                          <span className="px-2 py-0.5 rounded-full bg-[#131936]/90 text-[10px] font-courier text-[#F5F3EE] border border-[#2C244D] shadow-sm">
                             {formatBytes(m.compressedSize)}
                           </span>
                         </div>
@@ -1061,7 +1061,7 @@ export default function HomePage() {
                         type="button"
                         onClick={() => removeMedia(m.id)}
                         title="Remove file"
-                        className="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#181614]/85 text-white flex items-center justify-center hover:bg-[#8C2323] transition-colors shadow-sm"
+                        className="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#090D1A]/85 text-[#F5F3EE] flex items-center justify-center hover:bg-rose-600 transition-colors shadow-sm"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -1072,7 +1072,7 @@ export default function HomePage() {
             </div>
 
             {statusMsg && (
-              <div className="p-3.5 rounded-xl bg-[#F3EFE6] border border-[#E4DDD0] text-xs font-courier text-[#181614]">
+              <div className="p-3.5 rounded-xl bg-[#0B1022] border border-[#2C244D] text-xs font-courier text-[#F4C752]">
                 {statusMsg}
               </div>
             )}
@@ -1080,12 +1080,12 @@ export default function HomePage() {
             <button
               type="submit"
               disabled={isSubmitting || (selectedTier === 'onewish' && dateAvailability === 'booked')}
-              className="w-full py-3.5 rounded-full bg-[#181614] hover:bg-[#2B2824] disabled:opacity-50 text-[#FBF9F5] text-xs font-medium tracking-wide transition-all shadow-md flex items-center justify-center gap-2"
+              className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#F4C752] to-[#D4AF37] hover:opacity-95 disabled:opacity-50 text-[#090D1A] text-xs font-semibold tracking-wide transition-all shadow-md flex items-center justify-center gap-2"
             >
               {isSubmitting ? (
                 <>
                   <ButterflyFlightIcon size={20} flapSpeed={0.48} />
-                  <span>Sealing Into Archive...</span>
+                  <span>Sealing Wish...</span>
                 </>
               ) : (
                 <>
@@ -1100,29 +1100,29 @@ export default function HomePage() {
             </button>
           </form>
 
-          {/* Right: Live Paper Proof Preview */}
+          {/* Right: Live Proof Preview */}
           <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-24">
-            <div className="flex items-center justify-between text-xs text-[#6B655D]">
+            <div className="flex items-center justify-between text-xs text-[#C7C2D6]">
               <span className="font-courier uppercase tracking-widest text-[10px] flex items-center gap-1.5">
-                <Eye className="w-3.5 h-3.5 text-[#B5892E]" />
-                <span>Live Archival Proof</span>
+                <Eye className="w-3.5 h-3.5 text-[#F4C752]" />
+                <span>Live Preview</span>
               </span>
-              <span className="font-courier text-[10px]">
-                {selectedTier === 'golden' ? 'GOLDEN EDITION' : 'DATE MONUMENT'}
+              <span className="font-courier text-[10px] text-[#F4C752]">
+                {selectedTier === 'golden' ? 'GOLDEN EDITION' : 'SPOTLIGHT DAY'}
               </span>
             </div>
 
             <div className="atelier-card rounded-2xl p-6 sm:p-8 space-y-6 relative overflow-hidden">
-              <div className="flex items-center justify-between border-b border-[#E4DDD0] pb-4">
+              <div className="flex items-center justify-between border-b border-[#2C244D] pb-4">
                 <div>
-                  <span className="font-courier text-[9px] uppercase tracking-[0.2em] text-[#B5892E] font-bold block">
+                  <span className="font-courier text-[9px] uppercase tracking-[0.2em] text-[#F4C752] font-bold block">
                     {selectedTier === 'golden' ? 'GOLDEN WISH' : `SPOTLIGHT • ${bookingDate}`}
                   </span>
-                  <div className="font-serif text-xl text-[#181614] mt-0.5">
-                    For {toName || (toUsername ? `@${toUsername.replace(/^@/, '')}` : 'Esteemed Recipient')}
+                  <div className="font-serif text-xl text-[#F5F3EE] mt-0.5">
+                    For {toName || (toUsername ? `@${toUsername.replace(/^@/, '')}` : 'Someone Special')}
                   </div>
                 </div>
-                <div className="w-9 h-9 rounded-full atelier-seal text-white flex items-center justify-center font-serif italic text-sm">
+                <div className="w-9 h-9 rounded-full atelier-seal flex items-center justify-center font-serif italic text-sm font-bold">
                   ✦
                 </div>
               </div>
@@ -1135,7 +1135,7 @@ export default function HomePage() {
                     <img
                       src={mediaList[0].previewUrl}
                       alt="Cutout proof preview"
-                      className="max-h-[260px] w-full object-contain drop-shadow-[0_14px_26px_rgba(24,22,20,0.16)]"
+                      className="max-h-[260px] w-full object-contain drop-shadow-[0_14px_26px_rgba(244,199,82,0.18)]"
                     />
                   ) : (
                     <ImageParticleDispersion
@@ -1143,7 +1143,7 @@ export default function HomePage() {
                       src={mediaList[0].previewUrl}
                       alt="Cutout proof preview"
                       className="w-full max-h-[260px]"
-                      imgClassName="max-h-[260px] w-full object-contain drop-shadow-[0_14px_26px_rgba(24,22,20,0.16)]"
+                      imgClassName="max-h-[260px] w-full object-contain drop-shadow-[0_14px_26px_rgba(244,199,82,0.18)]"
                       interactive={true}
                       autoAssemble={true}
                     />
@@ -1151,15 +1151,15 @@ export default function HomePage() {
                 </div>
               )}
 
-              <p className="font-serif italic text-xl sm:text-2xl text-[#181614] leading-relaxed">
+              <p className="font-serif italic text-xl sm:text-2xl text-[#F5F3EE] leading-relaxed">
                 “{message || 'Your message will appear here once you start typing.'}”
               </p>
 
-              <div className="pt-4 border-t border-[#E4DDD0] flex items-center justify-between text-xs">
-                <span className="text-[#6B655D]">
-                  From <strong className="text-[#181614] font-medium">{fromName || '@you'}</strong>
+              <div className="pt-4 border-t border-[#2C244D] flex items-center justify-between text-xs">
+                <span className="text-[#C7C2D6]">
+                  From <strong className="text-[#F5F3EE] font-medium">{fromName || '@you'}</strong>
                 </span>
-                <span className="font-courier text-[10px] uppercase tracking-wider text-[#9B948B]">
+                <span className="font-courier text-[10px] uppercase tracking-wider text-[#9C95B5]">
                   {privacy === 'public' ? 'Public Archive' : 'Private Link'}
                 </span>
               </div>
@@ -1169,16 +1169,16 @@ export default function HomePage() {
       </section>
 
       {/* =====================================================================
-          SECTION 4: RECENT PUBLIC KEEPSAKES
+          SECTION 4: RECENT PUBLIC WISHES
          ===================================================================== */}
       {recentWishes.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-8">
-          <div className="flex items-end justify-between border-b border-[#E4DDD0] pb-4">
+          <div className="flex items-end justify-between border-b border-[#2C244D] pb-4">
             <div>
-              <span className="font-courier text-[10px] uppercase tracking-[0.22em] text-[#B5892E] font-bold block">
-                RECENT INSCRIPTIONS
+              <span className="font-courier text-[10px] uppercase tracking-[0.22em] text-[#F4C752] font-bold block">
+                RECENT WISHES
               </span>
-              <h2 className="font-serif text-2xl sm:text-3xl text-[#181614]">
+              <h2 className="font-serif text-2xl sm:text-3xl text-[#F5F3EE]">
                 From the Public Archive
               </h2>
             </div>
