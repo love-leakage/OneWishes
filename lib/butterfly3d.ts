@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 
 /**
- * Generates compact 128x128 procedural PBR textures for Monarch butterfly wings
- * (albedo + emissive gold/violet rim mask + roughness map) with zero external assets.
+ * Generates compact 128x128 procedural PBR textures for Monochrome Monarch butterfly wings
+ * (silver/ivory/obsidian albedo + emissive white edge mask + velvety roughness map).
  */
 export function createButterflyWingTextures(): {
   map: THREE.CanvasTexture;
@@ -11,7 +11,7 @@ export function createButterflyWingTextures(): {
 } {
   const size = 128;
 
-  // 1. Albedo Texture (Monarch amber/gold + black border + veins + white dots)
+  // 1. Monochrome Albedo Texture (ivory -> silver -> charcoal border + veins + white margin spots)
   const albedoCanvas = document.createElement('canvas');
   albedoCanvas.width = size;
   albedoCanvas.height = size;
@@ -19,15 +19,15 @@ export function createButterflyWingTextures(): {
   ctx.clearRect(0, 0, size, size);
 
   const grad = ctx.createRadialGradient(size * 0.15, size * 0.5, 6, size * 0.5, size * 0.5, size * 0.85);
-  grad.addColorStop(0, '#FFE082');
-  grad.addColorStop(0.55, '#E5941D');
-  grad.addColorStop(0.88, '#1B1626');
-  grad.addColorStop(1, '#0F0B1A');
+  grad.addColorStop(0, '#FFFFFF');
+  grad.addColorStop(0.55, '#B8B8B8');
+  grad.addColorStop(0.88, '#1A1A1A');
+  grad.addColorStop(1, '#080808');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
 
   // Dark veins
-  ctx.strokeStyle = '#120E1D';
+  ctx.strokeStyle = '#0D0D0D';
   ctx.lineWidth = 3;
   for (let i = 0; i < 6; i++) {
     ctx.beginPath();
@@ -36,28 +36,28 @@ export function createButterflyWingTextures(): {
     ctx.stroke();
   }
 
-  // Luminous ivory margin spots
-  ctx.fillStyle = '#FFF8E6';
+  // Crisp white margin spots
+  ctx.fillStyle = '#FAFAFA';
   for (let i = 0; i < 7; i++) {
     ctx.beginPath();
     ctx.arc(size * 0.92, size * (0.12 + i * 0.12), 2.6, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // 2. Emissive Rim Mask (glowing wing edges for UnrealBloomPass)
+  // 2. Emissive Rim Mask (soft white/silver glowing wing edges for UnrealBloomPass)
   const emissiveCanvas = document.createElement('canvas');
   emissiveCanvas.width = size;
   emissiveCanvas.height = size;
   const eCtx = emissiveCanvas.getContext('2d')!;
   const eGrad = eCtx.createRadialGradient(size * 0.25, size * 0.5, 10, size * 0.55, size * 0.5, size * 0.72);
   eGrad.addColorStop(0, 'rgba(0,0,0,1)');
-  eGrad.addColorStop(0.68, 'rgba(60,35,95,1)');
-  eGrad.addColorStop(0.9, 'rgba(244,199,82,1)');
-  eGrad.addColorStop(1, 'rgba(130,90,255,1)');
+  eGrad.addColorStop(0.7, 'rgba(40,40,40,1)');
+  eGrad.addColorStop(0.92, 'rgba(220,220,220,1)');
+  eGrad.addColorStop(1, 'rgba(255,255,255,1)');
   eCtx.fillStyle = eGrad;
   eCtx.fillRect(0, 0, size, size);
 
-  // 3. Roughness Map (velvety scales)
+  // 3. Roughness Map (velvety wing scales)
   const roughCanvas = document.createElement('canvas');
   roughCanvas.width = size;
   roughCanvas.height = size;
@@ -90,7 +90,6 @@ export function createButterflyWingTextures(): {
  * so the vertex shader can flap left & right wings independently.
  */
 export function createButterflyGeometry(): THREE.BufferGeometry {
-  // Left + Right wing silhouette (6 triangles per side, UV-mapped 0..1 from thorax to outer tip)
   const positions = new Float32Array([
     // Right Forewing + Hindwing
     0, 0, 0.25,      0.62, 0, 0.42,     0.72, 0, 0.05,
@@ -125,7 +124,7 @@ export function createButterflyGeometry(): THREE.BufferGeometry {
 }
 
 /**
- * Cheap Volumetric Light Shaft Material (fake additive beam, zero raymarching).
+ * Cheap Volumetric Light Shaft Material (soft monochrome moonlight beam, zero raymarching).
  */
 export function createLightShaftMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
@@ -135,8 +134,7 @@ export function createLightShaftMaterial(): THREE.ShaderMaterial {
     side: THREE.DoubleSide,
     uniforms: {
       uTime: { value: 0 },
-      uColorGold: { value: new THREE.Color('#F4C752') },
-      uColorViolet: { value: new THREE.Color('#6D4AFF') },
+      uColor: { value: new THREE.Color('#EAEAEA') },
     },
     vertexShader: `
       varying vec2 vUv;
@@ -147,26 +145,24 @@ export function createLightShaftMaterial(): THREE.ShaderMaterial {
     `,
     fragmentShader: `
       uniform float uTime;
-      uniform vec3 uColorGold;
-      uniform vec3 uColorViolet;
+      uniform vec3 uColor;
       varying vec2 vUv;
       void main() {
         float horiz = sin(vUv.x * 3.14159265);
-        horiz = pow(max(0.0, horiz), 1.8);
+        horiz = pow(max(0.0, horiz), 1.9);
         float vert = smoothstep(0.0, 0.35, vUv.y) * smoothstep(1.0, 0.15, vUv.y);
         float shimmer = 0.85 + 0.15 * sin(uTime * 0.7 + vUv.x * 6.0);
-        vec3 col = mix(uColorViolet, uColorGold, vUv.y * 0.75);
-        float alpha = horiz * vert * shimmer * 0.14;
-        gl_FragColor = vec4(col, alpha);
+        float alpha = horiz * vert * shimmer * 0.11;
+        gl_FragColor = vec4(uColor, alpha);
       }
     `,
   });
 }
 
 /**
- * Deep Blue, Violet & Gold Color Grading + Soft Vignette ShaderPass.
+ * Monochrome Color Grading + Silver-Halide Contrast & Soft Vignette ShaderPass.
  */
-export const TwilightColorGradeShader = {
+export const MonochromeColorGradeShader = {
   uniforms: {
     tDiffuse: { value: null },
   },
@@ -182,15 +178,13 @@ export const TwilightColorGradeShader = {
     varying vec2 vUv;
     void main() {
       vec4 tex = texture2D(tDiffuse, vUv);
-      vec3 col = tex.rgb;
-      // Subtle shadow blue-violet lift & warm gold highlight tint
-      float lum = dot(col, vec3(0.299, 0.587, 0.114));
-      vec3 shadowTint = vec3(0.04, 0.05, 0.14);
-      vec3 highlightTint = vec3(1.04, 0.96, 0.82);
-      col = mix(col + shadowTint * 0.32, col * highlightTint, smoothstep(0.15, 0.85, lum));
+      float lum = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
+      // Crisp filmic S-curve monochrome
+      float graded = smoothstep(0.04, 0.96, lum);
+      vec3 col = vec3(graded);
       // Soft edge vignette
       float dist = distance(vUv, vec2(0.5));
-      col *= smoothstep(0.92, 0.3, dist * 0.85);
+      col *= smoothstep(0.94, 0.3, dist * 0.85);
       gl_FragColor = vec4(col, tex.a);
     }
   `,

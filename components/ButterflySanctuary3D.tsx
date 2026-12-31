@@ -11,7 +11,7 @@ import {
   createButterflyGeometry,
   createButterflyWingTextures,
   createLightShaftMaterial,
-  TwilightColorGradeShader,
+  MonochromeColorGradeShader,
 } from '@/lib/butterfly3d';
 
 interface BoidState {
@@ -26,13 +26,13 @@ interface BoidState {
 }
 
 /**
- * Lazy-loaded Three.js 3D Butterfly Sanctuary:
+ * Lazy-loaded Three.js Monochrome 3D Butterfly Scene:
  * - InstancedMesh flocking butterflies with GPU vertex-shader wing flapping
- * - Procedural compact PBR textures
+ * - Compact 128x128 procedural PBR textures
  * - Low-resolution planar water reflection (desktop only; disabled on mobile)
- * - Emissive bloom on wing edges (UnrealBloomPass)
- * - Fake additive volumetric light shafts (desktop only; disabled on mobile)
- * - Deep blue, violet & gold color grading
+ * - Soft emissive bloom on wing edges (UnrealBloomPass)
+ * - Cheap additive volumetric light shafts (desktop only; disabled on mobile)
+ * - Monochrome silver-halide color grading
  * - Capped DPR <= 1.5, reduced-motion aware, WebGL failure fallback
  */
 export function ButterflySanctuary3D() {
@@ -43,7 +43,6 @@ export function ButterflySanctuary3D() {
     const container = mountRef.current;
     if (!container) return;
 
-    // Respect prefers-reduced-motion
     if (
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -72,27 +71,27 @@ export function ButterflySanctuary3D() {
     renderer.setPixelRatio(dpr);
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.05;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2('#090D1F', 0.032);
+    scene.fog = new THREE.FogExp2('#050505', 0.032);
 
     const camera = new THREE.PerspectiveCamera(52, width / height, 0.1, 100);
     camera.position.set(0, 1.2, 13.5);
     camera.lookAt(0, 0.4, 0);
 
-    // Twilight Lighting (Deep Blue, Violet & Warm Gold)
-    const ambient = new THREE.AmbientLight('#4D3B91', 1.2);
+    // Monochrome Lighting
+    const ambient = new THREE.AmbientLight('#888888', 1.15);
     scene.add(ambient);
 
-    const goldLight = new THREE.DirectionalLight('#F4C752', 2.1);
-    goldLight.position.set(6, 10, 8);
-    scene.add(goldLight);
+    const keyLight = new THREE.DirectionalLight('#FFFFFF', 2.0);
+    keyLight.position.set(6, 10, 8);
+    scene.add(keyLight);
 
-    const violetLight = new THREE.PointLight('#7A5AF8', 2.8, 30);
-    violetLight.position.set(-6, 3, 4);
-    scene.add(violetLight);
+    const rimLight = new THREE.PointLight('#D4D4D4', 2.4, 30);
+    rimLight.position.set(-6, 3, 4);
+    scene.add(rimLight);
 
     // 1. Instanced Flocking Butterflies (500 desktop, 100 mobile)
     const count = isMobile ? 100 : 500;
@@ -112,8 +111,8 @@ export function ButterflySanctuary3D() {
     const butterflyMat = new THREE.MeshStandardMaterial({
       map,
       emissiveMap,
-      emissive: new THREE.Color('#F4C752'),
-      emissiveIntensity: 1.35,
+      emissive: new THREE.Color('#FFFFFF'),
+      emissiveIntensity: 1.15,
       roughnessMap,
       roughness: 0.72,
       metalness: 0.18,
@@ -150,10 +149,10 @@ export function ButterflySanctuary3D() {
 
     const boids: BoidState[] = [];
     const palette = [
-      new THREE.Color('#F4C752'),
-      new THREE.Color('#FFD97D'),
-      new THREE.Color('#A78BFA'),
-      new THREE.Color('#E5941D'),
+      new THREE.Color('#FFFFFF'),
+      new THREE.Color('#E5E5E5'),
+      new THREE.Color('#B3B3B3'),
+      new THREE.Color('#808080'),
     ];
 
     for (let i = 0; i < count; i++) {
@@ -187,7 +186,7 @@ export function ButterflySanctuary3D() {
         clipBias: 0.003,
         textureWidth: 256,
         textureHeight: 256,
-        color: 0x161c3a,
+        color: 0x161616,
       });
       waterPlane.rotation.x = -Math.PI / 2;
       waterPlane.position.y = -3.4;
@@ -195,7 +194,7 @@ export function ButterflySanctuary3D() {
     } else {
       const waterGeo = new THREE.PlaneGeometry(42, 42);
       const waterMat = new THREE.MeshStandardMaterial({
-        color: '#0B122C',
+        color: '#0D0D0D',
         roughness: 0.25,
         metalness: 0.75,
       });
@@ -226,22 +225,21 @@ export function ButterflySanctuary3D() {
       }
     }
 
-    // 4. Post-Processing: Emissive Bloom + Deep Blue/Violet/Gold Color Grading
+    // 4. Post-Processing: Soft Bloom + Monochrome Color Grading
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
 
     const bloomPass = new UnrealBloomPass(
       new THREE.Vector2(Math.floor(width / 2), Math.floor(height / 2)),
-      isMobile ? 0.32 : 0.55,
+      isMobile ? 0.28 : 0.45,
       0.55,
-      0.68
+      0.72
     );
     composer.addPass(bloomPass);
 
-    const colorGradePass = new ShaderPass(TwilightColorGradeShader);
+    const colorGradePass = new ShaderPass(MonochromeColorGradeShader);
     composer.addPass(colorGradePass);
 
-    // Resize listener
     const handleResize = () => {
       if (!container || !renderer) return;
       const nw = container.clientWidth || window.innerWidth;
@@ -253,7 +251,6 @@ export function ButterflySanctuary3D() {
     };
     window.addEventListener('resize', handleResize);
 
-    // Flocking loop (pauses when tab hidden)
     const dummy = new THREE.Object3D();
     let rafId = 0;
     let lastTime = performance.now();
@@ -274,14 +271,12 @@ export function ButterflySanctuary3D() {
         sm.uniforms.uTime.value = t;
       }
 
-      // Gentle camera drift
       camera.position.x = Math.sin(t * 0.14) * 0.65;
       camera.position.y = 1.2 + Math.cos(t * 0.18) * 0.25;
       camera.lookAt(0, 0.3, 0);
 
       for (let i = 0; i < count; i++) {
         const b = boids[i];
-        // Orbital flocking swirl + gentle center pull
         const pullX = -b.x * 0.08;
         const pullZ = -b.z * 0.08;
         const swirlX = -b.z * 0.14;
@@ -291,7 +286,6 @@ export function ButterflySanctuary3D() {
         b.vz += (pullZ + swirlZ + Math.cos(t * 1.2 + b.seed) * 0.35) * dt;
         b.vy += (Math.sin(t * 1.9 + b.seed) * 0.45 - (b.y - 0.5) * 0.12) * dt;
 
-        // Clamp speed
         const speed = Math.hypot(b.vx, b.vy, b.vz) || 1;
         const maxSpd = 1.75;
         if (speed > maxSpd) {
