@@ -91,6 +91,7 @@ export default function HomePage() {
   const [dateAvailability, setDateAvailability] = useState<'checking' | 'available' | 'booked' | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
 
   // Daily Hero Wish & Date Navigator State (Hydration-safe defaults)
   const [selectedHeroDate, setSelectedHeroDate] = useState<string>(() => getLocalDateString());
@@ -518,7 +519,7 @@ export default function HomePage() {
     setMediaList((prev) => prev.filter((item) => item.id !== id));
   };
 
-  const handleWishSubmit = async (e: React.FormEvent) => {
+  const handleWishSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
 
@@ -538,6 +539,16 @@ export default function HomePage() {
       setStatusMsg('Selected date is already claimed. Please pick another date.');
       return;
     }
+
+    setStatusMsg(null);
+    sounds.playTypewriterStrike();
+    setShowConfirmModal(true);
+  };
+
+  const confirmAndSealWish = async () => {
+    if (isSubmitting) return;
+
+    const cleanToUsername = toUsername ? toUsername.trim().replace(/^@/, '').toLowerCase() : null;
 
     setIsSubmitting(true);
     setStatusMsg('Sealing your wish into the permanent archive...');
@@ -750,13 +761,13 @@ export default function HomePage() {
 
           <div className="space-y-2.5 md:border-l md:border-[#E4DDD0] md:pl-8">
             <span className="font-courier text-[11px] font-bold text-[#B5892E] tracking-widest">
-              03 / PERMANENT FOLIO
+              03 / PERMANENT PAGE
             </span>
             <h3 className="font-serif text-xl font-medium text-[#181614]">
               Preserved Without Noise
             </h3>
             <p className="text-sm text-[#6B655D] leading-relaxed">
-              Zero algorithmic feeds or disappearing stories. Your inscribed words and photographs live at a dedicated permanent address.
+              Zero algorithmic feeds or disappearing stories. Your written words and photographs live at a dedicated permanent address.
             </p>
           </div>
         </div>
@@ -776,10 +787,10 @@ export default function HomePage() {
 
         <div className="mb-10 max-w-2xl space-y-2">
           <span className="font-courier text-[11px] font-bold uppercase tracking-[0.22em] text-[#B5892E]">
-            THE INSCRIPTION ATELIER
+            THE WISH STUDIO
           </span>
           <h2 className="font-serif text-3xl sm:text-4xl text-[#181614]">
-            Compose & Seal a Permanent Wish
+            Write & Seal a Permanent Wish
           </h2>
           <p className="text-sm text-[#6B655D]">
             Choose between one of your 3 lifetime Golden Wishes or reserve an exclusive global date.
@@ -798,6 +809,9 @@ export default function HomePage() {
               <label className="text-xs font-medium text-[#181614] block">
                 Select Format
               </label>
+              <p className="text-xs text-[#6B655D]">
+                <strong className="text-[#181614] font-medium">Golden Wish</strong> is one of your 3 lifetime wishes for someone special; <strong className="text-[#181614] font-medium">OneWish Spotlight</strong> puts your wish on the global home page for one exclusive day.
+              </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   type="button"
@@ -1075,11 +1089,11 @@ export default function HomePage() {
                 </>
               ) : (
                 <>
-                  <Send className="w-3.5 h-3.5" />
+                  <Eye className="w-3.5 h-3.5" />
                   <span>
                     {selectedTier === 'golden'
-                      ? 'Seal Golden Wish Forever'
-                      : `Reserve ${bookingDate} Worldwide`}
+                      ? 'Preview & Seal Golden Wish'
+                      : `Preview & Reserve ${bookingDate}`}
                   </span>
                 </>
               )}
@@ -1102,7 +1116,7 @@ export default function HomePage() {
               <div className="flex items-center justify-between border-b border-[#E4DDD0] pb-4">
                 <div>
                   <span className="font-courier text-[9px] uppercase tracking-[0.2em] text-[#B5892E] font-bold block">
-                    {selectedTier === 'golden' ? 'GOLDEN WISH FOLIO' : `MONUMENT • ${bookingDate}`}
+                    {selectedTier === 'golden' ? 'GOLDEN WISH' : `SPOTLIGHT • ${bookingDate}`}
                   </span>
                   <div className="font-serif text-xl text-[#181614] mt-0.5">
                     For {toName || (toUsername ? `@${toUsername.replace(/^@/, '')}` : 'Esteemed Recipient')}
@@ -1138,7 +1152,7 @@ export default function HomePage() {
               )}
 
               <p className="font-serif italic text-xl sm:text-2xl text-[#181614] leading-relaxed">
-                “{message || 'Your inscribed message will appear here in timeless serif ink.'}”
+                “{message || 'Your message will appear here once you start typing.'}”
               </p>
 
               <div className="pt-4 border-t border-[#E4DDD0] flex items-center justify-between text-xs">
@@ -1235,6 +1249,119 @@ export default function HomePage() {
         </section>
       )}
       </motion.div>
+
+      {/* Preview & Confirm Modal Before Sealing */}
+      {showConfirmModal && (
+        <div
+          className="fixed inset-0 z-[9999] bg-[#181614]/65 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => !isSubmitting && setShowConfirmModal(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg max-h-[90svh] overflow-y-auto atelier-card rounded-2xl p-6 sm:p-8 space-y-5 shadow-2xl"
+          >
+            <div className="flex items-start justify-between border-b border-[#E4DDD0] pb-4 gap-3">
+              <div>
+                <span className="font-courier text-[10px] uppercase tracking-[0.2em] text-[#B5892E] font-bold block">
+                  FINAL REVIEW
+                </span>
+                <h3 className="font-serif text-2xl text-[#181614]">
+                  Preview & Confirm Wish
+                </h3>
+              </div>
+              {!isSubmitting && (
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmModal(false)}
+                  className="w-8 h-8 rounded-full border border-[#E4DDD0] flex items-center justify-center text-[#6B655D] hover:text-[#181614]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+            <div className="space-y-3 text-xs bg-[#FBF9F5] border border-[#E4DDD0] rounded-xl p-4">
+              <div className="flex justify-between gap-2">
+                <span className="text-[#6B655D]">Format:</span>
+                <span className="font-medium text-[#181614]">
+                  {selectedTier === 'golden'
+                    ? `Golden Wish (uses 1 of ${goldenRemaining} left)`
+                    : `OneWish Spotlight (${bookingDate})`}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-[#6B655D]">To:</span>
+                <span className="font-medium text-[#181614]">
+                  {toName || (toUsername ? `@${toUsername.replace(/^@/, '')}` : 'Someone Special')}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-[#6B655D]">From:</span>
+                <span className="font-medium text-[#181614]">
+                  {fromName || (currentUserProfile?.username ? `@${currentUserProfile.username}` : 'You')}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-[#6B655D]">Visibility:</span>
+                <span className="font-medium text-[#181614] capitalize">{privacy}</span>
+              </div>
+            </div>
+
+            {mediaList.length > 0 && (
+              <div className="rounded-xl overflow-hidden border border-[#E4DDD0] bg-[#F3EFE6]/60 p-3 flex items-center justify-center max-h-48">
+                {mediaList[0].type === 'video' ? (
+                  <video src={mediaList[0].previewUrl} className="max-h-40 rounded-lg" controls />
+                ) : (
+                  <img src={mediaList[0].previewUrl} alt="Confirm preview" className="max-h-40 object-contain" />
+                )}
+              </div>
+            )}
+
+            <blockquote className="font-serif italic text-lg text-[#181614] border-l-2 border-[#B5892E] pl-4 py-1">
+              “{message || 'May our hopes outlive the stars and time itself.'}”
+            </blockquote>
+
+            <p className="text-[11px] text-[#8C2323] font-medium">
+              Once sealed, this wish is permanent and cannot be undone.
+            </p>
+
+            {statusMsg && (
+              <div className="p-3 rounded-xl bg-[#F3EFE6] border border-[#E4DDD0] text-xs font-courier text-[#181614]">
+                {statusMsg}
+              </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row gap-3 pt-1">
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => setShowConfirmModal(false)}
+                className="flex-1 py-3 rounded-full border border-[#E4DDD0] bg-white hover:border-[#181614] text-[#181614] text-xs font-medium disabled:opacity-50 transition-colors"
+              >
+                Back to Edit
+              </button>
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={confirmAndSealWish}
+                className="flex-1 py-3 rounded-full bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] text-xs font-medium disabled:opacity-50 flex items-center justify-center gap-2 transition-colors shadow-md"
+              >
+                {isSubmitting ? (
+                  <>
+                    <ButterflyFlightIcon size={18} flapSpeed={0.48} />
+                    <span>Sealing...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-3.5 h-3.5" />
+                    <span>Confirm & Seal Wish</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

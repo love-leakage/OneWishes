@@ -11,7 +11,7 @@ export default function PrivacyPolicy() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20 space-y-10">
       <div className="space-y-3 border-b border-[#E4DDD0] pb-8">
         <Link href="/" className="text-xs font-medium text-[#B5892E] hover:text-[#181614] transition-colors">
-          ← Back to Atelier
+          ← Back to Home
         </Link>
         <h1 className="font-serif text-4xl sm:text-5xl text-[#181614]">
           Privacy Policy

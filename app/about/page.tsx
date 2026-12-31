@@ -53,7 +53,7 @@ export default function AboutPage() {
           </div>
 
           <div className="pt-4 border-t border-[#E4DDD0] font-courier text-[10px] uppercase text-[#9B948B]">
-            — OneWishes Atelier
+            — OneWishes Team
           </div>
         </div>
       </div>
@@ -108,7 +108,7 @@ export default function AboutPage() {
           href="/#inscription-studio"
           className="inline-flex items-center gap-2 px-8 py-3.5 bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] text-xs font-medium rounded-full transition-all shadow-sm"
         >
-          <span>Inscribe a Wish Now</span>
+          <span>Write a Wish Now</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>

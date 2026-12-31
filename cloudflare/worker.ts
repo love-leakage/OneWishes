@@ -273,17 +273,17 @@ async function handleWelcomeEmail(req: Request, env: Env): Promise<Response> {
       <div style="background-color:#FBF9F5;padding:40px 20px;font-family:Georgia,serif;color:#181614;">
         <div style="max-width:560px;margin:0 auto;background-color:#FFFFFF;border:1px solid #E4DDD0;border-radius:16px;padding:36px;">
           <p style="font-family:monospace;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#B5892E;margin:0 0 12px 0;">
-            ONEWISHES • ATELIER OF PERMANENCE
+            ONEWISHES • PERMANENT WISHES
           </p>
           <h1 style="font-size:28px;font-weight:normal;margin:0 0 16px 0;color:#181614;">
             Welcome, ${handleDisplay}.
           </h1>
           <p style="font-family:sans-serif;font-size:14px;line-height:1.7;color:#6B655D;margin:0 0 20px 0;">
-            Your permanent handle has been inscribed into the OneWishes archive. In a world of disposable messages, your account holds <strong>3 lifetime Golden Wishes</strong>—reserved only for the people who matter most.
+            Your permanent handle has been saved in the OneWishes archive. In a world of disposable messages, your account holds <strong>3 lifetime Golden Wishes</strong>—reserved only for the people who matter most.
           </p>
           <div style="margin:28px 0;">
             <a href="${profileUrl}" style="display:inline-block;background-color:#181614;color:#FBF9F5;text-decoration:none;font-family:sans-serif;font-size:13px;font-weight:600;padding:12px 24px;border-radius:9999px;">
-              Open Your Permanent Folio →
+              Open Your Permanent Page →
             </a>
           </div>
           <p style="font-family:sans-serif;font-size:12px;color:#9B948B;border-top:1px solid #E4DDD0;padding-top:16px;margin:24px 0 0 0;">

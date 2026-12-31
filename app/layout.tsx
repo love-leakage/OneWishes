@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'OneWishes — A wish worth sending',
-    description: 'Artificial Scarcity Wish Platform. Send rare, everlasting wishes.',
+    description: 'Only 3 Golden Wishes in a lifetime. Choose who matters.',
     url: 'https://onewishes.com',
     siteName: 'OneWishes',
     type: 'website',
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary',
     title: 'OneWishes — A wish worth sending',
-    description: 'Artificial Scarcity Wish Platform. Send rare, everlasting wishes.',
+    description: 'Only 3 Golden Wishes in a lifetime. Choose who matters.',
     images: ['https://onewishes.com/logo.png'],
   },
 };

@@ -173,7 +173,7 @@ export default function DynamicRootPage() {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `@${profile?.username || cleanUser} | OneWishes Folio`,
+          title: `@${profile?.username || cleanUser} | OneWishes Page`,
           text: `Explore @${profile?.username || cleanUser}'s permanent keepsake wishes on OneWishes:`,
           url,
         });
@@ -191,7 +191,7 @@ export default function DynamicRootPage() {
   if (loading && !profile && !onewish) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <JarLoader text="ONEWISHES" subtext="Loading archival folio..." size="md" />
+        <JarLoader text="ONEWISHES" subtext="Loading wish page..." size="md" />
       </div>
     );
   }
@@ -238,7 +238,7 @@ export default function DynamicRootPage() {
             WORLDWIDE ONEWISH MONUMENT • {formattedDate}
           </span>
           <h1 className="font-serif text-4xl sm:text-5xl text-[#181614]">
-            The Sole Inscription
+            The Wish of the Day
           </h1>
         </div>
         
@@ -292,13 +292,13 @@ export default function DynamicRootPage() {
         <div className="w-12 h-12 mx-auto rounded-full bg-[#F3EFE6] border border-[#E4DDD0] flex items-center justify-center text-[#B5892E] font-serif text-lg">
           ✦
         </div>
-        <h2 className="font-serif text-3xl text-[#181614]">Folio Not Found</h2>
+        <h2 className="font-serif text-3xl text-[#181614]">Page Not Found</h2>
         <p className="text-xs text-[#6B655D]">The handle @{id} is not registered in OneWishes yet.</p>
         <Link
           href="/"
           className="inline-block px-7 py-3 bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] text-xs font-medium rounded-full transition-colors"
         >
-          Return to Atelier
+          Return Home
         </Link>
       </div>
     );
@@ -326,7 +326,7 @@ export default function DynamicRootPage() {
         
         <div className="space-y-1.5">
           <span className="font-courier text-[10px] uppercase tracking-[0.2em] text-[#B5892E] font-bold block">
-            {profile.isUnclaimed ? 'UNCLAIMED RECIPIENT FOLIO' : 'VERIFIED CITIZEN FOLIO'}
+            {profile.isUnclaimed ? 'UNCLAIMED RECIPIENT PAGE' : 'VERIFIED MEMBER PAGE'}
           </span>
           <h1 className="font-serif text-4xl sm:text-5xl text-[#181614]">
             @{profile.username}
@@ -387,7 +387,7 @@ export default function DynamicRootPage() {
             className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-[#E4DDD0] hover:border-[#B5892E] rounded-full text-xs font-medium text-[#181614] transition-colors"
           >
             {copied ? <Check className="w-3.5 h-3.5 text-[#B5892E]" /> : <Share2 className="w-3.5 h-3.5 text-[#6B655D]" />}
-            <span>{copied ? 'Copied' : 'Share Folio'}</span>
+            <span>{copied ? 'Copied' : 'Share Page'}</span>
           </button>
 
           <a
@@ -466,7 +466,7 @@ export default function DynamicRootPage() {
               href="/#inscription-studio"
               className="inline-block px-6 py-2.5 bg-[#181614] text-[#FBF9F5] text-xs font-medium rounded-full"
             >
-              Inscribe First Wish
+              Write First Wish
             </Link>
           </div>
         ) : (

@@ -517,7 +517,7 @@ export function HomeWishHero({
             onClick={onInscribeClick}
             className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] text-xs font-medium transition-all shadow-sm"
           >
-            <span>Inscribe a Wish</span>
+            <span>Write a Wish</span>
             <ArrowDown className="w-3 h-3" />
           </button>
           <Link
@@ -618,7 +618,7 @@ export function HomeWishHero({
                   href={`/w/${wish.slug}`}
                   className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#181614] text-[#FBF9F5] text-xs font-medium hover:bg-[#2B2824] transition-colors"
                 >
-                  <span>Open Folio</span>
+                  <span>Open Wish</span>
                   <ArrowRight className="w-3 h-3" />
                 </Link>
               )}
@@ -694,7 +694,7 @@ export function HomeWishHero({
           onClick={onInscribeClick}
           className="inline-flex items-center gap-1.5 text-[11px] font-courier uppercase tracking-[0.2em] text-[#6B655D] hover:text-[#181614] transition-colors"
         >
-          <span>Scroll to Inscribe Yours</span>
+          <span>Scroll to Write Yours</span>
           <ArrowDown className="w-3 h-3 animate-bounce" />
         </button>
       </div>

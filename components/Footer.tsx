@@ -17,14 +17,14 @@ export const Footer: React.FC = () => {
                 OneWishes
               </span>
               <span className="font-courier text-[10px] uppercase tracking-[0.2em] text-[#6B655D]">
-                The Atelier of Permanence
+                Permanent Wish Studio
               </span>
             </div>
           </Link>
 
           {/* Nav Links */}
           <div className="flex flex-wrap items-center gap-6 sm:gap-8 text-xs font-medium text-[#6B655D]">
-            <Link href="/" className="hover:text-[#181614] transition-colors">Atelier</Link>
+            <Link href="/" className="hover:text-[#181614] transition-colors">Home</Link>
             <Link href="/goldenwish" className="hover:text-[#181614] transition-colors">Golden Wish</Link>
             <Link href="/onewish" className="hover:text-[#181614] transition-colors">OneWish</Link>
             <Link href="/gallery" className="hover:text-[#181614] transition-colors">Archive</Link>
@@ -45,7 +45,7 @@ export const Footer: React.FC = () => {
         {/* Sub-footer */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-[#E4DDD0] text-xs text-[#6B655D]">
           <div className="font-courier text-[11px]">
-            © {new Date().getFullYear()} onewishes.com • Artificial Scarcity Keepsake Archive
+            © {new Date().getFullYear()} onewishes.com • Only 3 Golden Wishes in a lifetime. Choose who matters.
           </div>
 
           <div className="flex items-center gap-6 text-xs">

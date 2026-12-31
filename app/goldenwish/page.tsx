@@ -49,7 +49,7 @@ export default function GoldenPage() {
           href="/#inscription-studio"
           className="inline-flex items-center gap-2 px-8 py-3.5 bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] text-xs font-medium rounded-full transition-all shadow-sm"
         >
-          <span>Inscribe a Golden Wish</span>
+          <span>Send a Golden Wish</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>

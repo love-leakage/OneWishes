@@ -38,6 +38,7 @@ interface WishMediaGalleryProps {
   className?: string;
   maxHeight?: string;
   autoPlayInterval?: number;
+  autoPlayVideo?: boolean;
 }
 
 export function WishMediaGallery({
@@ -46,6 +47,7 @@ export function WishMediaGallery({
   className = '',
   maxHeight = 'max-h-[480px]',
   autoPlayInterval = 5200,
+  autoPlayVideo = false,
 }: WishMediaGalleryProps) {
   const items = parseWishMedia(mediaUrl, mediaType);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -68,6 +70,17 @@ export function WishMediaGallery({
 
     return () => clearInterval(timer);
   }, [items.length, isPlaying, isHovered, activeIndex, slideDuration]);
+
+  useEffect(() => {
+    if (!autoPlayVideo || current?.type !== 'video' || !videoRef.current) return;
+    const vid = videoRef.current;
+    vid.currentTime = 0;
+    vid.muted = false;
+    vid.play().catch(() => {
+      vid.muted = true;
+      vid.play().catch(() => {});
+    });
+  }, [autoPlayVideo, current?.type, current?.url]);
 
   const handlePrev = (e?: React.MouseEvent) => {
     e?.stopPropagation();

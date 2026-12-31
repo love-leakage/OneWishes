@@ -131,7 +131,7 @@ export const Navbar = () => {
   };
 
   const navItems = [
-    { label: 'Atelier', href: '/' },
+    { label: 'Home', href: '/' },
     { label: 'Golden Wish', href: '/goldenwish' },
     { label: 'OneWish', href: '/onewish' },
     { label: 'Archive', href: '/gallery' },
@@ -155,7 +155,7 @@ export const Navbar = () => {
               OneWishes
             </span>
             <span className="font-courier text-[9px] uppercase tracking-[0.22em] text-[#9B948B] mt-0.5">
-              Atelier of Permanence
+              Permanent Wish Studio
             </span>
           </div>
         </Link>
@@ -193,7 +193,7 @@ export const Navbar = () => {
               setSoundOn(next);
               if (next) sounds.playChime();
             }}
-            title={soundOn ? 'Mute Atelier Chimes' : 'Enable Atelier Chimes'}
+            title={soundOn ? 'Mute Studio Chimes' : 'Enable Studio Chimes'}
             className="w-8 h-8 rounded-full border border-[#E4DDD0] bg-white hover:border-[#B5892E] flex items-center justify-center text-[#6B655D] hover:text-[#181614] transition-colors"
           >
             {soundOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
@@ -218,7 +218,7 @@ export const Navbar = () => {
                   </div>
                 )}
                 <span className="text-xs font-medium text-[#181614]">
-                  {profile?.username ? `@${profile.username}` : 'My Folio'}
+                  {profile?.username ? `@${profile.username}` : 'My Page'}
                 </span>
                 {typeof profile?.golden_used === 'number' && (
                   <span className="text-[10px] font-courier px-1.5 py-0.5 rounded-full bg-[#F6EFE0] text-[#7D5B16] font-bold">
@@ -288,7 +288,7 @@ export const Navbar = () => {
                   onClick={() => setMobileMenuOpen(false)}
                   className="text-xs font-medium text-[#181614] underline underline-offset-4"
                 >
-                  {profile?.username ? `@${profile.username}` : 'View My Folio'}
+                  {profile?.username ? `@${profile.username}` : 'View My Page'}
                 </Link>
                 <button
                   onClick={handleLogout}

@@ -41,7 +41,7 @@ export default function ContactPage() {
       <div className="space-y-3 text-center">
         <Link href="/" className="inline-flex items-center gap-2 text-xs font-medium text-[#6B655D] hover:text-[#181614] transition-colors mb-2">
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Atelier</span>
+          <span>Back to Home</span>
         </Link>
         <span className="font-courier text-[10px] uppercase tracking-[0.25em] text-[#B5892E] font-bold block">
           CORRESPONDENCE
@@ -96,7 +96,7 @@ export default function ContactPage() {
               <span>Account & Credits</span>
             </div>
             <p className="text-xs text-[#6B655D] leading-relaxed">
-              Help with lifetime Golden Wish credits and @username folios.
+              Help with lifetime Golden Wish credits and @username pages.
             </p>
           </div>
 

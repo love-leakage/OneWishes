@@ -161,7 +161,7 @@ export default function GalleryPage() {
           href="/#inscription-studio"
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] text-xs font-medium transition-colors shrink-0 self-start md:self-auto"
         >
-          <span>Inscribe a Wish</span>
+          <span>Write a Wish</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>
@@ -233,7 +233,7 @@ export default function GalleryPage() {
         </div>
       ) : filteredWishes.length === 0 ? (
         <div className="text-center py-20 text-sm text-[#6B655D] atelier-linen rounded-2xl p-12">
-          No keepsakes match your search. Be the first to inscribe one!
+          No wishes match your search. Be the first to write one!
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
