@@ -12,8 +12,7 @@ interface JarLoaderProps {
 }
 
 /**
- * Universal route & section loader using a natural-flying Monarch Butterfly
- * over a transparent stage in Deep Blue, Violet & Gold.
+ * Universal monochrome route & section loader using a natural-flying Monarch Butterfly.
  */
 export function JarLoader({
   text = 'ONEWISHES',
@@ -42,17 +41,17 @@ export function JarLoader({
           repeat: Infinity,
           ease: 'easeInOut',
         }}
-        className="mb-3 drop-shadow-[0_0_16px_rgba(244,199,82,0.35)]"
+        className="mb-3 drop-shadow-[0_0_16px_rgba(255,255,255,0.22)]"
       >
         <ButterflyFlightIcon size={butterfly} flapSpeed={0.56} />
       </motion.div>
 
       <div className="space-y-0.5">
-        <div className={`font-courier font-bold tracking-[0.24em] uppercase text-[#F4C752] ${textClass}`}>
+        <div className={`font-courier font-bold tracking-[0.24em] uppercase text-[#FAFAFA] ${textClass}`}>
           {text}
         </div>
         {subtext && (
-          <p className={`font-serif italic text-[#C7C2D6] ${subClass}`}>
+          <p className={`font-serif italic text-[#A3A3A3] ${subClass}`}>
             {subtext}
           </p>
         )}

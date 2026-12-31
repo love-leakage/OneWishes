@@ -142,19 +142,19 @@ export const Navbar = () => {
   const userProfileHref = profile?.username ? `/${profile.username}` : '/profile';
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#090D1A]/85 backdrop-blur-md border-b border-[#2C244D] transition-colors">
+    <header className="sticky top-0 z-50 w-full bg-[#050505]/85 backdrop-blur-md border-b border-white/15 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         
         {/* Brand Monogram & Wordmark */}
         <Link href="/" className="flex items-center gap-3 group shrink-0">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#F4C752] to-[#B5892E] text-[#090D1A] flex items-center justify-center font-serif italic text-sm font-bold transition-transform group-hover:scale-105 shadow-sm">
+          <div className="w-8 h-8 rounded-full bg-[#FAFAFA] text-[#050505] flex items-center justify-center font-serif italic text-sm font-bold transition-transform group-hover:scale-105 shadow-sm">
             ✦
           </div>
           <div className="flex flex-col">
-            <span className="font-serif text-lg font-medium tracking-tight text-[#F5F3EE] leading-none">
+            <span className="font-serif text-lg font-medium tracking-tight text-[#FAFAFA] leading-none">
               OneWishes
             </span>
-            <span className="font-courier text-[9px] uppercase tracking-[0.22em] text-[#F4C752]/80 mt-0.5">
+            <span className="font-courier text-[9px] uppercase tracking-[0.22em] text-[#A3A3A3] mt-0.5">
               Permanent Wishes
             </span>
           </div>
@@ -171,13 +171,13 @@ export const Navbar = () => {
                 onClick={() => sounds.playTypewriterStrike()}
                 className={`text-xs font-medium tracking-wide transition-colors relative py-1 ${
                   isActive
-                    ? 'text-[#F4C752]'
-                    : 'text-[#C7C2D6] hover:text-[#F5F3EE]'
+                    ? 'text-[#FAFAFA]'
+                    : 'text-[#A3A3A3] hover:text-[#FAFAFA]'
                 }`}
               >
                 {item.label}
                 {isActive && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#F4C752]" />
+                  <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#FAFAFA]" />
                 )}
               </Link>
             );
@@ -194,7 +194,7 @@ export const Navbar = () => {
               if (next) sounds.playChime();
             }}
             title={soundOn ? 'Mute Chimes' : 'Enable Chimes'}
-            className="w-8 h-8 rounded-full border border-[#2C244D] bg-[#131936] hover:border-[#F4C752] flex items-center justify-center text-[#C7C2D6] hover:text-[#F4C752] transition-colors"
+            className="w-8 h-8 rounded-full border border-white/15 bg-[#111111] hover:border-white/50 flex items-center justify-center text-[#A3A3A3] hover:text-[#FAFAFA] transition-colors"
           >
             {soundOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
           </button>
@@ -204,24 +204,24 @@ export const Navbar = () => {
             <div className="hidden sm:flex items-center gap-2">
               <Link
                 href={userProfileHref}
-                className="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-[#131936] border border-[#2C244D] hover:border-[#F4C752] transition-colors shadow-sm"
+                className="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-[#111111] border border-white/15 hover:border-white/50 transition-colors shadow-sm"
               >
                 {profile?.avatar_url ? (
                   <img
                     src={profile.avatar_url}
                     alt={profile.username || 'User'}
-                    className="w-6 h-6 rounded-full object-cover"
+                    className="w-6 h-6 rounded-full object-cover grayscale"
                   />
                 ) : (
-                  <div className="w-6 h-6 rounded-full bg-[#231942] text-[#F4C752] flex items-center justify-center font-serif text-xs font-semibold">
+                  <div className="w-6 h-6 rounded-full bg-[#1C1C1C] text-[#FAFAFA] flex items-center justify-center font-serif text-xs font-semibold">
                     {(profile?.username || user.email || 'U').charAt(0).toUpperCase()}
                   </div>
                 )}
-                <span className="text-xs font-medium text-[#F5F3EE]">
+                <span className="text-xs font-medium text-[#FAFAFA]">
                   {profile?.username ? `@${profile.username}` : 'My Page'}
                 </span>
                 {typeof profile?.golden_used === 'number' && (
-                  <span className="text-[10px] font-courier px-1.5 py-0.5 rounded-full bg-[#F4C752]/20 text-[#F4C752] font-bold">
+                  <span className="text-[10px] font-courier px-1.5 py-0.5 rounded-full bg-[#E5C158]/20 text-[#E5C158] font-bold">
                     {Math.max(0, 3 - profile.golden_used)}/3
                   </span>
                 )}
@@ -229,7 +229,7 @@ export const Navbar = () => {
               <button
                 onClick={handleLogout}
                 title="Sign Out"
-                className="w-8 h-8 rounded-full border border-[#2C244D] bg-[#131936] hover:border-rose-400 hover:text-rose-400 flex items-center justify-center text-[#C7C2D6] transition-colors"
+                className="w-8 h-8 rounded-full border border-white/15 bg-[#111111] hover:border-white/60 hover:text-[#FAFAFA] flex items-center justify-center text-[#A3A3A3] transition-colors"
               >
                 <LogOut className="w-3.5 h-3.5" />
               </button>
@@ -237,7 +237,7 @@ export const Navbar = () => {
           ) : (
             <button
               onClick={handleGoogleLogin}
-              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[#F4C752] to-[#D4AF37] hover:opacity-95 text-[#090D1A] text-xs font-semibold tracking-wide transition-all shadow-sm"
+              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FAFAFA] hover:bg-[#E5E5E5] text-[#050505] text-xs font-semibold tracking-wide transition-all shadow-sm"
             >
               <span>Sign In</span>
             </button>
@@ -247,7 +247,7 @@ export const Navbar = () => {
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle menu"
-            className="lg:hidden w-9 h-9 rounded-full border border-[#2C244D] bg-[#131936] flex items-center justify-center text-[#F5F3EE]"
+            className="lg:hidden w-9 h-9 rounded-full border border-white/15 bg-[#111111] flex items-center justify-center text-[#FAFAFA]"
           >
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
@@ -256,7 +256,7 @@ export const Navbar = () => {
 
       {/* Mobile Dropdown Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#090D1A] border-b border-[#2C244D] px-4 py-5 space-y-4">
+        <div className="lg:hidden bg-[#050505] border-b border-white/15 px-4 py-5 space-y-4">
           <div className="grid grid-cols-2 gap-2">
             {navItems.map((item) => {
               const isActive = pathname === item.href;
@@ -270,8 +270,8 @@ export const Navbar = () => {
                   }}
                   className={`px-3 py-2.5 rounded-lg text-xs font-medium border transition-colors ${
                     isActive
-                      ? 'bg-[#F4C752] text-[#090D1A] border-[#F4C752] font-semibold'
-                      : 'bg-[#131936] text-[#F5F3EE] border-[#2C244D]'
+                      ? 'bg-[#FAFAFA] text-[#050505] border-[#FAFAFA] font-semibold'
+                      : 'bg-[#111111] text-[#FAFAFA] border-white/15'
                   }`}
                 >
                   {item.label}
@@ -280,19 +280,19 @@ export const Navbar = () => {
             })}
           </div>
 
-          <div className="pt-3 border-t border-[#2C244D] flex items-center justify-between">
+          <div className="pt-3 border-t border-white/15 flex items-center justify-between">
             {user ? (
               <>
                 <Link
                   href={userProfileHref}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="text-xs font-medium text-[#F4C752] underline underline-offset-4"
+                  className="text-xs font-medium text-[#FAFAFA] underline underline-offset-4"
                 >
                   {profile?.username ? `@${profile.username}` : 'View My Page'}
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="text-xs font-medium text-rose-400 flex items-center gap-1"
+                  className="text-xs font-medium text-[#A3A3A3] hover:text-[#FAFAFA] flex items-center gap-1"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Sign Out</span>
@@ -301,7 +301,7 @@ export const Navbar = () => {
             ) : (
               <button
                 onClick={handleGoogleLogin}
-                className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#F4C752] to-[#D4AF37] text-[#090D1A] text-xs font-semibold"
+                className="w-full py-2.5 rounded-full bg-[#FAFAFA] text-[#050505] text-xs font-semibold"
               >
                 Sign In with Google
               </button>

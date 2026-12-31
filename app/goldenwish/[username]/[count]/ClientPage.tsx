@@ -81,16 +81,16 @@ export default function GoldenWishPage() {
   if (!wish) {
     return (
       <div className="py-32 text-center space-y-5 max-w-md mx-auto px-4">
-        <div className="w-12 h-12 mx-auto rounded-full bg-[#131936] border border-[#2C244D] flex items-center justify-center text-[#F4C752] font-serif text-lg">
+        <div className="w-12 h-12 mx-auto rounded-full bg-[#161616] border border-[#2A2A2A] flex items-center justify-center text-[#E5C158] font-serif text-lg">
           ✦
         </div>
-        <h1 className="font-serif text-3xl text-[#F5F3EE]">No Golden Wish Yet</h1>
-        <p className="text-xs text-[#C7C2D6] leading-relaxed">
+        <h1 className="font-serif text-3xl text-[#FAFAFA]">No Golden Wish Yet</h1>
+        <p className="text-xs text-[#A3A3A3] leading-relaxed">
           @{username} has not yet received this Golden Wish.
         </p>
         <Link
           href="/"
-          className="inline-block px-7 py-3 bg-gradient-to-r from-[#F4C752] to-[#D4AF37] text-[#090D1A] text-xs font-semibold rounded-full transition-opacity hover:opacity-95"
+          className="inline-block px-7 py-3 bg-gradient-to-r from-[#E5C158] to-[#D4AF37] text-[#050505] text-xs font-semibold rounded-full transition-opacity hover:opacity-95"
         >
           Return Home
         </Link>
@@ -118,10 +118,10 @@ export default function GoldenWishPage() {
           <ButterflyFlightIcon size={15} flapSpeed={0.62} />
           <span>GOLDEN WISH • SEAL {countIndex + 1} OF 3</span>
         </div>
-        <h1 className="font-serif text-4xl sm:text-5xl text-[#F5F3EE]">
+        <h1 className="font-serif text-4xl sm:text-5xl text-[#FAFAFA]">
           The Golden Wish
         </h1>
-        <p className="text-xs font-courier uppercase tracking-widest text-[#9C95B5]">
+        <p className="text-xs font-courier uppercase tracking-widest text-[#737373]">
           {formattedDate}
         </p>
       </div>
@@ -130,16 +130,17 @@ export default function GoldenWishPage() {
         toName={wish.to_name}
         fromName={wish.from_name || `@${wish.sender_username}`}
         hasVideo={hasVideo}
+        isGolden={true}
         onOpen={() => setGiftOpened(true)}
       >
-        <ParticleDispersion intensity="subtle">
+        <ParticleDispersion intensity="subtle" isGolden={true}>
           <div className="atelier-card rounded-2xl p-7 sm:p-12 md:p-14 space-y-8">
-          <div className="flex flex-wrap items-center justify-between border-b border-[#2C244D] pb-6 gap-4">
+          <div className="flex flex-wrap items-center justify-between border-b border-[#2A2A2A] pb-6 gap-4">
             <div>
-              <span className="font-courier text-[10px] uppercase tracking-[0.2em] text-[#F4C752] font-bold block">
+              <span className="font-courier text-[10px] uppercase tracking-[0.2em] text-[#E5C158] font-bold block">
                 LIFETIME GOLDEN WISH
               </span>
-              <Link href={`/${wish.to_username}`} className="font-serif text-2xl sm:text-3xl text-[#F5F3EE] hover:text-[#F4C752] transition-colors">
+              <Link href={`/${wish.to_username}`} className="font-serif text-2xl sm:text-3xl text-[#FAFAFA] hover:text-[#E5C158] transition-colors">
                 For {wish.to_name} (@{wish.to_username})
               </Link>
             </div>
@@ -150,7 +151,7 @@ export default function GoldenWishPage() {
           </div>
 
           <div className="py-4">
-            <p className="font-serif italic text-2xl sm:text-4xl text-[#F5F3EE] leading-[1.4] text-center font-normal">
+            <p className="font-serif italic text-2xl sm:text-4xl text-[#FAFAFA] leading-[1.4] text-center font-normal">
               “{wish.message}”
             </p>
           </div>
@@ -165,9 +166,9 @@ export default function GoldenWishPage() {
             </div>
           )}
 
-          <div className="pt-6 border-t border-[#2C244D] flex flex-col sm:flex-row items-center justify-between gap-4">
-            <Link href={`/${wish.sender_username}`} className="text-sm text-[#C7C2D6] hover:text-[#F4C752] transition-colors">
-              Sealed by <strong className="text-[#F5F3EE] font-medium">@{wish.sender_username}</strong>
+          <div className="pt-6 border-t border-[#2A2A2A] flex flex-col sm:flex-row items-center justify-between gap-4">
+            <Link href={`/${wish.sender_username}`} className="text-sm text-[#A3A3A3] hover:text-[#E5C158] transition-colors">
+              Sealed by <strong className="text-[#FAFAFA] font-medium">@{wish.sender_username}</strong>
             </Link>
             <div className="flex items-center gap-3">
               <AdminDeleteWishButton wishId={wish.id} mediaUrl={wish.media_url} redirectTo="/gallery" />
@@ -183,7 +184,7 @@ export default function GoldenWishPage() {
           href={`https://api.whatsapp.com/send?text=${encodeURIComponent(whatsappText)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 px-7 py-3 bg-[#131936] border border-[#2C244D] hover:border-emerald-400 text-[#F5F3EE] text-xs font-medium rounded-full transition-colors shadow-sm w-full sm:w-auto"
+          className="inline-flex items-center justify-center gap-2 px-7 py-3 bg-[#161616] border border-[#2A2A2A] hover:border-emerald-400 text-[#FAFAFA] text-xs font-medium rounded-full transition-colors shadow-sm w-full sm:w-auto"
         >
           <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
           <span>Share on WhatsApp</span>
@@ -191,7 +192,7 @@ export default function GoldenWishPage() {
 
         <Link
           href={`/${wish.to_username}`}
-          className="inline-flex items-center justify-center gap-2 px-7 py-3 bg-[#131936] border border-[#2C244D] hover:border-[#F4C752] text-[#F5F3EE] text-xs font-medium rounded-full transition-colors shadow-sm w-full sm:w-auto"
+          className="inline-flex items-center justify-center gap-2 px-7 py-3 bg-[#161616] border border-[#2A2A2A] hover:border-[#E5C158] text-[#FAFAFA] text-xs font-medium rounded-full transition-colors shadow-sm w-full sm:w-auto"
         >
           <span>View @{wish.to_username}’s Full Page</span>
           <ArrowRight className="w-3.5 h-3.5" />

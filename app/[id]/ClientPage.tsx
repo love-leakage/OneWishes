@@ -206,22 +206,22 @@ export default function DynamicRootPage() {
     if (!onewish) {
       return (
         <div className="max-w-xl mx-auto px-4 py-28 text-center space-y-6">
-          <div className="w-14 h-14 mx-auto rounded-full bg-[#F6EFE0] border border-[#DEC89A] flex items-center justify-center text-[#B5892E] font-serif text-xl">
+          <div className="w-14 h-14 mx-auto rounded-full bg-[#1A1A1A] border border-[#2A2A2A] flex items-center justify-center text-[#D4D4D4] font-serif text-xl">
             ✦
           </div>
-          <span className="font-courier text-[10px] uppercase tracking-[0.22em] text-[#B5892E] font-bold block">
+          <span className="font-courier text-[10px] uppercase tracking-[0.22em] text-[#D4D4D4] font-bold block">
             WORLDWIDE DATE OPEN
           </span>
-          <h2 className="font-serif text-4xl sm:text-5xl text-[#181614]">
+          <h2 className="font-serif text-4xl sm:text-5xl text-[#FAFAFA]">
             {formattedDate}
           </h2>
-          <p className="text-sm text-[#6B655D] max-w-sm mx-auto leading-relaxed">
+          <p className="text-sm text-[#A3A3A3] max-w-sm mx-auto leading-relaxed">
             No one has claimed this date worldwide. Be the sole person on Earth to reserve {formattedDate} forever.
           </p>
           <div className="pt-2">
             <Link
               href={`/?date=${id}#inscription-studio`}
-              className="inline-flex items-center gap-2 px-7 py-3.5 bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] text-xs font-medium rounded-full transition-all shadow-sm"
+              className="inline-flex items-center gap-2 px-7 py-3.5 bg-[#FAFAFA] hover:bg-[#E5E5E5] text-[#050505] text-xs font-medium rounded-full transition-all shadow-sm"
             >
               <span>Claim {id} Worldwide</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -234,22 +234,22 @@ export default function DynamicRootPage() {
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 space-y-10">
         <div className="text-center space-y-2">
-          <span className="font-courier text-[10px] uppercase tracking-[0.22em] text-[#B5892E] font-bold block">
+          <span className="font-courier text-[10px] uppercase tracking-[0.22em] text-[#D4D4D4] font-bold block">
             WORLDWIDE ONEWISH MONUMENT • {formattedDate}
           </span>
-          <h1 className="font-serif text-4xl sm:text-5xl text-[#181614]">
+          <h1 className="font-serif text-4xl sm:text-5xl text-[#FAFAFA]">
             The Wish of the Day
           </h1>
         </div>
         
         <ParticleDispersion intensity="subtle">
           <div className="atelier-card rounded-2xl p-7 sm:p-12 md:p-14 space-y-8">
-          <div className="flex flex-wrap items-center justify-between border-b border-[#E4DDD0] pb-6 gap-4">
+          <div className="flex flex-wrap items-center justify-between border-b border-[#2A2A2A] pb-6 gap-4">
             <div>
-              <span className="font-courier text-[10px] uppercase tracking-[0.2em] text-[#9B948B] block">
+              <span className="font-courier text-[10px] uppercase tracking-[0.2em] text-[#737373] block">
                 GLOBAL DATE RESERVATION
               </span>
-              <Link href={`/${onewish.to_username || ''}`} className="font-serif text-2xl sm:text-3xl text-[#181614] hover:text-[#B5892E] transition-colors">
+              <Link href={`/${onewish.to_username || ''}`} className="font-serif text-2xl sm:text-3xl text-[#FAFAFA] hover:text-[#D4D4D4] transition-colors">
                 For {onewish.to_name} {onewish.to_username ? `(@${onewish.to_username})` : ''}
               </Link>
             </div>
@@ -259,7 +259,7 @@ export default function DynamicRootPage() {
           </div>
 
           <div className="py-4">
-            <p className="font-serif italic text-2xl sm:text-4xl text-[#181614] leading-[1.4] text-center font-normal">
+            <p className="font-serif italic text-2xl sm:text-4xl text-[#FAFAFA] leading-[1.4] text-center font-normal">
               “{onewish.message}”
             </p>
           </div>
@@ -270,9 +270,9 @@ export default function DynamicRootPage() {
             </div>
           )}
 
-          <div className="pt-6 border-t border-[#E4DDD0] flex flex-col sm:flex-row items-center justify-between gap-4">
-            <Link href={`/${onewish.sender_username}`} className="text-sm text-[#6B655D] hover:text-[#181614] transition-colors">
-              Sealed by <strong className="text-[#181614] font-medium">@{onewish.sender_username}</strong>
+          <div className="pt-6 border-t border-[#2A2A2A] flex flex-col sm:flex-row items-center justify-between gap-4">
+            <Link href={`/${onewish.sender_username}`} className="text-sm text-[#A3A3A3] hover:text-[#FAFAFA] transition-colors">
+              Sealed by <strong className="text-[#FAFAFA] font-medium">@{onewish.sender_username}</strong>
             </Link>
             <div className="flex items-center gap-3">
               <AdminDeleteWishButton wishId={onewish.id} mediaUrl={onewish.media_url} redirectTo="/" />
@@ -289,14 +289,14 @@ export default function DynamicRootPage() {
   if (!profile) {
     return (
       <div className="max-w-md mx-auto px-4 py-32 text-center space-y-5">
-        <div className="w-12 h-12 mx-auto rounded-full bg-[#F3EFE6] border border-[#E4DDD0] flex items-center justify-center text-[#B5892E] font-serif text-lg">
+        <div className="w-12 h-12 mx-auto rounded-full bg-[#161616] border border-[#2A2A2A] flex items-center justify-center text-[#D4D4D4] font-serif text-lg">
           ✦
         </div>
-        <h2 className="font-serif text-3xl text-[#181614]">Page Not Found</h2>
-        <p className="text-xs text-[#6B655D]">The handle @{id} is not registered in OneWishes yet.</p>
+        <h2 className="font-serif text-3xl text-[#FAFAFA]">Page Not Found</h2>
+        <p className="text-xs text-[#A3A3A3]">The handle @{id} is not registered in OneWishes yet.</p>
         <Link
           href="/"
-          className="inline-block px-7 py-3 bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] text-xs font-medium rounded-full transition-colors"
+          className="inline-block px-7 py-3 bg-[#FAFAFA] hover:bg-[#E5E5E5] text-[#050505] text-xs font-medium rounded-full transition-colors"
         >
           Return Home
         </Link>
@@ -314,24 +314,24 @@ export default function DynamicRootPage() {
       
       {/* Profile Header */}
       <div className="flex flex-col items-center text-center space-y-5">
-        <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border border-[#E4DDD0] p-1 bg-white shadow-sm overflow-hidden">
+        <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border border-[#2A2A2A] p-1 bg-[#161616] shadow-sm overflow-hidden">
           {profile.avatar_url ? (
             <img src={profile.avatar_url} alt="Profile" className="w-full h-full object-cover rounded-full" />
           ) : (
-            <div className="w-full h-full bg-[#181614] text-[#FBF9F5] flex items-center justify-center font-serif text-4xl uppercase rounded-full">
+            <div className="w-full h-full bg-[#FAFAFA] text-[#050505] flex items-center justify-center font-serif text-4xl uppercase rounded-full">
               {profile.username.charAt(0)}
             </div>
           )}
         </div>
         
         <div className="space-y-1.5">
-          <span className="font-courier text-[10px] uppercase tracking-[0.2em] text-[#B5892E] font-bold block">
+          <span className="font-courier text-[10px] uppercase tracking-[0.2em] text-[#D4D4D4] font-bold block">
             {profile.isUnclaimed ? 'UNCLAIMED RECIPIENT PAGE' : 'VERIFIED MEMBER PAGE'}
           </span>
-          <h1 className="font-serif text-4xl sm:text-5xl text-[#181614]">
+          <h1 className="font-serif text-4xl sm:text-5xl text-[#FAFAFA]">
             @{profile.username}
           </h1>
-          <p className="text-xs text-[#6B655D]">
+          <p className="text-xs text-[#A3A3A3]">
             {profile.isUnclaimed ? 'Keepsake wishes preserved for this recipient' : 'Permanent Personal Archive'}
           </p>
         </div>
@@ -339,7 +339,7 @@ export default function DynamicRootPage() {
         {/* Golden Wish Scarcity Meter */}
         <div className="atelier-card rounded-2xl p-5 max-w-md w-full space-y-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-[#181614] flex items-center gap-1.5">
+            <span className="font-medium text-[#FAFAFA] flex items-center gap-1.5">
               <ButterflyFlightIcon size={16} flapSpeed={0.62} />
               <span>Lifetime Golden Wishes</span>
             </span>
@@ -356,8 +356,8 @@ export default function DynamicRootPage() {
                   key={slot}
                   className={`py-2 px-2 rounded-xl border text-center transition-all ${
                     isUsed
-                      ? 'border-[#E4DDD0] bg-[#F3EFE6] text-[#9B948B]'
-                      : 'border-[#DEC89A] bg-[#F6EFE0] text-[#7D5B16]'
+                      ? 'border-[#2A2A2A] bg-[#161616] text-[#737373]'
+                      : 'border-[#2A2A2A] bg-[#1A1A1A] text-[#7D5B16]'
                   }`}
                 >
                   <div className="font-courier text-[10px] font-bold">Seal {slot}</div>
@@ -375,18 +375,18 @@ export default function DynamicRootPage() {
               href={`https://instagram.com/${profile.instagram_handle}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-[#E4DDD0] hover:border-[#B5892E] rounded-full text-xs font-medium text-[#181614] transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#161616] border border-[#2A2A2A] hover:border-white/50 rounded-full text-xs font-medium text-[#FAFAFA] transition-colors"
             >
-              <Instagram className="w-3.5 h-3.5 text-[#B5892E]" />
+              <Instagram className="w-3.5 h-3.5 text-[#D4D4D4]" />
               <span>@{profile.instagram_handle}</span>
             </a>
           )}
 
           <button
             onClick={handleShareProfile}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-[#E4DDD0] hover:border-[#B5892E] rounded-full text-xs font-medium text-[#181614] transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#161616] border border-[#2A2A2A] hover:border-white/50 rounded-full text-xs font-medium text-[#FAFAFA] transition-colors"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-[#B5892E]" /> : <Share2 className="w-3.5 h-3.5 text-[#6B655D]" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-[#D4D4D4]" /> : <Share2 className="w-3.5 h-3.5 text-[#A3A3A3]" />}
             <span>{copied ? 'Copied' : 'Share Page'}</span>
           </button>
 
@@ -394,7 +394,7 @@ export default function DynamicRootPage() {
             href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`Send a rare, permanent wish to @${profile.username} on OneWishes: ${typeof window !== 'undefined' ? window.location.href : ''}`)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-[#E4DDD0] hover:border-[#B5892E] rounded-full text-xs font-medium text-[#181614] transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#161616] border border-[#2A2A2A] hover:border-white/50 rounded-full text-xs font-medium text-[#FAFAFA] transition-colors"
           >
             <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
             <span>WhatsApp</span>
@@ -402,7 +402,7 @@ export default function DynamicRootPage() {
 
           <Link
             href={`/?to=${profile.username}#inscription-studio`}
-            className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] rounded-full text-xs font-medium transition-colors shadow-sm"
+            className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#FAFAFA] hover:bg-[#E5E5E5] text-[#050505] rounded-full text-xs font-medium transition-colors shadow-sm"
           >
             <Send className="w-3.5 h-3.5" />
             <span>Send Wish</span>
@@ -412,14 +412,14 @@ export default function DynamicRootPage() {
 
       {/* Tabs: Received vs Sent */}
       <div className="space-y-8">
-        <div className="max-w-sm mx-auto grid grid-cols-2 border-b border-[#E4DDD0]">
+        <div className="max-w-sm mx-auto grid grid-cols-2 border-b border-[#2A2A2A]">
           <button
             onClick={() => {
               sounds.playTypewriterStrike();
               setActiveTab('received');
             }}
             className={`pb-3 px-4 text-xs font-medium transition-all relative text-center ${
-              activeTab === 'received' ? 'text-[#181614]' : 'text-[#9B948B] hover:text-[#6B655D]'
+              activeTab === 'received' ? 'text-[#FAFAFA]' : 'text-[#737373] hover:text-[#A3A3A3]'
             }`}
           >
             <span>Received ({receivedWishes.length})</span>
@@ -437,7 +437,7 @@ export default function DynamicRootPage() {
               setActiveTab('sent');
             }}
             className={`pb-3 px-4 text-xs font-medium transition-all relative text-center ${
-              activeTab === 'sent' ? 'text-[#181614]' : 'text-[#9B948B] hover:text-[#6B655D]'
+              activeTab === 'sent' ? 'text-[#FAFAFA]' : 'text-[#737373] hover:text-[#A3A3A3]'
             }`}
           >
             <span>Sent ({sentWishes.length})</span>
@@ -457,14 +457,14 @@ export default function DynamicRootPage() {
           </div>
         ) : activeWishesList.length === 0 ? (
           <div className="text-center py-16 space-y-4 atelier-linen rounded-2xl p-8">
-            <p className="text-sm text-[#6B655D]">
+            <p className="text-sm text-[#A3A3A3]">
               {activeTab === 'received'
                 ? `No wishes received yet for @${profile.username}.`
                 : `@${profile.username} hasn’t sent any wishes yet.`}
             </p>
             <Link
               href="/#inscription-studio"
-              className="inline-block px-6 py-2.5 bg-[#181614] text-[#FBF9F5] text-xs font-medium rounded-full"
+              className="inline-block px-6 py-2.5 bg-[#FAFAFA] text-[#050505] text-xs font-medium rounded-full"
             >
               Write First Wish
             </Link>
@@ -484,32 +484,32 @@ export default function DynamicRootPage() {
                   initial={{ opacity: 0, scale: 0.96, y: 10, filter: 'blur(6px)' }}
                   animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
                   transition={{ duration: 0.55, delay: Math.min(idx * 0.08, 0.4), ease: [0.22, 1, 0.36, 1] }}
-                  className="atelier-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between group hover:border-[#B5892E] transition-all min-h-[260px]"
+                  className="atelier-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between group hover:border-white/50 transition-all min-h-[260px]"
                 >
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between border-b border-[#E4DDD0] pb-3">
+                    <div className="flex items-center justify-between border-b border-[#2A2A2A] pb-3">
                       <span className="font-courier text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full atelier-gold-badge">
                         {w.tier === 'onewish' ? 'OneWish' : 'Golden Wish'}
                       </span>
-                      <span className="font-courier text-[10px] text-[#9B948B]">
+                      <span className="font-courier text-[10px] text-[#737373]">
                         {new Date(w.created_at).toLocaleDateString()}
                       </span>
                     </div>
 
                     {w.media_url && (
-                      <div className="rounded-xl overflow-hidden border border-[#E4DDD0] bg-[#F3EFE6]">
+                      <div className="rounded-xl overflow-hidden border border-[#2A2A2A] bg-[#161616]">
                         <WishMediaGallery mediaUrl={w.media_url} mediaType={w.media_type} maxHeight="max-h-[200px]" />
                       </div>
                     )}
 
-                    <Link href={wishHref} className="block group-hover:text-[#B5892E] transition-colors">
-                      <p className="font-serif italic text-lg text-[#181614] leading-relaxed line-clamp-4">
+                    <Link href={wishHref} className="block group-hover:text-[#D4D4D4] transition-colors">
+                      <p className="font-serif italic text-lg text-[#FAFAFA] leading-relaxed line-clamp-4">
                         “{w.message}”
                       </p>
                     </Link>
                   </div>
 
-                  <div className="pt-4 mt-5 border-t border-[#E4DDD0] flex items-center justify-between text-xs text-[#6B655D]">
+                  <div className="pt-4 mt-5 border-t border-[#2A2A2A] flex items-center justify-between text-xs text-[#A3A3A3]">
                     <span className="truncate max-w-[160px]">
                       {activeTab === 'received' ? `From @${w.sender_username}` : `To @${w.to_username || w.to_name || 'Recipient'}`}
                     </span>
@@ -526,7 +526,7 @@ export default function DynamicRootPage() {
                       <WishLikeButton wishId={w.id} initialLikes={w.likes_count} />
                       <Link
                         href={wishHref}
-                        className="text-[#181614] hover:text-[#B5892E] font-medium inline-flex items-center gap-1"
+                        className="text-[#FAFAFA] hover:text-[#D4D4D4] font-medium inline-flex items-center gap-1"
                       >
                         <span>Open</span>
                         <ArrowRight className="w-3 h-3" />

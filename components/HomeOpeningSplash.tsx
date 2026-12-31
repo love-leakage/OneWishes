@@ -16,10 +16,9 @@ const EMERGING_ARCS = [
 ];
 
 /**
- * Full-viewport Cocoon Loading Screen in Deep Blue, Violet & Gold.
- * Shows a glowing golden silk cocoon breathing in the dark twilight.
- * Once initial content is ready, the cocoon opens and butterflies emerge
- * and scatter gracefully across the screen.
+ * Full-viewport Monochrome Cocoon Loading Screen.
+ * Shows a silver-white silk cocoon breathing in pure black space.
+ * Once ready, the cocoon opens and monochrome butterflies emerge.
  */
 export function HomeOpeningSplash({ ready }: HomeOpeningSplashProps) {
   const [dismissed, setDismissed] = useState(false);
@@ -40,25 +39,20 @@ export function HomeOpeningSplash({ ready }: HomeOpeningSplashProps) {
       animate={ready ? { opacity: 0 } : { opacity: 1 }}
       transition={{ duration: 0.85, delay: ready ? 0.28 : 0, ease: [0.22, 1, 0.36, 1] }}
       style={{
-        background: 'radial-gradient(circle at 50% 45%, #231942 0%, #090E20 55%, #050814 100%)',
+        background: 'radial-gradient(circle at 50% 45%, #181818 0%, #090909 55%, #030303 100%)',
       }}
       className={`fixed inset-0 z-[200] w-screen h-[100svh] flex flex-col items-center justify-center overflow-hidden ${
         ready ? 'pointer-events-none' : 'pointer-events-auto'
       }`}
     >
-      {/* Ambient Violet & Gold Glow */}
+      {/* Subtle Monochrome Glow */}
       <motion.div
-        animate={ready ? { scale: 1.9, opacity: 0 } : { scale: [0.95, 1.12, 0.95], opacity: [0.4, 0.72, 0.4] }}
+        animate={ready ? { scale: 1.9, opacity: 0 } : { scale: [0.95, 1.12, 0.95], opacity: [0.25, 0.5, 0.25] }}
         transition={ready ? { duration: 0.8 } : { duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute w-64 h-64 rounded-full bg-[#6D4AFF]/25 blur-3xl pointer-events-none"
-      />
-      <motion.div
-        animate={ready ? { scale: 2.2, opacity: 0 } : { scale: [1, 1.18, 1], opacity: [0.25, 0.55, 0.25] }}
-        transition={ready ? { duration: 0.7 } : { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute w-40 h-40 rounded-full bg-[#F4C752]/25 blur-2xl pointer-events-none"
+        className="absolute w-64 h-64 rounded-full bg-white/10 blur-3xl pointer-events-none"
       />
 
-      {/* Glowing Golden Cocoon (splits open when ready) */}
+      {/* Glowing Monochrome Silk Cocoon */}
       <motion.div
         initial={{ scale: 0.95, opacity: 1 }}
         animate={
@@ -75,42 +69,38 @@ export function HomeOpeningSplash({ ready }: HomeOpeningSplashProps) {
       >
         <svg width="88" height="116" viewBox="0 0 88 116" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id="splashCocoonGrad" x1="20" y1="8" x2="68" y2="108" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#FFE082" />
-              <stop offset="48%" stopColor="#D4AF37" />
-              <stop offset="100%" stopColor="#6D4AFF" />
+            <linearGradient id="splashCocoonMono" x1="20" y1="8" x2="68" y2="108" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="50%" stopColor="#A3A3A3" />
+              <stop offset="100%" stopColor="#404040" />
             </linearGradient>
           </defs>
-          {/* Silk stem */}
-          <path d="M44 2 L44 16" stroke="#F4C752" strokeWidth="1.6" strokeLinecap="round" strokeOpacity="0.7" />
-          {/* Outer cocoon shell */}
+          <path d="M44 2 L44 16" stroke="#D4D4D4" strokeWidth="1.6" strokeLinecap="round" strokeOpacity="0.7" />
           <path
             d="M44 14 C24 22, 16 48, 20 74 C24 96, 36 108, 44 110 C52 108, 64 96, 68 74 C72 48, 64 22, 44 14 Z"
-            fill="url(#splashCocoonGrad)"
-            fillOpacity="0.22"
-            stroke="#F4C752"
+            fill="url(#splashCocoonMono)"
+            fillOpacity="0.2"
+            stroke="#FAFAFA"
             strokeWidth="1.8"
           />
-          {/* Silk wrap threads */}
           <path
             d="M23 42 Q44 50 65 40 M20 60 Q44 70 68 58 M24 80 Q44 88 64 78"
-            stroke="#F4C752"
+            stroke="#D4D4D4"
             strokeWidth="1.1"
-            strokeOpacity="0.55"
+            strokeOpacity="0.5"
             fill="none"
           />
-          {/* Inner pulsing butterfly heart */}
-          <ellipse cx="44" cy="60" rx="10" ry="18" fill="#F4C752" fillOpacity="0.32" />
+          <ellipse cx="44" cy="60" rx="10" ry="18" fill="#FAFAFA" fillOpacity="0.25" />
         </svg>
 
         {!ready && (
-          <span className="mt-4 font-courier text-[11px] uppercase tracking-[0.26em] text-[#F4C752]/90">
-            Awakening Sanctuary...
+          <span className="mt-4 font-courier text-[11px] uppercase tracking-[0.26em] text-[#D4D4D4]">
+            Opening Wishes...
           </span>
         )}
       </motion.div>
 
-      {/* Butterflies Emerging from the Cocoon */}
+      {/* Monochrome Butterflies Emerging */}
       {ready &&
         EMERGING_ARCS.map((b, idx) => (
           <motion.div

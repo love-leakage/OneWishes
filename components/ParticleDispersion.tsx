@@ -22,12 +22,17 @@ interface ButterflyParticle {
   ambient?: boolean;
 }
 
-const MONARCH_COLORS = [
-  '#E6921B', // Monarch Amber
-  '#F4C752', // Luminous Gold
-  '#D78016', // Deep Honey
-  '#C97A18', // Warm Saffron
-  '#DEC89A', // Soft Champagne
+const MONO_COLORS = [
+  '#FAFAFA', // White
+  '#D4D4D4', // Silver
+  '#A3A3A3', // Soft Silver
+  '#737373', // Slate
+];
+
+const GOLD_COLORS = [
+  '#E5C158',
+  '#F3D98B',
+  '#D4AF37',
 ];
 
 interface ParticleDispersionProps {
@@ -35,6 +40,7 @@ interface ParticleDispersionProps {
   className?: string;
   intensity?: 'subtle' | 'normal' | 'rich';
   showReplayButton?: boolean;
+  isGolden?: boolean;
 }
 
 export function ParticleDispersion({
@@ -42,6 +48,7 @@ export function ParticleDispersion({
   className = '',
   intensity = 'normal',
   showReplayButton = false,
+  isGolden = false,
 }: ParticleDispersionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -75,6 +82,7 @@ export function ParticleDispersion({
       const vx = (dirX / len) * speed + Math.cos(angle) * 14;
       const vy = (dirY / len) * speed + Math.sin(angle) * 14 - 12;
 
+      const palette = isGolden ? GOLD_COLORS : MONO_COLORS;
       newButterflies.push({
         x: startX,
         y: startY,
@@ -83,8 +91,8 @@ export function ParticleDispersion({
         scale: 0.52 + Math.random() * 0.46,
         alpha: 0.88 + Math.random() * 0.12,
         decay: 0.24 + Math.random() * 0.16,
-        color: MONARCH_COLORS[Math.floor(Math.random() * MONARCH_COLORS.length)],
-        accentColor: '#D78016',
+        color: palette[Math.floor(Math.random() * palette.length)],
+        accentColor: isGolden ? '#D4AF37' : '#A3A3A3',
         flapPhase: Math.random() * Math.PI * 2,
         flapSpeed: 7.5 + Math.random() * 4.5,
         heading: Math.atan2(vy, vx),
@@ -144,6 +152,7 @@ export function ParticleDispersion({
         const y = height * (0.15 + Math.random() * 0.75);
         const vx = (Math.random() - 0.5) * 28;
         const vy = -16 - Math.random() * 18;
+        const palette = isGolden ? GOLD_COLORS : MONO_COLORS;
         particlesRef.current.push({
           x,
           y,
@@ -152,8 +161,8 @@ export function ParticleDispersion({
           scale: 0.48 + Math.random() * 0.36,
           alpha: 0.78,
           decay: 0.14 + Math.random() * 0.1,
-          color: MONARCH_COLORS[Math.floor(Math.random() * 3)],
-          accentColor: '#D78016',
+          color: palette[Math.floor(Math.random() * palette.length)],
+          accentColor: isGolden ? '#D4AF37' : '#A3A3A3',
           flapPhase: Math.random() * Math.PI * 2,
           flapSpeed: 6.5 + Math.random() * 3.5,
           heading: Math.atan2(vy, vx),

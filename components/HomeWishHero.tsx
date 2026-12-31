@@ -64,11 +64,11 @@ interface HomeWishHeroProps {
 }
 
 const ATELIER_PALETTE = [
-  'rgb(181, 137, 46)',   // Burnished Gold
-  'rgb(212, 175, 55)',   // Luminous Gold
-  'rgb(222, 200, 154)',  // Warm Champagne
-  'rgb(140, 35, 35)',    // Crimson Seal
-  'rgb(68, 56, 44)',     // Deep Umber
+  'rgb(250, 250, 250)',  // Crisp White
+  'rgb(212, 212, 212)',  // Silver
+  'rgb(163, 163, 163)',  // Slate Silver
+  'rgb(115, 115, 115)',  // Charcoal
+  'rgb(64, 64, 64)',     // Deep Ink
 ];
 
 function smootherStep(t: number): number {
@@ -476,9 +476,9 @@ export function HomeWishHero({
     <section
       ref={heroRef}
       style={{
-        background: 'radial-gradient(circle at 70% 35%, rgba(109, 74, 255, 0.22) 0%, rgba(15, 22, 44, 0.92) 48%, #070B18 100%)',
+        background: 'radial-gradient(circle at 70% 35%, rgba(255, 255, 255, 0.06) 0%, rgba(12, 12, 12, 0.96) 50%, #050505 100%)',
       }}
-      className="relative w-full min-h-[calc(100svh-4rem)] flex flex-col justify-between overflow-hidden border-b border-[#2C244D]"
+      className="relative w-full min-h-[calc(100svh-4rem)] flex flex-col justify-between overflow-hidden border-b border-white/15"
     >
       {/* Lazy-Loaded Three.js 3D Butterfly Sanctuary */}
       {mount3D && <ButterflySanctuary3D />}
@@ -492,21 +492,21 @@ export function HomeWishHero({
 
       {/* Top Floating Bar with Daily Date Navigator */}
       <div className="relative z-30 w-full px-4 sm:px-6 lg:px-10 pt-4 sm:pt-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-[#131936]/90 backdrop-blur-sm border border-[#2C244D] text-[10px] sm:text-[11px] font-courier uppercase tracking-[0.16em] text-[#C7C2D6] shadow-sm">
+        <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-[#111111]/90 backdrop-blur-sm border border-white/15 text-[10px] sm:text-[11px] font-courier uppercase tracking-[0.16em] text-[#D4D4D4] shadow-sm">
           <button
             type="button"
             onClick={() => onStepDate(-1)}
             title="Previous Day"
-            className="w-6 h-6 rounded-full hover:bg-[#231942] flex items-center justify-center text-[#F4C752] transition-colors"
+            className="w-6 h-6 rounded-full hover:bg-white/10 flex items-center justify-center text-[#FAFAFA] transition-colors"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
           </button>
 
           <Link
             href={`/${selectedDate}`}
-            className="inline-flex items-center gap-1.5 px-2 py-0.5 hover:text-[#F4C752] transition-colors"
+            className="inline-flex items-center gap-1.5 px-2 py-0.5 hover:text-white transition-colors"
           >
-            <span className={`w-1.5 h-1.5 rounded-full ${isDateBooked ? 'bg-[#F4C752] animate-pulse' : 'bg-emerald-400'}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${isDateBooked ? 'bg-[#FAFAFA] animate-pulse' : 'bg-[#A3A3A3]'}`} />
             <span>
               {isToday ? 'Today' : selectedDate} • {selectedDateFormatted}
             </span>
@@ -516,7 +516,7 @@ export function HomeWishHero({
             type="button"
             onClick={() => onStepDate(1)}
             title="Next Day"
-            className="w-6 h-6 rounded-full hover:bg-[#231942] flex items-center justify-center text-[#F4C752] transition-colors"
+            className="w-6 h-6 rounded-full hover:bg-white/10 flex items-center justify-center text-[#FAFAFA] transition-colors"
           >
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
@@ -526,7 +526,7 @@ export function HomeWishHero({
           {!isDateBooked && !isLoadingDaily && (
             <button
               onClick={onClaimDate}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#6D4AFF] hover:bg-[#5B38E8] text-white text-xs font-medium transition-all shadow-sm"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#222222] border border-white/25 hover:border-white text-[#FAFAFA] text-xs font-medium transition-all shadow-sm"
             >
               <Calendar className="w-3 h-3" />
               <span>Claim {isToday ? 'Today' : selectedDate}</span>
@@ -534,14 +534,14 @@ export function HomeWishHero({
           )}
           <button
             onClick={onInscribeClick}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#F4C752] to-[#D4AF37] hover:opacity-95 text-[#090D1A] text-xs font-semibold transition-all shadow-sm"
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#FAFAFA] hover:bg-[#E5E5E5] text-[#050505] text-xs font-semibold transition-all shadow-sm"
           >
             <span>Write a Wish</span>
             <ArrowDown className="w-3 h-3" />
           </button>
           <Link
             href="/gallery"
-            className="hidden sm:inline-flex items-center px-4 py-1.5 rounded-full bg-[#131936]/85 border border-[#2C244D] hover:border-[#F4C752] text-[#F5F3EE] text-xs font-medium transition-colors"
+            className="hidden sm:inline-flex items-center px-4 py-1.5 rounded-full bg-[#111111]/85 border border-white/15 hover:border-white/50 text-[#FAFAFA] text-xs font-medium transition-colors"
           >
             Browse Archive
           </Link>
@@ -555,26 +555,26 @@ export function HomeWishHero({
         </div>
       ) : !wish ? (
         <div className="relative z-10 w-full max-w-2xl mx-auto px-4 flex-1 flex flex-col items-center justify-center text-center space-y-6 py-16">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#131936] border border-[#F4C752]/40 text-[#F4C752] text-[11px] font-courier font-bold uppercase tracking-widest">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#111111] border border-white/25 text-[#FAFAFA] text-[11px] font-courier font-bold uppercase tracking-widest">
             <span>✦ {isToday ? 'Today’s Worldwide Slot Is Open' : `Slot Open • ${selectedDate}`}</span>
           </div>
-          <h1 className="font-serif text-4xl sm:text-5xl text-[#F5F3EE] leading-tight">
+          <h1 className="font-serif text-4xl sm:text-5xl text-[#FAFAFA] leading-tight">
             {selectedDateFormatted}
           </h1>
-          <p className="text-sm sm:text-base text-[#C7C2D6] max-w-md leading-relaxed">
+          <p className="text-sm sm:text-base text-[#A3A3A3] max-w-md leading-relaxed">
             No one has claimed this calendar date worldwide yet. Be the sole voice on Earth to seal a wish on {selectedDateFormatted} forever.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <button
               onClick={onClaimDate}
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#F4C752] to-[#D4AF37] hover:opacity-95 text-[#090D1A] text-xs font-semibold transition-all shadow-md"
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#FAFAFA] hover:bg-[#E5E5E5] text-[#050505] text-xs font-semibold transition-all shadow-md"
             >
               <span>Claim {selectedDate} Spotlight</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => onStepDate(-1)}
-              className="inline-flex items-center gap-1.5 px-5 py-3.5 rounded-full bg-[#131936] border border-[#2C244D] hover:border-[#F4C752] text-[#F5F3EE] text-xs font-medium transition-colors"
+              className="inline-flex items-center gap-1.5 px-5 py-3.5 rounded-full bg-[#111111] border border-white/15 hover:border-white/50 text-[#FAFAFA] text-xs font-medium transition-colors"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
               <span>View Previous Day</span>
@@ -587,35 +587,35 @@ export function HomeWishHero({
         {/* Left: Poetic Wish Text Column */}
         <div className={`${mediaUrl ? 'w-full lg:w-[42%] order-2 lg:order-1 px-4 sm:px-6 lg:pl-12 xl:pl-20 py-6 lg:py-10' : 'max-w-3xl mx-auto text-center px-4 py-12'} space-y-5 sm:space-y-6`}>
           <div className="space-y-2">
-            <span className="font-courier text-[11px] uppercase tracking-[0.22em] text-[#F4C752] font-bold block">
+            <span className="font-courier text-[11px] uppercase tracking-[0.22em] text-[#D4D4D4] font-bold block">
               {isDateBooked ? `✦ WORLDWIDE ONEWISH • ${selectedDate}` : '✦ SPOTLIGHT WISH'}
             </span>
-            <h1 className="font-serif text-3xl sm:text-5xl lg:text-[3.5rem] text-[#F5F3EE] leading-[1.08] tracking-tight">
+            <h1 className="font-serif text-3xl sm:text-5xl lg:text-[3.5rem] text-[#FAFAFA] leading-[1.08] tracking-tight">
               For {wish?.to_name || 'Someone Extraordinary'}
               {wish?.to_username && (
-                <Link href={`/${wish.to_username}`} className="block sm:inline text-[#C7C2D6] hover:text-[#F4C752] text-xl sm:text-2xl sm:ml-2.5 font-normal transition-colors">
+                <Link href={`/${wish.to_username}`} className="block sm:inline text-[#A3A3A3] hover:text-white text-xl sm:text-2xl sm:ml-2.5 font-normal transition-colors">
                   @{wish.to_username}
                 </Link>
               )}
             </h1>
           </div>
 
-          <blockquote className="font-serif italic text-xl sm:text-2xl lg:text-3xl text-[#F5F3EE] leading-[1.45] border-l-2 border-[#F4C752]/60 pl-4 sm:pl-6 py-1">
+          <blockquote className="font-serif italic text-xl sm:text-2xl lg:text-3xl text-[#FAFAFA] leading-[1.45] border-l-2 border-white/40 pl-4 sm:pl-6 py-1">
             “{wish?.message || 'May the rarest words you receive today outlive every fleeting notification.'}”
           </blockquote>
 
           {/* Attribution & Actions */}
-          <div className="pt-4 border-t border-[#2C244D] flex flex-wrap items-center justify-between gap-4">
+          <div className="pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-0.5 text-left">
-              <span className="font-courier text-[10px] uppercase tracking-widest text-[#9C95B5] block">
+              <span className="font-courier text-[10px] uppercase tracking-widest text-[#A3A3A3] block">
                 Sealed By
               </span>
               {wish?.sender_username ? (
-                <Link href={`/${wish.sender_username}`} className="text-sm font-medium text-[#F5F3EE] hover:text-[#F4C752] transition-colors">
+                <Link href={`/${wish.sender_username}`} className="text-sm font-medium text-[#FAFAFA] hover:text-[#D4D4D4] transition-colors">
                   {wish.from_name || `@${wish.sender_username}`}
                 </Link>
               ) : (
-                <span className="text-sm font-medium text-[#F5F3EE]">OneWishes</span>
+                <span className="text-sm font-medium text-[#FAFAFA]">OneWishes</span>
               )}
             </div>
 
@@ -626,16 +626,16 @@ export function HomeWishHero({
 
               <button
                 onClick={handleCopySpotlight}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#131936] border border-[#2C244D] hover:border-[#F4C752] text-[#F5F3EE] text-xs font-medium transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#111111] border border-white/15 hover:border-white/50 text-[#FAFAFA] text-xs font-medium transition-colors"
               >
-                {copiedSpotlight ? <Check className="w-3.5 h-3.5 text-[#F4C752]" /> : <Share2 className="w-3.5 h-3.5 text-[#C7C2D6]" />}
+                {copiedSpotlight ? <Check className="w-3.5 h-3.5 text-[#FAFAFA]" /> : <Share2 className="w-3.5 h-3.5 text-[#A3A3A3]" />}
                 <span>{copiedSpotlight ? 'Copied' : 'Share'}</span>
               </button>
 
               {wish?.slug && (
                 <Link
                   href={`/w/${wish.slug}`}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#F4C752] to-[#D4AF37] text-[#090D1A] text-xs font-semibold hover:opacity-95 transition-opacity"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#FAFAFA] text-[#050505] text-xs font-semibold hover:bg-[#E5E5E5] transition-colors"
                 >
                   <span>Open Wish</span>
                   <ArrowRight className="w-3 h-3" />
@@ -711,7 +711,7 @@ export function HomeWishHero({
       <div className="relative z-10 pb-3 text-center">
         <button
           onClick={onInscribeClick}
-          className="inline-flex items-center gap-1.5 text-[11px] font-courier uppercase tracking-[0.2em] text-[#C7C2D6] hover:text-[#F4C752] transition-colors"
+          className="inline-flex items-center gap-1.5 text-[11px] font-courier uppercase tracking-[0.2em] text-[#A3A3A3] hover:text-white transition-colors"
         >
           <span>Scroll to Write Yours</span>
           <ArrowDown className="w-3 h-3 animate-bounce" />

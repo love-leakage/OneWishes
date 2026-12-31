@@ -9,21 +9,21 @@ export const metadata = {
 export default function TermsOfService() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20 space-y-10">
-      <div className="space-y-3 border-b border-[#E4DDD0] pb-8">
-        <Link href="/" className="text-xs font-medium text-[#B5892E] hover:text-[#181614] transition-colors">
+      <div className="space-y-3 border-b border-[#2A2A2A] pb-8">
+        <Link href="/" className="text-xs font-medium text-[#D4D4D4] hover:text-[#FAFAFA] transition-colors">
           ← Back to Home
         </Link>
-        <h1 className="font-serif text-4xl sm:text-5xl text-[#181614]">
+        <h1 className="font-serif text-4xl sm:text-5xl text-[#FAFAFA]">
           Terms of Service
         </h1>
-        <p className="font-courier text-xs uppercase tracking-widest text-[#9B948B]">
+        <p className="font-courier text-xs uppercase tracking-widest text-[#737373]">
           Last Updated: November 2026
         </p>
       </div>
 
-      <div className="space-y-8 text-sm leading-relaxed text-[#6B655D]">
+      <div className="space-y-8 text-sm leading-relaxed text-[#A3A3A3]">
         <section className="space-y-2.5">
-          <h2 className="font-serif text-xl text-[#181614]">
+          <h2 className="font-serif text-xl text-[#FAFAFA]">
             1. Acceptance of Terms
           </h2>
           <p>
@@ -32,7 +32,7 @@ export default function TermsOfService() {
         </section>
 
         <section className="space-y-2.5">
-          <h2 className="font-serif text-xl text-[#181614]">
+          <h2 className="font-serif text-xl text-[#FAFAFA]">
             2. Scarcity & Platform Rules
           </h2>
           <p>OneWishes operates on intentional digital scarcity:</p>
@@ -44,7 +44,7 @@ export default function TermsOfService() {
         </section>
 
         <section className="space-y-2.5">
-          <h2 className="font-serif text-xl text-[#181614]">
+          <h2 className="font-serif text-xl text-[#FAFAFA]">
             3. User Conduct & Content
           </h2>
           <p>
@@ -53,12 +53,12 @@ export default function TermsOfService() {
         </section>
 
         <section className="space-y-2.5">
-          <h2 className="font-serif text-xl text-[#181614]">
+          <h2 className="font-serif text-xl text-[#FAFAFA]">
             4. Contact
           </h2>
           <p>
             For inquiries regarding these terms, reach out to{' '}
-            <a href="mailto:admin@onewishes.com" className="text-[#181614] underline hover:text-[#B5892E]">
+            <a href="mailto:admin@onewishes.com" className="text-[#FAFAFA] underline hover:text-[#D4D4D4]">
               admin@onewishes.com
             </a>.
           </p>

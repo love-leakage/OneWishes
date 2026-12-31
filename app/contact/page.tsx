@@ -39,32 +39,32 @@ export default function ContactPage() {
       
       {/* Header */}
       <div className="space-y-3 text-center">
-        <Link href="/" className="inline-flex items-center gap-2 text-xs font-medium text-[#6B655D] hover:text-[#181614] transition-colors mb-2">
+        <Link href="/" className="inline-flex items-center gap-2 text-xs font-medium text-[#A3A3A3] hover:text-[#FAFAFA] transition-colors mb-2">
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Home</span>
         </Link>
-        <span className="font-courier text-[10px] uppercase tracking-[0.25em] text-[#B5892E] font-bold block">
+        <span className="font-courier text-[10px] uppercase tracking-[0.25em] text-[#D4D4D4] font-bold block">
           CORRESPONDENCE
         </span>
-        <h1 className="font-serif text-4xl sm:text-5xl text-[#181614]">
+        <h1 className="font-serif text-4xl sm:text-5xl text-[#FAFAFA]">
           Contact OneWishes
         </h1>
-        <p className="text-sm text-[#6B655D] max-w-lg mx-auto">
+        <p className="text-sm text-[#A3A3A3] max-w-lg mx-auto">
           Direct human correspondence with the OneWishes archive team.
         </p>
       </div>
 
       {/* Primary Contact Card */}
       <div className="atelier-card rounded-2xl p-6 sm:p-10 space-y-8">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-6 border-b border-[#E4DDD0] pb-6">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-6 border-b border-[#2A2A2A] pb-6">
           <div className="space-y-1 text-center sm:text-left">
-            <span className="text-[10px] font-courier uppercase tracking-[0.2em] text-[#B5892E] font-bold block">
+            <span className="text-[10px] font-courier uppercase tracking-[0.2em] text-[#D4D4D4] font-bold block">
               DIRECT EMAIL
             </span>
-            <div className="font-serif text-2xl sm:text-3xl text-[#181614] break-all">
+            <div className="font-serif text-2xl sm:text-3xl text-[#FAFAFA] break-all">
               {email}
             </div>
-            <p className="text-xs text-[#6B655D]">
+            <p className="text-xs text-[#A3A3A3]">
               We respond to every message within 24 hours.
             </p>
           </div>
@@ -72,15 +72,15 @@ export default function ContactPage() {
           <div className="flex items-center gap-2.5 w-full sm:w-auto">
             <button
               onClick={handleCopyEmail}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 border border-[#E4DDD0] hover:border-[#B5892E] bg-[#FBF9F5] text-xs font-medium text-[#181614] transition-all rounded-full"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 border border-[#2A2A2A] hover:border-white/50 bg-[#111111] text-xs font-medium text-[#FAFAFA] transition-all rounded-full"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-[#B5892E]" /> : <Copy className="w-3.5 h-3.5 text-[#6B655D]" />}
+              {copied ? <Check className="w-3.5 h-3.5 text-[#D4D4D4]" /> : <Copy className="w-3.5 h-3.5 text-[#A3A3A3]" />}
               <span>{copied ? 'Copied' : 'Copy'}</span>
             </button>
 
             <a
               href={`mailto:${email}`}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] text-xs font-medium transition-all rounded-full shadow-sm"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#FAFAFA] hover:bg-[#E5E5E5] text-[#050505] text-xs font-medium transition-all rounded-full shadow-sm"
             >
               <Send className="w-3.5 h-3.5" />
               <span>Email Us</span>
@@ -91,31 +91,31 @@ export default function ContactPage() {
         {/* Channels Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           <div className="space-y-1">
-            <div className="text-xs font-medium text-[#181614] flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#B5892E]" />
+            <div className="text-xs font-medium text-[#FAFAFA] flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#D4D4D4]" />
               <span>Account & Credits</span>
             </div>
-            <p className="text-xs text-[#6B655D] leading-relaxed">
+            <p className="text-xs text-[#A3A3A3] leading-relaxed">
               Help with lifetime Golden Wish credits and @username pages.
             </p>
           </div>
 
           <div className="space-y-1">
-            <div className="text-xs font-medium text-[#181614] flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-[#B5892E]" />
+            <div className="text-xs font-medium text-[#FAFAFA] flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-[#D4D4D4]" />
               <span>Date Monuments</span>
             </div>
-            <p className="text-xs text-[#6B655D] leading-relaxed">
+            <p className="text-xs text-[#A3A3A3] leading-relaxed">
               Questions regarding worldwide OneWish date reservations.
             </p>
           </div>
 
           <div className="space-y-1">
-            <div className="text-xs font-medium text-[#181614] flex items-center gap-1.5">
-              <Mail className="w-3.5 h-3.5 text-[#B5892E]" />
+            <div className="text-xs font-medium text-[#FAFAFA] flex items-center gap-1.5">
+              <Mail className="w-3.5 h-3.5 text-[#D4D4D4]" />
               <span>Press & Inquiries</span>
             </div>
-            <p className="text-xs text-[#6B655D] leading-relaxed">
+            <p className="text-xs text-[#A3A3A3] leading-relaxed">
               Editorial features, partnerships, and archival requests.
             </p>
           </div>
@@ -124,11 +124,11 @@ export default function ContactPage() {
 
       {/* Message Form */}
       <div className="atelier-card rounded-2xl p-7 sm:p-10 space-y-6">
-        <div className="space-y-1 border-b border-[#E4DDD0] pb-4">
-          <span className="text-[10px] font-courier text-[#B5892E] uppercase tracking-[0.22em] font-bold">
+        <div className="space-y-1 border-b border-[#2A2A2A] pb-4">
+          <span className="text-[10px] font-courier text-[#D4D4D4] uppercase tracking-[0.22em] font-bold">
             SEND A NOTE
           </span>
-          <h2 className="font-serif text-2xl sm:text-3xl text-[#181614]">
+          <h2 className="font-serif text-2xl sm:text-3xl text-[#FAFAFA]">
             Direct Inquiry Form
           </h2>
         </div>
@@ -136,57 +136,57 @@ export default function ContactPage() {
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-[#181614] font-medium block">Your Name</label>
+              <label className="text-[#FAFAFA] font-medium block">Your Name</label>
               <input
                 type="text"
                 required
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="Jane Doe"
-                className="w-full px-3.5 py-2.5 bg-[#FBF9F5] border border-[#E4DDD0] rounded-lg text-sm text-[#181614] focus:outline-none focus:border-[#B5892E]"
+                className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#2A2A2A] rounded-lg text-sm text-[#FAFAFA] focus:outline-none focus:border-[#B5892E]"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[#181614] font-medium block">Email Address</label>
+              <label className="text-[#FAFAFA] font-medium block">Email Address</label>
               <input
                 type="email"
                 required
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 placeholder="you@example.com"
-                className="w-full px-3.5 py-2.5 bg-[#FBF9F5] border border-[#E4DDD0] rounded-lg text-sm text-[#181614] focus:outline-none focus:border-[#B5892E]"
+                className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#2A2A2A] rounded-lg text-sm text-[#FAFAFA] focus:outline-none focus:border-[#B5892E]"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[#181614] font-medium block">Subject</label>
+            <label className="text-[#FAFAFA] font-medium block">Subject</label>
             <input
               type="text"
               required
               value={formData.subject}
               onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
               placeholder="How can we help?"
-              className="w-full px-3.5 py-2.5 bg-[#FBF9F5] border border-[#E4DDD0] rounded-lg text-sm text-[#181614] focus:outline-none focus:border-[#B5892E]"
+              className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#2A2A2A] rounded-lg text-sm text-[#FAFAFA] focus:outline-none focus:border-[#B5892E]"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[#181614] font-medium block">Message</label>
+            <label className="text-[#FAFAFA] font-medium block">Message</label>
             <textarea
               required
               rows={5}
               value={formData.message}
               onChange={(e) => setFormData({ ...formData, message: e.target.value })}
               placeholder="Write your message..."
-              className="w-full px-3.5 py-2.5 bg-[#FBF9F5] border border-[#E4DDD0] rounded-lg text-sm text-[#181614] focus:outline-none focus:border-[#B5892E]"
+              className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#2A2A2A] rounded-lg text-sm text-[#FAFAFA] focus:outline-none focus:border-[#B5892E]"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full py-3.5 bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] font-medium text-xs tracking-wide transition-all shadow-sm rounded-full flex items-center justify-center gap-2"
+            className="w-full py-3.5 bg-[#FAFAFA] hover:bg-[#E5E5E5] text-[#050505] font-medium text-xs tracking-wide transition-all shadow-sm rounded-full flex items-center justify-center gap-2"
           >
             <Send className="w-3.5 h-3.5" />
             <span>Send Message</span>

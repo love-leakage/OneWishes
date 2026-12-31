@@ -9,6 +9,7 @@ interface WishGiftRevealProps {
   toName: string;
   fromName: string;
   hasVideo?: boolean;
+  isGolden?: boolean;
   onOpen?: () => void;
   children: React.ReactNode;
 }
@@ -21,13 +22,13 @@ const EMERGING_BUTTERFLIES = [
 
 /**
  * Interactive Cocoon Reveal wrapper for wish receivers.
- * Tapping splits the glowing golden cocoon open, butterflies emerge,
- * the message is revealed, and any attached video begins playing.
+ * Pure Black & White monochrome by default; soft gold only for Golden Wish.
  */
 export function WishGiftReveal({
   toName,
   fromName,
   hasVideo = false,
+  isGolden = false,
   onOpen,
   children,
 }: WishGiftRevealProps) {
@@ -42,6 +43,9 @@ export function WishGiftReveal({
       onOpen?.();
     }, 780);
   };
+
+  const accentStroke = isGolden ? '#E5C158' : '#FAFAFA';
+  const threadStroke = isGolden ? '#E5C158' : '#A3A3A3';
 
   return (
     <div className="relative">
@@ -66,14 +70,19 @@ export function WishGiftReveal({
                 handleOpenCocoon();
               }
             }}
-            className="atelier-card rounded-2xl p-8 sm:p-14 text-center cursor-pointer group hover:border-[#F4C752] transition-all select-none overflow-hidden relative"
+            className={`atelier-card rounded-2xl p-8 sm:p-14 text-center cursor-pointer group transition-all select-none overflow-hidden relative ${
+              isGolden ? 'hover:border-[#E5C158]/60' : 'hover:border-white/40'
+            }`}
           >
-            {/* Ambient Violet & Gold Aura */}
-            <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-[#6D4AFF]/20 blur-3xl" />
-            <div className="pointer-events-none absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 w-40 h-40 rounded-full bg-[#F4C752]/20 blur-2xl" />
+            {/* Ambient Glow */}
+            <div
+              className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 rounded-full blur-3xl ${
+                isGolden ? 'bg-[#E5C158]/15' : 'bg-white/10'
+              }`}
+            />
 
             <div className="relative z-10 flex flex-col items-center space-y-6">
-              {/* Glowing Silk Cocoon */}
+              {/* Silk Cocoon */}
               <div className="relative flex items-center justify-center">
                 <motion.div
                   animate={
@@ -90,39 +99,37 @@ export function WishGiftReveal({
                 >
                   <svg width="92" height="118" viewBox="0 0 88 116" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <defs>
-                      <linearGradient id="receiverCocoonGrad" x1="20" y1="8" x2="68" y2="108" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stopColor="#FFE082" />
-                        <stop offset="50%" stopColor="#D4AF37" />
-                        <stop offset="100%" stopColor="#6D4AFF" />
+                      <linearGradient id="receiverCocoonTheme" x1="20" y1="8" x2="68" y2="108" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor={isGolden ? '#F3D98B' : '#FFFFFF'} />
+                        <stop offset="55%" stopColor={isGolden ? '#D4AF37' : '#A3A3A3'} />
+                        <stop offset="100%" stopColor={isGolden ? '#876716' : '#404040'} />
                       </linearGradient>
                     </defs>
-                    <path d="M44 2 L44 16" stroke="#F4C752" strokeWidth="1.6" strokeLinecap="round" strokeOpacity="0.7" />
+                    <path d="M44 2 L44 16" stroke={threadStroke} strokeWidth="1.6" strokeLinecap="round" strokeOpacity="0.7" />
                     <path
                       d="M44 14 C24 22, 16 48, 20 74 C24 96, 36 108, 44 110 C52 108, 64 96, 68 74 C72 48, 64 22, 44 14 Z"
-                      fill="url(#receiverCocoonGrad)"
-                      fillOpacity="0.25"
-                      stroke="#F4C752"
+                      fill="url(#receiverCocoonTheme)"
+                      fillOpacity="0.22"
+                      stroke={accentStroke}
                       strokeWidth="1.8"
                     />
                     <path
                       d="M23 42 Q44 50 65 40 M20 60 Q44 70 68 58 M24 80 Q44 88 64 78"
-                      stroke="#F4C752"
+                      stroke={threadStroke}
                       strokeWidth="1.15"
-                      strokeOpacity="0.6"
+                      strokeOpacity="0.55"
                       fill="none"
                     />
-                    <ellipse cx="44" cy="60" rx="11" ry="19" fill="#F4C752" fillOpacity="0.34" />
+                    <ellipse cx="44" cy="60" rx="11" ry="19" fill={accentStroke} fillOpacity="0.26" />
                   </svg>
 
-                  {/* Resting Butterfly Guardian */}
                   {phase === 'sealed' && (
                     <div className="absolute -top-2 -right-5">
-                      <ButterflyFlightIcon size={38} flapSpeed={0.58} />
+                      <ButterflyFlightIcon size={38} flapSpeed={0.58} variant={isGolden ? 'gold' : 'mono'} />
                     </div>
                   )}
                 </motion.div>
 
-                {/* Butterflies Emerging on Open */}
                 {phase === 'opening' &&
                   EMERGING_BUTTERFLIES.map((b, i) => (
                     <motion.div
@@ -138,20 +145,24 @@ export function WishGiftReveal({
                       transition={{ duration: 0.72, delay: b.delay, ease: [0.22, 1, 0.36, 1] }}
                       className="absolute"
                     >
-                      <ButterflyFlightIcon size={b.size} flapSpeed={0.38} />
+                      <ButterflyFlightIcon size={b.size} flapSpeed={0.38} variant={isGolden ? 'gold' : 'mono'} />
                     </motion.div>
                   ))}
               </div>
 
               <div className="space-y-2 max-w-md">
-                <span className="font-courier text-[10px] uppercase tracking-[0.22em] text-[#F4C752] font-bold block">
-                  A PERMANENT WISH FOR YOU
+                <span
+                  className={`font-courier text-[10px] uppercase tracking-[0.22em] font-bold block ${
+                    isGolden ? 'text-[#E5C158]' : 'text-[#D4D4D4]'
+                  }`}
+                >
+                  {isGolden ? 'A GOLDEN WISH FOR YOU' : 'A PERMANENT WISH FOR YOU'}
                 </span>
-                <h2 className="font-serif text-2xl sm:text-4xl text-[#F5F3EE]">
+                <h2 className="font-serif text-2xl sm:text-4xl text-[#FAFAFA]">
                   For {toName}
                 </h2>
-                <p className="text-xs sm:text-sm text-[#C7C2D6]">
-                  Sent with care by <strong className="text-[#F5F3EE] font-medium">{fromName}</strong>
+                <p className="text-xs sm:text-sm text-[#A3A3A3]">
+                  Sent with care by <strong className="text-[#FAFAFA] font-medium">{fromName}</strong>
                 </p>
               </div>
 
@@ -161,7 +172,11 @@ export function WishGiftReveal({
                   e.stopPropagation();
                   handleOpenCocoon();
                 }}
-                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#F4C752] to-[#D4AF37] text-[#090D1A] text-xs font-semibold tracking-wide shadow-md transition-all group-hover:scale-[1.03]"
+                className={`inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full text-xs font-semibold tracking-wide shadow-md transition-all group-hover:scale-[1.03] ${
+                  isGolden
+                    ? 'bg-gradient-to-r from-[#F3D98B] to-[#D4AF37] text-[#050505]'
+                    : 'bg-[#FAFAFA] hover:bg-[#E5E5E5] text-[#050505]'
+                }`}
               >
                 <span>{hasVideo ? 'Tap to Open Cocoon & Play Video' : 'Tap to Open Cocoon'}</span>
               </button>
