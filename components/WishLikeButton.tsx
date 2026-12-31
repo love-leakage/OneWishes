@@ -27,20 +27,14 @@ export const WishLikeButton: React.FC<WishLikeButtonProps> = ({
     setLikes(initialLikes);
   }, [initialLikes]);
 
-  // Check if current user has already liked this wish
+  // Check if current signed-in user has already liked this wish
   useEffect(() => {
     let isMounted = true;
     async function checkLikeStatus() {
       try {
         const { data: { session } } = await supabase.auth.getSession();
         if (!session?.user) {
-          // If not logged in, check local storage for guest like history
-          if (typeof window !== 'undefined') {
-            const guestLikes = JSON.parse(localStorage.getItem('onewishes_liked_wishes') || '[]');
-            if (isMounted && guestLikes.includes(wishId)) {
-              setHasLiked(true);
-            }
-          }
+          if (isMounted) setHasLiked(false);
           return;
         }
 
@@ -51,23 +45,25 @@ export const WishLikeButton: React.FC<WishLikeButtonProps> = ({
           .eq('user_id', session.user.id)
           .maybeSingle();
 
-        if (!error && data && isMounted) {
-          setHasLiked(true);
+        if (!error && isMounted) {
+          setHasLiked(Boolean(data));
         }
-      } catch (err) {
+      } catch {
         // Silently catch network or schema errors
       }
     }
 
     checkLikeStatus();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+    };
   }, [wishId]);
 
   const handleLike = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
-    if (loading || hasLiked) return;
+    if (loading) return;
 
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.user) {
@@ -75,36 +71,53 @@ export const WishLikeButton: React.FC<WishLikeButtonProps> = ({
       return;
     }
 
-    // Optimistic UI update
-    setHasLiked(true);
-    setLikes((prev) => prev + 1);
-    sounds.playHeart();
+    const prevLiked = hasLiked;
+    const prevLikes = likes;
+    const nextLiked = !prevLiked;
 
-    // Cache locally
-    try {
-      const guestLikes = JSON.parse(localStorage.getItem('onewishes_liked_wishes') || '[]');
-      if (!guestLikes.includes(wishId)) {
-        guestLikes.push(wishId);
-        localStorage.setItem('onewishes_liked_wishes', JSON.stringify(guestLikes));
-      }
-    } catch (e) {}
+    // Optimistic UI update
+    setHasLiked(nextLiked);
+    setLikes(Math.max(0, prevLikes + (nextLiked ? 1 : -1)));
+    if (nextLiked) {
+      sounds.playHeart();
+    }
 
     setLoading(true);
     try {
-      const { data, error } = await supabase.rpc('increment_wish_likes', {
+      const { data, error } = await supabase.rpc('toggle_wish_like', {
         target_wish_id: wishId,
       });
 
-      if (error) {
-        console.warn('RPC like increment failed, falling back to direct table insert:', error);
-        await supabase.from('wish_likes').insert([
-          { wish_id: wishId, user_id: session.user.id }
-        ]);
-      } else if (typeof data === 'number') {
-        setLikes(data);
+      if (!error && Array.isArray(data) && data[0]) {
+        setHasLiked(Boolean(data[0].liked));
+        if (typeof data[0].likes_count === 'number') {
+          setLikes(data[0].likes_count);
+        }
+      } else if (error) {
+        // Fallback to direct wish_likes insert/delete under RLS
+        if (nextLiked) {
+          const { error: insertErr } = await supabase
+            .from('wish_likes')
+            .insert([{ wish_id: wishId, user_id: session.user.id }]);
+          if (insertErr) {
+            setHasLiked(prevLiked);
+            setLikes(prevLikes);
+          }
+        } else {
+          const { error: deleteErr } = await supabase
+            .from('wish_likes')
+            .delete()
+            .eq('wish_id', wishId)
+            .eq('user_id', session.user.id);
+          if (deleteErr) {
+            setHasLiked(prevLiked);
+            setLikes(prevLikes);
+          }
+        }
       }
-    } catch (err) {
-      console.error('Failed to register like:', err);
+    } catch {
+      setHasLiked(prevLiked);
+      setLikes(prevLikes);
     } finally {
       setLoading(false);
     }
@@ -122,53 +135,64 @@ export const WishLikeButton: React.FC<WishLikeButtonProps> = ({
   return (
     <div className="relative inline-block">
       <button
+        type="button"
         onClick={handleLike}
         disabled={loading}
-        title={hasLiked ? 'You loved this wish' : 'Sign in to love this wish'}
+        aria-pressed={hasLiked}
+        title={hasLiked ? 'Remove love' : 'Love this wish'}
         className={`flex items-center gap-1.5 transition-all group ${
-          hasLiked ? 'text-[#8C2323]' : 'text-[#6B655D] hover:text-[#181614]'
+          hasLiked ? 'text-[#FAFAFA]' : 'text-[#A3A3A3] hover:text-[#FAFAFA]'
         } ${className}`}
       >
         <Heart
           className={`w-4 h-4 transition-transform group-hover:scale-110 ${
-            hasLiked ? 'fill-current text-[#8C2323]' : 'fill-none'
+            hasLiked ? 'fill-[#FAFAFA] text-[#FAFAFA]' : 'fill-none'
           }`}
         />
-        <span className="font-courier text-xs font-bold">{likes}</span>
-        {showText && <span className="text-[11px] font-medium ml-0.5">{hasLiked ? 'Loved' : 'Love'}</span>}
+        <span className="font-mono text-xs font-semibold">{likes}</span>
+        {showText && (
+          <span className="text-[11px] font-medium ml-0.5">
+            {hasLiked ? 'Loved' : 'Love'}
+          </span>
+        )}
       </button>
 
       {/* Sign In Prompt Overlay Modal if not logged in */}
       {showSignInPrompt && (
-        <div 
-          onClick={(e) => { e.stopPropagation(); setShowSignInPrompt(false); }}
-          className="fixed inset-0 z-[120] bg-[#181614]/50 backdrop-blur-sm flex items-center justify-center p-4"
+        <div
+          onClick={(e) => {
+            e.stopPropagation();
+            setShowSignInPrompt(false);
+          }}
+          className="fixed inset-0 z-[120] bg-[#050505]/75 backdrop-blur-sm flex items-center justify-center p-4"
         >
-          <div 
+          <div
             onClick={(e) => e.stopPropagation()}
-            className="max-w-sm w-full bg-[#FBF9F5] border border-[#E4DDD0] p-7 text-center space-y-5 shadow-2xl rounded-2xl"
+            className="max-w-sm w-full bg-[#111111] border border-[#2A2A2A] p-7 text-center space-y-5 shadow-2xl rounded-2xl"
           >
-            <div className="w-12 h-12 mx-auto rounded-full bg-[#F6EFE0] border border-[#DEC89A] flex items-center justify-center text-[#B5892E]">
-              <Heart className="w-5 h-5 fill-current text-[#8C2323]" />
+            <div className="w-12 h-12 mx-auto rounded-full bg-[#161616] border border-[#2A2A2A] flex items-center justify-center text-[#FAFAFA]">
+              <Heart className="w-5 h-5 fill-[#FAFAFA] text-[#FAFAFA]" />
             </div>
             <div className="space-y-1.5">
-              <h3 className="font-serif text-xl font-medium text-[#181614]">
+              <h3 className="font-serif text-xl font-medium text-[#FAFAFA]">
                 Sign In to Love Wishes
               </h3>
-              <p className="text-xs text-[#6B655D] leading-relaxed">
-                Every wish is rare and personal. Sign in with Google to record your appreciation.
+              <p className="text-xs text-[#A3A3A3] leading-relaxed">
+                Every wish is rare and personal. Sign in with Google to record one love per wish.
               </p>
             </div>
             <div className="pt-1 flex flex-col gap-2">
               <button
+                type="button"
                 onClick={handleSignIn}
-                className="w-full py-3 rounded-full bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] font-medium text-xs tracking-wide transition-all shadow-sm"
+                className="w-full py-3 rounded-full bg-[#FAFAFA] hover:bg-[#E5E5E5] text-[#050505] font-semibold text-xs tracking-wide transition-all shadow-sm"
               >
                 Sign In with Google
               </button>
               <button
+                type="button"
                 onClick={() => setShowSignInPrompt(false)}
-                className="w-full py-2 text-xs text-[#6B655D] hover:text-[#181614] font-medium transition-colors"
+                className="w-full py-2 text-xs text-[#A3A3A3] hover:text-[#FAFAFA] font-medium transition-colors"
               >
                 Cancel
               </button>
