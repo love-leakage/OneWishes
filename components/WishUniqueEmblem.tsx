@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
-import { QRCodeSVG } from 'qrcode.react';
-import { Check, Copy, QrCode, Sparkles, Camera } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { QRCodeSVG, QRCodeCanvas } from 'qrcode.react';
+import { Check, Copy, QrCode, Sparkles, Camera, Printer } from 'lucide-react';
 import { generateWishWingSignature } from '@/lib/wishPattern';
 import { ARButterflyView } from '@/components/ARButterflyView';
 
@@ -13,6 +13,8 @@ interface WishUniqueEmblemProps {
   isGolden?: boolean;
   voiceWaveform?: number[] | null;
   arAvailable?: boolean;
+  toName?: string;
+  fromName?: string;
 }
 
 export function WishUniqueEmblem({
@@ -22,10 +24,14 @@ export function WishUniqueEmblem({
   isGolden = false,
   voiceWaveform = null,
   arAvailable = true,
+  toName,
+  fromName,
 }: WishUniqueEmblemProps) {
   const [copied, setCopied] = useState(false);
   const [showQr, setShowQr] = useState(false);
   const [showAr, setShowAr] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const qrCanvasHostRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (arAvailable && typeof window !== 'undefined') {
@@ -62,6 +68,68 @@ export function WishUniqueEmblem({
       setTimeout(() => setCopied(false), 2000);
     } catch {
       // Clipboard API unavailable
+    }
+  };
+
+  const handleDownloadPdf = async () => {
+    if (downloadingPdf) return;
+    setDownloadingPdf(true);
+    try {
+      const { jsPDF } = await import('jspdf');
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [105, 148] });
+
+      // Crisp Black & White Printable Card (no private message)
+      doc.setFillColor(255, 255, 255);
+      doc.rect(0, 0, 105, 148, 'F');
+
+      doc.setDrawColor(0, 0, 0);
+      doc.setLineWidth(0.7);
+      doc.rect(6, 6, 93, 136);
+      doc.setLineWidth(0.25);
+      doc.rect(8.5, 8.5, 88, 131);
+
+      doc.setTextColor(0, 0, 0);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.text('ONEWISHES', 52.5, 20, { align: 'center' });
+
+      doc.setFont('courier', 'bold');
+      doc.setFontSize(13);
+      doc.text(signature.wishNumber, 52.5, 29, { align: 'center' });
+
+      doc.setLineWidth(0.2);
+      doc.line(22, 34, 83, 34);
+
+      doc.setFont('times', 'normal');
+      doc.setFontSize(12);
+      if (toName) {
+        doc.text(`For ${toName}`, 52.5, 43, { align: 'center', maxWidth: 78 });
+      }
+      if (fromName) {
+        doc.setFontSize(9.5);
+        doc.text(`From ${fromName}`, 52.5, 50, { align: 'center', maxWidth: 78 });
+      }
+
+      const canvas = qrCanvasHostRef.current?.querySelector('canvas');
+      if (canvas) {
+        const qrDataUrl = canvas.toDataURL('image/png');
+        doc.addImage(qrDataUrl, 'PNG', 27.5, 58, 50, 50);
+      }
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.text('Scan QR to open your wish & AR butterfly', 52.5, 118, { align: 'center' });
+
+      doc.setFont('courier', 'normal');
+      doc.setFontSize(7.5);
+      doc.text('onewishes.com', 52.5, 131, { align: 'center' });
+
+      const cleanId = signature.wishNumber.replace(/[^a-zA-Z0-9-]/g, '');
+      doc.save(`onewishes-card-${cleanId}.pdf`);
+    } catch (err) {
+      console.error('PDF card generation failed:', err);
+    } finally {
+      setDownloadingPdf(false);
     }
   };
 
@@ -204,7 +272,22 @@ export function WishUniqueEmblem({
               <span>AR</span>
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            disabled={downloadingPdf}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border ${accentBorder} bg-[#161616] hover:bg-[#1F1F1F] text-xs font-medium text-[#FAFAFA] transition-colors disabled:opacity-50`}
+          >
+            <Printer className={`w-3.5 h-3.5 ${accentText}`} />
+            <span>{downloadingPdf ? 'PDF...' : 'PDF Card'}</span>
+          </button>
         </div>
+      </div>
+
+      {/* Hidden B&W QR canvas used for printable PDF export */}
+      <div ref={qrCanvasHostRef} className="hidden" aria-hidden="true">
+        <QRCodeCanvas value={qrUrl} size={240} bgColor="#FFFFFF" fgColor="#000000" level="M" />
       </div>
 
       {showQr && (

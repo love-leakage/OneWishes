@@ -230,6 +230,8 @@ export default function GoldenWishPage() {
         isGolden={true}
         voiceWaveform={wish.voice_waveform}
         arAvailable={!isTimeLocked}
+        toName={wish.to_name}
+        fromName={wish.from_name || `@${wish.sender_username}`}
       />
 
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
