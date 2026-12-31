@@ -9,9 +9,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "cf:build": "opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion",
-    "cf:preview": "opennextjs-cloudflare preview",
-    "cf:deploy": "npm run build && opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion && wrangler deploy",
+    "cf:build": "next build",
+    "cf:preview": "wrangler dev",
+    "cf:deploy": "npm run build && wrangler deploy",
     "start": "next start",
     "lint": "next lint"
   },
