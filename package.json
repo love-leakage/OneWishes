@@ -19,6 +19,7 @@
     "@aws-sdk/client-s3": "^3.1148.0",
     "@imgly/background-removal": "^1.7.0",
     "@supabase/supabase-js": "2.45.6",
+    "@types/three": "^0.188.0",
     "aws4fetch": "^1.0.20",
     "clsx": "^2.1.1",
     "framer-motion": "^11.11.10",
@@ -28,7 +29,8 @@
     "pg": "^8.23.1",
     "react": "19.0.0-rc-66855b96-20241106",
     "react-dom": "19.0.0-rc-66855b96-20241106",
-    "tailwind-merge": "^2.5.4"
+    "tailwind-merge": "^2.5.4",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@opennextjs/cloudflare": "1.18.0",

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { ArrowRight, ArrowDown, Check, Share2, ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
 import { WishLikeButton } from '@/components/WishLikeButton';
 import { AdminDeleteWishButton } from '@/components/AdminDeleteWishButton';
@@ -9,6 +10,11 @@ import { JarLoader } from '@/components/JarLoader';
 import { ButterflyFlightIcon } from '@/components/ButterflyFlightIcon';
 import { drawOriginalButterfly } from '@/lib/drawOriginalButterfly';
 import { sounds } from '@/lib/sounds';
+
+const ButterflySanctuary3D = dynamic(
+  () => import('@/components/ButterflySanctuary3D').then((m) => m.ButterflySanctuary3D),
+  { ssr: false }
+);
 
 interface ImageButterfly {
   homeX: number;
@@ -102,6 +108,13 @@ export function HomeWishHero({
   const [imgRevealing, setImgRevealing] = useState(true);
   const [imgLoaded, setImgLoaded] = useState(false);
   const [copiedSpotlight, setCopiedSpotlight] = useState(false);
+  const [mount3D, setMount3D] = useState(false);
+
+  // Lazy-mount 3D scene slightly after first paint so text renders immediately
+  useEffect(() => {
+    const timer = setTimeout(() => setMount3D(true), 120);
+    return () => clearTimeout(timer);
+  }, []);
 
   const getResponsiveConfig = useCallback((w: number) => {
     if (w < 640) {
@@ -467,6 +480,9 @@ export function HomeWishHero({
       }}
       className="relative w-full min-h-[calc(100svh-4rem)] flex flex-col justify-between overflow-hidden border-b border-[#2C244D]"
     >
+      {/* Lazy-Loaded Three.js 3D Butterfly Sanctuary */}
+      {mount3D && <ButterflySanctuary3D />}
+
       {/* Full-Screen Desktop/Mobile Butterfly-Only Canvas */}
       <canvas
         ref={canvasRef}
