@@ -18,6 +18,7 @@ import { VoiceRecorder, type VoiceRecordingResult } from '@/components/VoiceReco
 import { sounds } from '@/lib/sounds';
 import { compressMedia, formatBytes } from '@/lib/compressMedia';
 import { cutoutImageSubject, warmUpCutoutEngine } from '@/lib/cutoutImage';
+import { ensureBrowserImageFile, isHeicFile } from '@/lib/heicConvert';
 
 interface MediaPreview {
   id: string;
@@ -357,8 +358,9 @@ export default function HomePage() {
 
   // Ultra-Fast Direct Presigned & Edge Media Upload (Single File Only)
   const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const rawFile = e.target.files?.[0];
+    if (!rawFile) return;
+    let file: File = rawFile;
 
     // Reset input value so the same file can be re-selected if removed
     e.target.value = '';
@@ -415,6 +417,17 @@ export default function HomePage() {
     }
 
     setStatusMsg(null);
+    if (!isVideo && isHeicFile(file)) {
+      setStatusMsg('Converting HEIC photo for universal viewing...');
+      try {
+        file = await ensureBrowserImageFile(file);
+        setStatusMsg(null);
+      } catch {
+        setStatusMsg('Could not convert HEIC photo. Please try a JPG or PNG image.');
+        return;
+      }
+    }
+
     const tempId = Math.random().toString(36).substring(7);
     const initialPreviewUrl = URL.createObjectURL(file);
 

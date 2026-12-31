@@ -31,8 +31,17 @@ export function extractR2KeysFromMedia(mediaUrl?: string | null): string[] {
   }
 
   const keys: string[] = [];
+  if (trimmed.startsWith('r2://')) {
+    const key = trimmed.slice(5).replace(/^\/+/, '');
+    if (key) keys.push(key);
+  }
   for (const rawUrl of urls) {
     try {
+      if (rawUrl.startsWith('r2://')) {
+        const key = rawUrl.slice(5).replace(/^\/+/, '');
+        if (key) keys.push(key);
+        continue;
+      }
       const u = new URL(rawUrl);
       // Only delete objects hosted on our R2 public bucket or r2.dev
       if (u.hostname.includes('r2.dev') || u.hostname.includes('r2.cloudflarestorage.com')) {

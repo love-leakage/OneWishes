@@ -589,36 +589,77 @@ async function handleAdminDeleteWish(req: Request, env: Env): Promise<Response> 
       return json({ error: 'Admin privileges required' }, 403);
     }
 
-    const delRes = await fetch(
-      `${supabaseUrl}/rest/v1/wishes?id=eq.${encodeURIComponent(wishId)}`,
-      {
-        method: 'DELETE',
-        headers: {
-          apikey: anonKey,
-          Authorization: `Bearer ${token}`,
-          Prefer: 'return=representation',
-        },
+    let targetMediaUrl = mediaUrl || null;
+    let targetVoiceUrl: string | null = null;
+    let deletedSuccessfully = false;
+
+    // 1. Try atomic admin_delete_wish RPC first (clears bookings/likes/wish safely)
+    const rpcRes = await fetch(`${supabaseUrl}/rest/v1/rpc/admin_delete_wish`, {
+      method: 'POST',
+      headers: {
+        apikey: anonKey,
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ target_wish_id: wishId }),
+    });
+
+    if (rpcRes.ok) {
+      const rpcData: any = await rpcRes.json().catch(() => null);
+      if (rpcData?.deleted) {
+        deletedSuccessfully = true;
+        targetMediaUrl = rpcData.media_url || targetMediaUrl;
+        targetVoiceUrl = rpcData.voice_url || null;
       }
-    );
-
-    if (!delRes.ok) {
-      const errText = await delRes.text();
-      return json({ error: errText || 'Supabase delete failed' }, 500);
     }
 
-    const deletedRows: any[] = await delRes.json();
-    if (!Array.isArray(deletedRows) || deletedRows.length === 0) {
-      return json(
+    // 2. Fallback to direct REST delete (clearing FK dependencies first)
+    if (!deletedSuccessfully) {
+      await fetch(`${supabaseUrl}/rest/v1/onewish_bookings?wish_id=eq.${encodeURIComponent(wishId)}`, {
+        method: 'DELETE',
+        headers: { apikey: anonKey, Authorization: `Bearer ${token}` },
+      }).catch(() => {});
+
+      await fetch(`${supabaseUrl}/rest/v1/wish_likes?wish_id=eq.${encodeURIComponent(wishId)}`, {
+        method: 'DELETE',
+        headers: { apikey: anonKey, Authorization: `Bearer ${token}` },
+      }).catch(() => {});
+
+      const delRes = await fetch(
+        `${supabaseUrl}/rest/v1/wishes?id=eq.${encodeURIComponent(wishId)}`,
         {
-          error:
-            'Wish row was not deleted. Run admin_policy.sql in Supabase SQL Editor to grant Admin DELETE permission.',
-        },
-        403
+          method: 'DELETE',
+          headers: {
+            apikey: anonKey,
+            Authorization: `Bearer ${token}`,
+            Prefer: 'return=representation',
+          },
+        }
       );
+
+      if (!delRes.ok) {
+        const errText = await delRes.text();
+        return json({ error: errText || 'Supabase delete failed' }, 500);
+      }
+
+      const deletedRows: any[] = await delRes.json();
+      if (!Array.isArray(deletedRows) || deletedRows.length === 0) {
+        return json(
+          {
+            error:
+              'Wish row was not deleted. Run admin_policy.sql in Supabase SQL Editor to grant Admin DELETE permission.',
+          },
+          403
+        );
+      }
+      targetMediaUrl = deletedRows[0]?.media_url || targetMediaUrl;
+      targetVoiceUrl = deletedRows[0]?.voice_url || null;
     }
 
-    const targetMediaUrl = deletedRows[0]?.media_url || mediaUrl;
-    const keys = extractR2KeysFromMedia(targetMediaUrl);
+    const keys = [
+      ...extractR2KeysFromMedia(targetMediaUrl),
+      ...extractR2KeysFromMedia(targetVoiceUrl),
+    ];
     const deletedKeys: string[] = [];
 
     if (keys.length > 0) {

@@ -58,6 +58,7 @@ export function ImageParticleDispersion({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [imgFailed, setImgFailed] = useState(false);
   const rafRef = useRef<number | null>(null);
   const butterfliesRef = useRef<ImageButterfly[]>([]);
   const phaseRef = useRef<'idle' | 'assembling' | 'dispersing'>('idle');
@@ -349,24 +350,32 @@ export function ImageParticleDispersion({
       onClick={interactive ? handleTriggerDisperse : undefined}
       className={`relative flex items-center justify-center overflow-visible ${interactive ? 'cursor-pointer' : ''} ${className}`}
     >
-      <img
-        ref={imgRef}
-        src={src}
-        alt={alt}
-        crossOrigin="anonymous"
-        loading={loading}
-        onLoad={handleImageLoad}
-        onError={(e) => {
-          const target = e.currentTarget;
-          if (target.getAttribute('crossorigin')) {
-            target.removeAttribute('crossorigin');
-            target.src = src;
-          }
-        }}
-        className={`${imgClassName} transition-opacity duration-500 ${
-          imgRevealing || phase === 'idle' ? 'opacity-100' : 'opacity-0'
-        }`}
-      />
+      {!imgFailed ? (
+        <img
+          ref={imgRef}
+          src={src}
+          alt={alt}
+          crossOrigin="anonymous"
+          loading={loading}
+          onLoad={handleImageLoad}
+          onError={(e) => {
+            const target = e.currentTarget;
+            if (target.getAttribute('crossorigin')) {
+              target.removeAttribute('crossorigin');
+              target.src = src;
+            } else {
+              setImgFailed(true);
+            }
+          }}
+          className={`${imgClassName} transition-opacity duration-500 ${
+            imgRevealing || phase === 'idle' ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      ) : (
+        <div className="flex flex-col items-center justify-center p-6 text-center text-xs text-[#737373] border border-[#2A2A2A] rounded-xl bg-[#111111]/60">
+          <span>Photo preview unavailable in this browser format</span>
+        </div>
+      )}
 
       {/* Butterfly-Only Particle Canvas */}
       <canvas
