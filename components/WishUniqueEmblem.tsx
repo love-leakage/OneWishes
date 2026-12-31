@@ -102,15 +102,15 @@ export function WishUniqueEmblem({
                 {signature.spots.map((spot, idx) => (
                   <React.Fragment key={idx}>
                     <circle
-                      cx={60 - spot.x * 0.52}
-                      cy={12 + spot.y * 0.72}
+                      cx={60 - spot.cx * 0.52}
+                      cy={12 + spot.cy * 0.72}
                       r={spot.r * 0.6}
                       fill={veinStroke}
                       opacity={0.75}
                     />
                     <circle
-                      cx={60 + spot.x * 0.52}
-                      cy={12 + spot.y * 0.72}
+                      cx={60 + spot.cx * 0.52}
+                      cy={12 + spot.cy * 0.72}
                       r={spot.r * 0.6}
                       fill={veinStroke}
                       opacity={0.75}
