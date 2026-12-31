@@ -37,39 +37,70 @@ export default function GoldenWishPage() {
 
   const [loading, setLoading] = useState(true);
   const [wish, setWish] = useState<any>(null);
+  const [isTimeLocked, setIsTimeLocked] = useState(false);
   const [giftOpened, setGiftOpened] = useState(false);
 
-  useEffect(() => {
-    async function loadData() {
+  const loadData = React.useCallback(async () => {
+    try {
+      setLoading(true);
+      const cleanUser = username?.toLowerCase().replace(/^@/, '') || '';
+      if (!cleanUser) return;
+
+      let selected: any = null;
+      let lockedFromServer = false;
+
       try {
-        setLoading(true);
-        const cleanUser = username?.toLowerCase().replace(/^@/, '') || '';
-        if (!cleanUser) return;
-        
+        const apiRes = await fetch(
+          `/api/wish?username=${encodeURIComponent(cleanUser)}&count=${encodeURIComponent(String(countIndex + 1))}`,
+          { cache: 'no-store' }
+        );
+        if (apiRes.ok) {
+          const payload = await apiRes.json();
+          if (payload?.found && payload?.wish) {
+            selected = payload.wish;
+            lockedFromServer = Boolean(payload.locked);
+          }
+        }
+      } catch {
+        // Fallback for local next dev without Cloudflare Worker
+      }
+
+      if (!selected) {
         const { data, error } = await supabase
           .from('wishes')
           .select('*')
           .or(`to_username.ilike.${cleanUser},slug.eq.${cleanUser}`)
           .eq('tier', 'golden')
           .order('created_at', { ascending: true });
-        
+
         if (error) {
           console.error('Error fetching golden wish:', error);
         }
 
         if (data && data.length > 0) {
-          const selected = data[countIndex] || data[0];
-          setWish(selected);
-          sounds.playChime();
+          selected = data[countIndex] || data[0];
+          if (selected?.unlock_at && Date.parse(selected.unlock_at) > Date.now()) {
+            lockedFromServer = true;
+            selected = { ...selected, message: '', media_url: undefined, voice_url: null };
+          }
         }
-      } catch (err) {
-        console.error('Failed to load golden wish:', err);
-      } finally {
-        setLoading(false);
       }
+
+      if (selected) {
+        setIsTimeLocked(lockedFromServer);
+        setWish(selected);
+        sounds.playChime();
+      }
+    } catch (err) {
+      console.error('Failed to load golden wish:', err);
+    } finally {
+      setLoading(false);
     }
-    loadData();
   }, [username, countIndex]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   if (loading) {
     return (

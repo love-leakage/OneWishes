@@ -4,6 +4,7 @@ import { isAdminEmail, extractR2KeysFromMedia } from '../lib/admin';
 interface Env {
   ASSETS: { fetch: (input: Request | URL | string, init?: RequestInit) => Promise<Response> };
   R2_BUCKET?: {
+    get: (key: string) => Promise<{ body: ReadableStream; httpMetadata?: { contentType?: string } } | null>;
     put: (key: string, value: ArrayBuffer | ReadableStream | string, options?: any) => Promise<any>;
     delete: (key: string) => Promise<void>;
   };
@@ -49,15 +50,246 @@ async function getSupabaseUser(supabaseUrl: string, anonKey: string, token: stri
   return await res.json().catch(() => null);
 }
 
+async function hmacSha256Hex(secret: string, message: string): Promise<string> {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(message));
+  return Array.from(new Uint8Array(sig))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function createSignedMediaUrl(key: string, secret: string, ttlSeconds = 900): Promise<string> {
+  const cleanKey = key.replace(/^r2:\/\//, '').replace(/^\/+/, '');
+  const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
+  const sig = await hmacSha256Hex(secret, `${cleanKey}:${exp}`);
+  return `/api/media?key=${encodeURIComponent(cleanKey)}&exp=${exp}&sig=${sig}`;
+}
+
+async function signWishMediaUrls(
+  wish: Record<string, any>,
+  secret: string,
+  publicBaseUrl: string
+): Promise<Record<string, any>> {
+  const resolveUrl = async (raw: string): Promise<string> => {
+    if (!raw) return raw;
+    if (raw.startsWith('r2://')) {
+      return createSignedMediaUrl(raw, secret);
+    }
+    if (raw.startsWith(publicBaseUrl)) {
+      const key = raw.slice(publicBaseUrl.length).replace(/^\/+/, '');
+      if (key.startsWith('sealed/')) {
+        return createSignedMediaUrl(key, secret);
+      }
+    }
+    return raw;
+  };
+
+  const out = { ...wish };
+  if (typeof out.voice_url === 'string' && out.voice_url) {
+    out.voice_url = await resolveUrl(out.voice_url);
+  }
+  if (typeof out.media_url === 'string' && out.media_url) {
+    const trimmed = out.media_url.trim();
+    if (trimmed.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) {
+          const signed = await Promise.all(
+            parsed.map(async (item: any) =>
+              item && typeof item.url === 'string'
+                ? { ...item, url: await resolveUrl(item.url) }
+                : item
+            )
+          );
+          out.media_url = JSON.stringify(signed);
+        }
+      } catch {
+        out.media_url = await resolveUrl(out.media_url);
+      }
+    } else {
+      out.media_url = await resolveUrl(out.media_url);
+    }
+  }
+  return out;
+}
+
+async function handleMedia(url: URL, env: Env): Promise<Response> {
+  const key = url.searchParams.get('key') || '';
+  const expStr = url.searchParams.get('exp') || '';
+  const sig = url.searchParams.get('sig') || '';
+  const exp = Number(expStr);
+
+  if (!key || !sig || !Number.isFinite(exp) || Math.floor(Date.now() / 1000) > exp) {
+    return new Response('Signed media URL expired or invalid', { status: 403 });
+  }
+
+  const secret = env.R2_SECRET_ACCESS_KEY || DEFAULT_R2_SECRET_ACCESS_KEY;
+  const expectedSig = await hmacSha256Hex(secret, `${key}:${exp}`);
+  if (sig !== expectedSig) {
+    return new Response('Invalid media signature', { status: 403 });
+  }
+
+  try {
+    if (env.R2_BUCKET) {
+      const obj = await env.R2_BUCKET.get(key);
+      if (!obj) return new Response('Media not found', { status: 404 });
+      return new Response(obj.body, {
+        status: 200,
+        headers: {
+          'Content-Type': obj.httpMetadata?.contentType || 'application/octet-stream',
+          'Cache-Control': 'private, max-age=300',
+        },
+      });
+    }
+
+    const accountId = env.R2_ACCOUNT_ID || DEFAULT_R2_ACCOUNT_ID;
+    const accessKeyId = env.R2_ACCESS_KEY_ID || DEFAULT_R2_ACCESS_KEY_ID;
+    const bucketName = env.R2_BUCKET_NAME || DEFAULT_R2_BUCKET_NAME;
+    const aws = new AwsClient({ accessKeyId, secretAccessKey: secret, service: 's3' });
+    const r2Res = await aws.fetch(`https://${accountId}.r2.cloudflarestorage.com/${bucketName}/${key}`);
+    if (!r2Res.ok) return new Response('Media not found', { status: r2Res.status });
+
+    return new Response(r2Res.body, {
+      status: 200,
+      headers: {
+        'Content-Type': r2Res.headers.get('Content-Type') || 'application/octet-stream',
+        'Cache-Control': 'private, max-age=300',
+      },
+    });
+  } catch {
+    return new Response('Failed to load media', { status: 500 });
+  }
+}
+
+async function handleWish(url: URL, env: Env): Promise<Response> {
+  try {
+    const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL || DEFAULT_SUPABASE_URL;
+    const anonKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_ANON_KEY;
+    const secret = env.R2_SECRET_ACCESS_KEY || DEFAULT_R2_SECRET_ACCESS_KEY;
+    const publicBaseUrl = env.NEXT_PUBLIC_R2_PUBLIC_URL || DEFAULT_R2_PUBLIC_URL;
+
+    const slug = url.searchParams.get('slug')?.trim() || '';
+    const username = url.searchParams.get('username')?.trim() || '';
+    const countParam = url.searchParams.get('count');
+    const count = countParam ? Number(countParam) : null;
+
+    let rawWish: Record<string, any> | null = null;
+
+    // 1. Try SECURITY DEFINER RPC first (works even when RLS blocks locked wishes)
+    const rpcRes = await fetch(`${supabaseUrl}/rest/v1/rpc/get_wish_capsule`, {
+      method: 'POST',
+      headers: {
+        apikey: anonKey,
+        Authorization: `Bearer ${anonKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        target_slug: slug || null,
+        target_username: username || null,
+        target_count: Number.isFinite(count) ? count : null,
+      }),
+    });
+
+    if (rpcRes.ok) {
+      const rpcData: any = await rpcRes.json().catch(() => null);
+      if (rpcData && rpcData.found && rpcData.wish) {
+        rawWish = rpcData.wish;
+      } else if (rpcData && rpcData.found === false) {
+        return json({ found: false, wish: null }, 404, { 'Cache-Control': 'no-store' });
+      }
+    }
+
+    // 2. Fallback to direct REST lookup if RPC is not yet deployed
+    if (!rawWish) {
+      let endpoint = '';
+      if (slug) {
+        endpoint = `${supabaseUrl}/rest/v1/wishes?select=*&slug=eq.${encodeURIComponent(slug)}&limit=1`;
+      } else if (username && Number.isFinite(count) && (count as number) > 0) {
+        endpoint =
+          `${supabaseUrl}/rest/v1/wishes?select=*&sender_username=ilike.${encodeURIComponent(username)}` +
+          `&tier=eq.golden&order=created_at.asc&offset=${(count as number) - 1}&limit=1`;
+      } else {
+        return json({ found: false, error: 'Missing wish identifier' }, 400);
+      }
+
+      const res = await fetch(endpoint, {
+        headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+      });
+      if (res.ok) {
+        const rows: any = await res.json().catch(() => []);
+        if (Array.isArray(rows) && rows[0]) {
+          rawWish = rows[0];
+        }
+      }
+    }
+
+    if (!rawWish) {
+      return json({ found: false, wish: null }, 404, { 'Cache-Control': 'no-store' });
+    }
+
+    const nowMs = Date.now();
+    const unlockMs = rawWish.unlock_at ? Date.parse(rawWish.unlock_at) : NaN;
+    const isLocked = Number.isFinite(unlockMs) && nowMs < unlockMs;
+
+    if (isLocked) {
+      return json(
+        {
+          found: true,
+          locked: true,
+          serverNow: new Date(nowMs).toISOString(),
+          wish: {
+            id: rawWish.id,
+            slug: rawWish.slug,
+            tier: rawWish.tier,
+            sender_username: rawWish.sender_username,
+            from_name: rawWish.from_name,
+            to_name: rawWish.to_name,
+            to_username: rawWish.to_username,
+            unlock_at: rawWish.unlock_at,
+            voice_waveform: rawWish.voice_waveform || null,
+            privacy: rawWish.privacy,
+            likes_count: rawWish.likes_count || 0,
+            created_at: rawWish.created_at,
+          },
+        },
+        200,
+        { 'Cache-Control': 'no-store' }
+      );
+    }
+
+    const signedWish = await signWishMediaUrls(rawWish, secret, publicBaseUrl);
+    return json(
+      {
+        found: true,
+        locked: false,
+        serverNow: new Date(nowMs).toISOString(),
+        wish: signedWish,
+      },
+      200,
+      { 'Cache-Control': 'no-store' }
+    );
+  } catch (err: any) {
+    return json({ found: false, error: err?.message || 'Wish lookup failed' }, 500);
+  }
+}
+
 async function handleGallery(env: Env): Promise<Response> {
   try {
     const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL || DEFAULT_SUPABASE_URL;
     const anonKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_ANON_KEY;
+    const nowIso = new Date().toISOString();
 
     const endpoint =
       `${supabaseUrl}/rest/v1/wishes` +
-      `?select=id,sender_username,tier,from_name,to_name,to_username,message,media_url,media_type,privacy,slug,likes_count,created_at` +
-      `&privacy=eq.public&order=created_at.desc&limit=60`;
+      `?select=id,sender_username,tier,from_name,to_name,to_username,message,media_url,media_type,privacy,slug,likes_count,created_at,unlock_at,voice_waveform` +
+      `&privacy=eq.public&or=(unlock_at.is.null,unlock_at.lte.${encodeURIComponent(nowIso)})&order=created_at.desc&limit=60`;
 
     const res = await fetch(endpoint, {
       headers: {
@@ -95,9 +327,11 @@ async function handleUpload(req: Request, url: URL, env: Env): Promise<Response>
     try {
       const filename = url.searchParams.get('filename') || 'upload.webp';
       const contentType = url.searchParams.get('type') || 'image/webp';
+      const isSealed = url.searchParams.get('sealed') === '1';
       const ext = filename.split('.').pop() || 'webp';
       const cleanExt = ext.replace(/[^a-zA-Z0-9]/g, '');
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${cleanExt}`;
+      const baseName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${cleanExt}`;
+      const fileName = isSealed ? `sealed/${baseName}` : baseName;
 
       const aws = new AwsClient({
         accessKeyId,
@@ -116,7 +350,8 @@ async function handleUpload(req: Request, url: URL, env: Env): Promise<Response>
 
       return json({
         uploadUrl: signedReq.url,
-        publicUrl: `${publicBaseUrl}/${fileName}`,
+        publicUrl: isSealed ? `r2://${fileName}` : `${publicBaseUrl}/${fileName}`,
+        r2Key: fileName,
         filename: fileName,
       });
     } catch (error: any) {
@@ -439,6 +674,12 @@ export default {
     const path = url.pathname;
 
     // 1. Lightweight Edge API routes (< 1ms CPU)
+    if (path === '/api/wish') {
+      return handleWish(url, env);
+    }
+    if (path === '/api/media') {
+      return handleMedia(url, env);
+    }
     if (path === '/api/gallery') {
       return handleGallery(env);
     }

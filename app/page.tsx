@@ -65,6 +65,7 @@ export default function HomePage() {
   const [fromName, setFromName] = useState('');
   const [mediaList, setMediaList] = useState<MediaPreview[]>([]);
   const [privacy, setPrivacy] = useState<'public' | 'private'>('public');
+  const [unlockAtLocal, setUnlockAtLocal] = useState<string>('');
 
   const getLocalDateString = () => {
     const d = new Date();
@@ -492,8 +493,9 @@ export default function HomePage() {
         };
 
         try {
+          const isTimeCapsule = Boolean(unlockAtLocal && new Date(unlockAtLocal).getTime() > Date.now());
           const presignRes = await fetchWithTimeout(
-            `/api/upload?filename=${encodeURIComponent(processedFile.name)}&type=${encodeURIComponent(compressedResult.file.type || 'image/webp')}`,
+            `/api/upload?filename=${encodeURIComponent(processedFile.name)}&type=${encodeURIComponent(compressedResult.file.type || 'image/webp')}${isTimeCapsule ? '&sealed=1' : ''}`,
             {},
             10000
           );
@@ -679,8 +681,12 @@ export default function HomePage() {
 
       const slug = Math.random().toString(36).substring(2, 9);
       const formattedMessage = message.trim() || 'May our hopes outlive the stars and time itself.';
+      const unlockAtUtc =
+        unlockAtLocal && !Number.isNaN(Date.parse(unlockAtLocal))
+          ? new Date(unlockAtLocal).toISOString()
+          : null;
 
-      const wishData = {
+      const wishData: Record<string, any> = {
         user_id: session.user.id,
         sender_username: senderUsername,
         tier: selectedTier,
@@ -692,6 +698,7 @@ export default function HomePage() {
         media_type: finalMediaType,
         privacy,
         slug,
+        ...(unlockAtUtc ? { unlock_at: unlockAtUtc } : {}),
       };
 
       setStatusMsg('Saving your wish...');
@@ -1073,6 +1080,36 @@ export default function HomePage() {
               </div>
             </div>
 
+            {/* Time Capsule (Optional Unlock Date & Time) */}
+            <div className="space-y-1.5 rounded-xl bg-[#111111] border border-[#2A2A2A] p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-medium text-[#FAFAFA] block">
+                  Time Capsule Unlock <span className="text-[#737373] font-normal">(Optional)</span>
+                </label>
+                {unlockAtLocal && (
+                  <button
+                    type="button"
+                    onClick={() => setUnlockAtLocal('')}
+                    className="text-[10px] font-courier text-[#A3A3A3] hover:text-[#FAFAFA]"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+              <input
+                type="datetime-local"
+                value={unlockAtLocal}
+                min={new Date(Date.now() + 60_000).toISOString().slice(0, 16)}
+                onChange={(e) => setUnlockAtLocal(e.target.value)}
+                className="w-full px-3.5 py-2 bg-[#0A0A0A] border border-[#2A2A2A] rounded-lg text-xs font-courier text-[#FAFAFA] focus:outline-none focus:border-[#E5C158] transition-colors"
+              />
+              <p className="text-[11px] text-[#737373]">
+                {unlockAtLocal && !Number.isNaN(Date.parse(unlockAtLocal))
+                  ? `Locked until ${new Date(unlockAtLocal).toLocaleString()} (stored in UTC: ${new Date(unlockAtLocal).toISOString().replace('T', ' ').slice(0, 16)}Z). Message & media stay unreadable on the server until then.`
+                  : 'Leave empty to open immediately, or pick a future date & time to seal it in a cocoon.'}
+              </p>
+            </div>
+
             {/* Media Attachment (Single File Only) */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
@@ -1389,6 +1426,14 @@ export default function HomePage() {
                 <span className="text-[#A3A3A3]">Visibility:</span>
                 <span className="font-medium text-[#FAFAFA] capitalize">{privacy}</span>
               </div>
+              {unlockAtLocal && !Number.isNaN(Date.parse(unlockAtLocal)) && (
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#A3A3A3]">Time Capsule Unlock:</span>
+                  <span className="font-medium text-[#E5C158] text-right">
+                    {new Date(unlockAtLocal).toLocaleString()}
+                  </span>
+                </div>
+              )}
             </div>
 
             {mediaList.length > 0 && (

@@ -27,6 +27,9 @@ interface Wish {
   slug: string;
   likes_count: number;
   created_at?: string;
+  unlock_at?: string | null;
+  voice_url?: string | null;
+  voice_waveform?: number[] | null;
 }
 
 export default function ViewWishPage() {
@@ -38,68 +41,91 @@ export default function ViewWishPage() {
   const slug = rawSlug && rawSlug !== '_' ? rawSlug : pathSlug && pathSlug !== '_' ? pathSlug : '';
 
   const [wish, setWish] = useState<Wish | null>(null);
+  const [isTimeLocked, setIsTimeLocked] = useState(false);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [giftOpened, setGiftOpened] = useState(false);
 
-  useEffect(() => {
+  const fetchWish = React.useCallback(async () => {
     if (!slug) return;
+    try {
+      setLoading(true);
+      let data: Wish | null = null;
+      let lockedFromServer = false;
 
-    async function fetchWish() {
+      // 1. Prefer server-enforced /api/wish (enforces Time Capsule & signs R2 URLs)
       try {
-        setLoading(true);
-        let { data, error } = await supabase
+        const apiRes = await fetch(`/api/wish?slug=${encodeURIComponent(slug)}`, { cache: 'no-store' });
+        if (apiRes.ok) {
+          const payload = await apiRes.json();
+          if (payload?.found && payload?.wish) {
+            data = payload.wish;
+            lockedFromServer = Boolean(payload.locked);
+          }
+        }
+      } catch {
+        // Fallback for local next dev without Cloudflare Worker
+      }
+
+      if (!data) {
+        let { data: rpcData, error } = await supabase
           .rpc('get_wish_by_slug', { target_slug: slug })
           .maybeSingle<Wish>();
 
-        if (error || !data) {
+        if (error || !rpcData) {
           const fallback = await supabase.from('wishes').select('*').eq('slug', slug).maybeSingle();
-          data = fallback.data;
-          error = fallback.error;
+          rpcData = fallback.data;
         }
-
-        if (error) {
-          console.error('Error fetching wish:', error);
+        data = rpcData;
+        if (data?.unlock_at && Date.parse(data.unlock_at) > Date.now()) {
+          lockedFromServer = true;
+          data = { ...data, message: '', media_url: undefined, voice_url: null };
         }
+      }
 
-        if (data) {
-          if (data.tier === 'onewish') {
-            const { data: booking } = await supabase
-              .from('onewish_bookings')
-              .select('booking_date')
-              .eq('wish_id', data.id)
-              .maybeSingle();
-            const targetDate = booking?.booking_date || data.created_at?.split('T')[0];
-            if (targetDate) {
-              window.location.replace(`/${targetDate}`);
-              return;
-            }
-          }
-
-          if (data.tier === 'golden') {
-            const targetUser = data.to_username || data.slug;
-            const { count } = await supabase
-              .from('wishes')
-              .select('*', { count: 'exact', head: true })
-              .or(`to_username.eq.${targetUser},slug.eq.${data.slug}`)
-              .eq('tier', 'golden');
-            const wishNum = count && count > 0 ? count : 1;
-            window.location.replace(`/goldenwish/${targetUser}/${wishNum}`);
+      if (data) {
+        if (data.tier === 'onewish') {
+          const { data: booking } = await supabase
+            .from('onewish_bookings')
+            .select('booking_date')
+            .eq('wish_id', data.id)
+            .maybeSingle();
+          const targetDate = booking?.booking_date || data.created_at?.split('T')[0];
+          if (targetDate) {
+            window.location.replace(`/${targetDate}`);
             return;
           }
+        }
 
-          setWish(data);
-          sounds.playChime();
+        if (data.tier === 'golden') {
+          const targetUser = data.to_username || data.slug;
+          const { count } = await supabase
+            .from('wishes')
+            .select('*', { count: 'exact', head: true })
+            .or(`to_username.eq.${targetUser},slug.eq.${data.slug}`)
+            .eq('tier', 'golden');
+          const wishNum = count && count > 0 ? count : 1;
+          window.location.replace(`/goldenwish/${targetUser}/${wishNum}`);
+          return;
+        }
+
+        setIsTimeLocked(lockedFromServer);
+        setWish(data);
+        sounds.playChime();
+        if (!lockedFromServer) {
           supabase.rpc('increment_wish_views', { target_wish_id: data.id });
         }
-      } catch (err) {
-        console.error('Failed to load wish:', err);
-      } finally {
-        setLoading(false);
       }
+    } catch (err) {
+      console.error('Failed to load wish:', err);
+    } finally {
+      setLoading(false);
     }
-    fetchWish();
   }, [slug]);
+
+  useEffect(() => {
+    fetchWish();
+  }, [fetchWish]);
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href);
