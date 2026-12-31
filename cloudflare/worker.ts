@@ -126,6 +126,12 @@ async function handleUpload(req: Request, url: URL, env: Env): Promise<Response>
 
   if (req.method === 'POST') {
     try {
+      const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+      const contentLenHeader = req.headers.get('content-length');
+      if (contentLenHeader && Number(contentLenHeader) > MAX_UPLOAD_BYTES) {
+        return json({ error: 'File exceeds 25 MB Free Tier limit' }, 413);
+      }
+
       let arrayBuffer: ArrayBuffer;
       let fileName: string;
       let contentType = 'image/jpeg';
@@ -137,6 +143,9 @@ async function handleUpload(req: Request, url: URL, env: Env): Promise<Response>
         const file = formData.get('file') as File | null;
         if (!file) {
           return json({ error: 'No file provided in form data' }, 400);
+        }
+        if (file.size > MAX_UPLOAD_BYTES) {
+          return json({ error: 'File exceeds 25 MB Free Tier limit' }, 413);
         }
         arrayBuffer = await file.arrayBuffer();
         contentType = file.type || 'image/jpeg';
@@ -155,6 +164,9 @@ async function handleUpload(req: Request, url: URL, env: Env): Promise<Response>
 
       if (arrayBuffer.byteLength === 0) {
         return json({ error: 'Uploaded file is empty' }, 400);
+      }
+      if (arrayBuffer.byteLength > MAX_UPLOAD_BYTES) {
+        return json({ error: 'File exceeds 25 MB Free Tier limit' }, 413);
       }
 
       if (env.R2_BUCKET) {
