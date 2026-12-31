@@ -2,14 +2,15 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Sparkles, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { ButterflyFlightIcon } from '@/components/ButterflyFlightIcon';
 
 export default function GoldenPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-20 space-y-12 text-center">
       
       <div className="inline-flex items-center gap-2 px-4 py-1.5 border border-[#DEC89A] bg-[#F6EFE0] text-[#7D5B16] text-[10px] font-courier font-bold uppercase tracking-[0.22em] rounded-full">
-        <Sparkles className="w-3 h-3" />
+        <ButterflyFlightIcon size={15} flapSpeed={0.62} />
         <span>Tier I • 3 Per Lifetime</span>
       </div>
 

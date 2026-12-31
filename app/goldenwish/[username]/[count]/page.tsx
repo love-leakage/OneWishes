@@ -10,7 +10,8 @@ import { AdminDeleteWishButton } from '@/components/AdminDeleteWishButton';
 import { WishMediaGallery } from '@/components/WishMediaGallery';
 import { ParticleDispersion } from '@/components/ParticleDispersion';
 import { sounds } from '@/lib/sounds';
-import { Sparkles, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { ButterflyFlightIcon } from '@/components/ButterflyFlightIcon';
 
 export default function GoldenWishPage() {
   const params = useParams();
@@ -90,7 +91,7 @@ export default function GoldenWishPage() {
       
       <div className="text-center space-y-2">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full atelier-gold-badge text-[10px] font-courier font-bold uppercase tracking-[0.2em]">
-          <Sparkles className="w-3 h-3" />
+          <ButterflyFlightIcon size={15} flapSpeed={0.62} />
           <span>GOLDEN WISH • SEAL {countIndex + 1} OF 3</span>
         </div>
         <h1 className="font-serif text-4xl sm:text-5xl text-[#181614]">

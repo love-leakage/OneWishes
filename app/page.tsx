@@ -5,20 +5,22 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { 
-  ArrowRight, X, Upload, Loader2, 
+  ArrowRight, X, Upload, 
   CheckCircle2, Calendar, Send, Eye, Lock, Globe
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { ImageParticleDispersion } from '@/components/ImageParticleDispersion';
 import { HomeWishHero } from '@/components/HomeWishHero';
 import { HomeOpeningSplash } from '@/components/HomeOpeningSplash';
+import { ButterflyFlightIcon } from '@/components/ButterflyFlightIcon';
 import { sounds } from '@/lib/sounds';
 import { compressMedia, formatBytes } from '@/lib/compressMedia';
-import { cutoutImageSubject } from '@/lib/cutoutImage';
+import { cutoutImageSubject, warmUpCutoutEngine } from '@/lib/cutoutImage';
 
 interface MediaPreview {
   id: string;
   file: File;
+  originalFile?: File;
   previewUrl: string;
   type: 'image' | 'video';
   originalSize: number;
@@ -28,6 +30,7 @@ interface MediaPreview {
   isCuttingOut?: boolean;
   cutoutProgress?: number;
   wasCutout?: boolean;
+  cutoutError?: string;
   uploadError?: string;
 }
 
@@ -98,6 +101,15 @@ export default function HomePage() {
   const [recentWishes, setRecentWishes] = useState<any[]>([]);
 
   const [currentUserProfile, setCurrentUserProfile] = useState<any>(null);
+
+  // Quietly pre-warm background cutout AI after initial boot & opening butterfly clear
+  useEffect(() => {
+    if (!isInitialBootReady) return;
+    const t = setTimeout(() => {
+      warmUpCutoutEngine();
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [isInitialBootReady]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -361,6 +373,7 @@ export default function HomePage() {
     const newPreview: MediaPreview = {
       id: tempId,
       file,
+      originalFile: file,
       previewUrl: initialPreviewUrl,
       type: isVideo ? 'video' : 'image',
       originalSize: file.size,
@@ -405,6 +418,7 @@ export default function HomePage() {
                     compressedSize: processedFile.size,
                     isCuttingOut: false,
                     wasCutout: cutoutRes.wasCutout,
+                    cutoutError: cutoutRes.wasCutout ? undefined : cutoutRes.errorReason,
                   }
                 : item
             )
@@ -751,7 +765,12 @@ export default function HomePage() {
       {/* =====================================================================
           SECTION 3: THE INSCRIPTION ATELIER (2-COLUMN COMPOSER & LIVE PROOF)
          ===================================================================== */}
-      <section id="inscription-studio" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <section
+        id="inscription-studio"
+        onFocusCapture={warmUpCutoutEngine}
+        onPointerEnter={warmUpCutoutEngine}
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14"
+      >
         <div id="create-section" className="sr-only" />
         <div id="darkroom-studio" className="sr-only" />
 
@@ -991,11 +1010,11 @@ export default function HomePage() {
                       )}
 
                       {m.isUploading && (
-                        <div className="absolute inset-0 bg-[#181614]/55 backdrop-blur-[2px] flex flex-col items-center justify-center text-white text-[11px] font-courier gap-1.5">
-                          <Loader2 className="w-4 h-4 animate-spin" />
+                        <div className="absolute inset-0 bg-[#181614]/55 backdrop-blur-[2px] flex flex-col items-center justify-center text-white text-[11px] font-courier gap-2">
+                          <ButterflyFlightIcon size={40} flapSpeed={0.5} />
                           <span>
                             {m.isCuttingOut
-                              ? `Cutting out background (${m.cutoutProgress || 15}%)...`
+                              ? `Cutting out background (${m.cutoutProgress || 12}%)...`
                               : 'Saving cutout to archive...'}
                           </span>
                         </div>
@@ -1008,12 +1027,16 @@ export default function HomePage() {
                       )}
 
                       {!m.isUploading && !m.uploadError && (
-                        <div className="absolute bottom-2 left-2 flex items-center gap-1.5">
-                          {m.wasCutout && (
+                        <div className="absolute bottom-2 left-2 flex flex-wrap items-center gap-1.5">
+                          {m.wasCutout ? (
                             <span className="px-2 py-0.5 rounded-full bg-[#181614] text-[#FBF9F5] text-[10px] font-courier shadow-sm">
                               ✦ Cutout Ready
                             </span>
-                          )}
+                          ) : m.type === 'image' ? (
+                            <span className="px-2 py-0.5 rounded-full bg-[#8C2323]/90 text-white text-[10px] font-courier shadow-sm">
+                              {m.cutoutError ? `Cutout skipped` : 'Original'}
+                            </span>
+                          ) : null}
                           <span className="px-2 py-0.5 rounded-full bg-white/90 text-[10px] font-courier text-[#181614] shadow-sm">
                             {formatBytes(m.compressedSize)}
                           </span>
@@ -1047,7 +1070,7 @@ export default function HomePage() {
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <ButterflyFlightIcon size={20} flapSpeed={0.48} />
                   <span>Sealing Into Archive...</span>
                 </>
               ) : (

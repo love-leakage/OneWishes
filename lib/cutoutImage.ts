@@ -1,15 +1,24 @@
+'use client';
+
 /**
  * Client-Side Automatic Subject Cutout (Background Removal) for OneWishes.
- * Uses @imgly/background-removal (isnet_quint8) locally in the browser,
- * trims excess transparent whitespace so the cutout fills the stage,
- * and exports an optimized transparent RGBA WebP/PNG File.
+ * Uses @imgly/background-removal (isnet_quint8) on universal CPU WASM,
+ * with a shared progress bridge between background preload and active cutouts
+ * so preload downloads never hide progress or trigger stall timeouts, and never
+ * triggers dual onnxruntime singleton failures.
  */
 
 export interface CutoutResult {
   file: File;
   previewUrl: string;
   wasCutout: boolean;
+  errorReason?: string;
 }
+
+type ProgressListener = (key: string, current: number, total: number) => void;
+
+let warmupPromise: Promise<void> | null = null;
+let activeProgressListener: ProgressListener | null = null;
 
 function loadImgFromFile(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -31,7 +40,7 @@ function loadImgFromFile(file: File): Promise<HTMLImageElement> {
   });
 }
 
-async function preResizeForSegmentation(file: File, maxDim = 960): Promise<Blob> {
+async function preResizeForSegmentation(file: File, maxDim = 640): Promise<Blob> {
   const img = await loadImgFromFile(file);
   const w = img.naturalWidth || img.width;
   const h = img.naturalHeight || img.height;
@@ -55,6 +64,8 @@ async function preResizeForSegmentation(file: File, maxDim = 960): Promise<Blob>
   const ctx = canvas.getContext('2d');
   if (!ctx) return file;
 
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, 0, 0, targetW, targetH);
   return await new Promise<Blob>((resolve) => {
     canvas.toBlob((b) => resolve(b || file), 'image/png');
@@ -62,8 +73,8 @@ async function preResizeForSegmentation(file: File, maxDim = 960): Promise<Blob>
 }
 
 /**
- * Crops excess transparent padding around the cut-out subject while keeping
- * a soft 4% breathing margin so the cutout fills the display cleanly.
+ * Refines alpha edges (eliminating faint background haze while preserving smooth anti-aliasing)
+ * and crops excess transparent padding around the cut-out subject.
  */
 async function trimAndExportTransparentWebp(
   blob: Blob,
@@ -93,7 +104,8 @@ async function trimAndExportTransparentWebp(
   }
 
   srcCtx.drawImage(img, 0, 0);
-  const data = srcCtx.getImageData(0, 0, w, h).data;
+  const imageData = srcCtx.getImageData(0, 0, w, h);
+  const data = imageData.data;
 
   let minX = w;
   let minY = h;
@@ -103,8 +115,18 @@ async function trimAndExportTransparentWebp(
 
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const alpha = data[(y * w + x) * 4 + 3];
-      if (alpha > 18) {
+      const idx = (y * w + x) * 4;
+      let alpha = data[idx + 3];
+
+      if (alpha < 14) {
+        data[idx + 3] = 0;
+        alpha = 0;
+      } else if (alpha > 238) {
+        data[idx + 3] = 255;
+        alpha = 255;
+      }
+
+      if (alpha > 20) {
         hasOpaque = true;
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
@@ -114,7 +136,8 @@ async function trimAndExportTransparentWebp(
     }
   }
 
-  // If the entire image was somehow wiped or full frame, keep original bounds
+  srcCtx.putImageData(imageData, 0, 0);
+
   if (!hasOpaque || maxX <= minX || maxY <= minY) {
     minX = 0;
     minY = 0;
@@ -143,7 +166,7 @@ async function trimAndExportTransparentWebp(
   outCtx.drawImage(srcCanvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
 
   const webpBlob = await new Promise<Blob | null>((resolve) =>
-    outCanvas.toBlob((b) => resolve(b), 'image/webp', 0.9)
+    outCanvas.toBlob((b) => resolve(b), 'image/webp', 0.92)
   );
 
   if (webpBlob && webpBlob.size > 0) {
@@ -163,6 +186,38 @@ async function trimAndExportTransparentWebp(
   });
 }
 
+function getSharedCpuConfig() {
+  return {
+    model: 'isnet_quint8' as const,
+    device: 'cpu' as const,
+    proxyToWorker: false,
+    fetchArgs: { cache: 'force-cache' as RequestCache },
+    output: {
+      format: 'image/png' as const,
+      quality: 0.92,
+    },
+    progress: (key: string, current: number, total: number) => {
+      activeProgressListener?.(key, current, total);
+    },
+  };
+}
+
+/**
+ * Pre-warms the segmentation WASM + ONNX model quietly when the user starts composing a wish,
+ * sharing the exact same config and progress bridge so active cutouts attach seamlessly.
+ */
+export function warmUpCutoutEngine(): void {
+  if (typeof window === 'undefined' || warmupPromise) return;
+  warmupPromise = (async () => {
+    try {
+      const { preload } = await import('@imgly/background-removal');
+      await preload(getSharedCpuConfig());
+    } catch {
+      warmupPromise = null;
+    }
+  })();
+}
+
 export async function cutoutImageSubject(
   file: File,
   onProgress?: (percent: number) => void
@@ -178,39 +233,67 @@ export async function cutoutImageSubject(
     };
   }
 
-  try {
-    onProgress?.(10);
-    // Yield to browser UI before starting segmentation
-    await new Promise((resolve) => setTimeout(resolve, 0));
+  let stallTimer: ReturnType<typeof setTimeout> | null = null;
+  let hardTimer: ReturnType<typeof setTimeout> | null = null;
 
-    // 480px max segmentation size runs ~4x faster on mobile/low-end CPUs without freezing UI
-    const resizedBlob = await preResizeForSegmentation(file, 480);
+  try {
+    onProgress?.(8);
+    await new Promise((resolve) => setTimeout(resolve, 16));
+
+    const resizedBlob = await preResizeForSegmentation(file, 640);
+    onProgress?.(12);
 
     const { removeBackground } = await import('@imgly/background-removal');
 
-    // Run in Web Worker (proxyToWorker: true) so typing/scrolling never freezes, with 18s safety timeout
-    const cutoutBlob = await Promise.race<Blob>([
-      removeBackground(resizedBlob, {
-        model: 'isnet_quint8',
-        device: 'cpu',
-        proxyToWorker: true,
-        output: {
-          format: 'image/png',
-          quality: 0.9,
-        },
-        progress: (_key: string, current: number, total: number) => {
-          if (total > 0) {
-            const pct = Math.min(92, Math.max(15, Math.round((current / total) * 80 + 12)));
+    let latestPct = 12;
+
+    const cutoutBlob = await new Promise<Blob>((resolve, reject) => {
+      let settled = false;
+
+      const finish = (ok: boolean, val: any) => {
+        if (settled) return;
+        settled = true;
+        activeProgressListener = null;
+        if (stallTimer) clearTimeout(stallTimer);
+        if (hardTimer) clearTimeout(hardTimer);
+        if (ok) resolve(val);
+        else reject(val);
+      };
+
+      const resetStallTimer = () => {
+        if (stallTimer) clearTimeout(stallTimer);
+        stallTimer = setTimeout(() => {
+          finish(false, new Error('Cutout download stalled'));
+        }, 45000);
+      };
+
+      activeProgressListener = (key: string, current: number, total: number) => {
+        resetStallTimer();
+        if (total > 0) {
+          let pct = latestPct;
+          if (key.startsWith('fetch:')) {
+            pct = Math.max(latestPct, Math.min(78, Math.round((current / total) * 66 + 12)));
+          } else if (key.startsWith('compute:')) {
+            pct = Math.max(latestPct, Math.min(94, Math.round((current / total) * 16 + 78)));
+          }
+          if (pct !== latestPct) {
+            latestPct = pct;
             onProgress?.(pct);
           }
-        },
-      }),
-      new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error('Cutout processing timed out')), 18000)
-      ),
-    ]);
+        }
+      };
 
-    onProgress?.(95);
+      resetStallTimer();
+      hardTimer = setTimeout(() => {
+        finish(false, new Error('Cutout processing timed out'));
+      }, 180000);
+
+      removeBackground(resizedBlob, getSharedCpuConfig())
+        .then((blob) => finish(true, blob))
+        .catch((err) => finish(false, err));
+    });
+
+    onProgress?.(96);
     const cutoutFile = await trimAndExportTransparentWebp(cutoutBlob, baseName);
     onProgress?.(100);
 
@@ -219,12 +302,16 @@ export async function cutoutImageSubject(
       previewUrl: URL.createObjectURL(cutoutFile),
       wasCutout: true,
     };
-  } catch (err) {
+  } catch (err: any) {
+    activeProgressListener = null;
+    if (stallTimer) clearTimeout(stallTimer);
+    if (hardTimer) clearTimeout(hardTimer);
     console.warn('Automatic cutout fallback to original image:', err);
     return {
       file,
       previewUrl: URL.createObjectURL(file),
       wasCutout: false,
+      errorReason: err?.message || 'Cutout unavailable',
     };
   }
 }

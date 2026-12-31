@@ -2,27 +2,32 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
+import { ButterflyFlightIcon } from '@/components/ButterflyFlightIcon';
+import { drawOriginalButterfly } from '@/lib/drawOriginalButterfly';
 
-interface Particle {
+interface ButterflyParticle {
   x: number;
   y: number;
   vx: number;
   vy: number;
-  size: number;
+  scale: number;
   alpha: number;
   decay: number;
   color: string;
+  accentColor: string;
+  flapPhase: number;
+  flapSpeed: number;
+  heading: number;
   driftPhase: number;
   ambient?: boolean;
 }
 
-const PALETTE = [
-  'rgba(181, 137, 46,',  // Burnished Gold
-  'rgba(212, 175, 55,',  // Luminous Gold
-  'rgba(222, 200, 154,', // Soft Champagne
-  'rgba(140, 35, 35,',   // Deep Wax Crimson
-  'rgba(24, 22, 20,',    // Charcoal Ink Dust
+const MONARCH_COLORS = [
+  '#E6921B', // Monarch Amber
+  '#F4C752', // Luminous Gold
+  '#D78016', // Deep Honey
+  '#C97A18', // Warm Saffron
+  '#DEC89A', // Soft Champagne
 ];
 
 interface ParticleDispersionProps {
@@ -40,21 +45,20 @@ export function ParticleDispersion({
 }: ParticleDispersionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const particlesRef = useRef<Particle[]>([]);
+  const particlesRef = useRef<ButterflyParticle[]>([]);
   const rafRef = useRef<number | null>(null);
   const [revealKey, setRevealKey] = useState(0);
 
   const spawnBurst = (width: number, height: number) => {
-    const count = intensity === 'rich' ? 95 : intensity === 'normal' ? 70 : 40;
+    const count = intensity === 'rich' ? 28 : intensity === 'normal' ? 18 : 12;
     const cx = width / 2;
     const cy = height / 2;
-    const newParticles: Particle[] = [];
+    const newButterflies: ButterflyParticle[] = [];
 
     for (let i = 0; i < count; i++) {
-      // Distribute initial particles around the card silhouette and center
       const fromEdge = i % 3 === 0;
       const angle = Math.random() * Math.PI * 2;
-      const speed = 0.5 + Math.random() * 2.4;
+      const speed = 18 + Math.random() * 38;
 
       let startX = cx + (Math.random() - 0.5) * width * 0.55;
       let startY = cy + (Math.random() - 0.5) * height * 0.55;
@@ -68,21 +72,27 @@ export function ParticleDispersion({
       const dirX = startX - cx;
       const dirY = startY - cy;
       const len = Math.hypot(dirX, dirY) || 1;
+      const vx = (dirX / len) * speed + Math.cos(angle) * 14;
+      const vy = (dirY / len) * speed + Math.sin(angle) * 14 - 12;
 
-      newParticles.push({
+      newButterflies.push({
         x: startX,
         y: startY,
-        vx: (dirX / len) * speed + Math.cos(angle) * 0.65,
-        vy: (dirY / len) * speed + Math.sin(angle) * 0.65 - 0.35,
-        size: 1.2 + Math.random() * 2.8,
-        alpha: 0.75 + Math.random() * 0.25,
-        decay: 0.0055 + Math.random() * 0.007,
-        color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+        vx,
+        vy,
+        scale: 0.52 + Math.random() * 0.46,
+        alpha: 0.88 + Math.random() * 0.12,
+        decay: 0.24 + Math.random() * 0.16,
+        color: MONARCH_COLORS[Math.floor(Math.random() * MONARCH_COLORS.length)],
+        accentColor: '#D78016',
+        flapPhase: Math.random() * Math.PI * 2,
+        flapSpeed: 7.5 + Math.random() * 4.5,
+        heading: Math.atan2(vy, vx),
         driftPhase: Math.random() * Math.PI * 2,
       });
     }
 
-    particlesRef.current = [...particlesRef.current.slice(-40), ...newParticles];
+    particlesRef.current = [...particlesRef.current.slice(-12), ...newButterflies];
   };
 
   useEffect(() => {
@@ -118,45 +128,67 @@ export function ParticleDispersion({
     resizeObserver.observe(container);
 
     let tick = 0;
-    const ambientCap = intensity === 'subtle' ? 8 : 16;
+    let lastNow = performance.now();
+    const ambientCap = intensity === 'subtle' ? 4 : 7;
 
-    const render = () => {
+    const render = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.008, (now - lastNow) / 1000));
+      lastNow = now;
       tick += 1;
       ctx.clearRect(0, 0, width, height);
 
-      // Gentle ambient drifting dust motes
-      if (tick % 14 === 0 && particlesRef.current.filter((p) => p.ambient).length < ambientCap) {
+      // Gentle ambient original Monarch butterflies drifting across card margins
+      if (tick % 36 === 0 && particlesRef.current.filter((p) => p.ambient).length < ambientCap) {
         const edge = Math.random();
         const x = edge < 0.5 ? Math.random() * width : width * (0.1 + Math.random() * 0.8);
         const y = height * (0.15 + Math.random() * 0.75);
+        const vx = (Math.random() - 0.5) * 28;
+        const vy = -16 - Math.random() * 18;
         particlesRef.current.push({
           x,
           y,
-          vx: (Math.random() - 0.5) * 0.45,
-          vy: -0.25 - Math.random() * 0.45,
-          size: 0.9 + Math.random() * 1.8,
-          alpha: 0.5,
-          decay: 0.004 + Math.random() * 0.004,
-          color: PALETTE[Math.floor(Math.random() * 3)],
+          vx,
+          vy,
+          scale: 0.48 + Math.random() * 0.36,
+          alpha: 0.78,
+          decay: 0.14 + Math.random() * 0.1,
+          color: MONARCH_COLORS[Math.floor(Math.random() * 3)],
+          accentColor: '#D78016',
+          flapPhase: Math.random() * Math.PI * 2,
+          flapSpeed: 6.5 + Math.random() * 3.5,
+          heading: Math.atan2(vy, vx),
           driftPhase: Math.random() * Math.PI * 2,
           ambient: true,
         });
       }
 
-      const alive: Particle[] = [];
+      const alive: ButterflyParticle[] = [];
       for (const p of particlesRef.current) {
-        p.driftPhase += 0.04;
-        p.x += p.vx + Math.sin(p.driftPhase) * 0.28;
-        p.y += p.vy + Math.cos(p.driftPhase * 0.8) * 0.18;
-        p.vx *= 0.985;
-        p.vy *= 0.985;
-        p.alpha -= p.decay;
+        p.flapPhase += p.flapSpeed * dt;
+        p.driftPhase += dt * 2.2;
+        const prevX = p.x;
+        const prevY = p.y;
+        p.x += (p.vx + Math.sin(p.driftPhase) * 18) * dt;
+        p.y += (p.vy + Math.cos(p.driftPhase * 0.85) * 10) * dt;
+        p.vx *= Math.pow(0.92, dt);
+        p.vy -= 8 * dt;
+        if (Math.hypot(p.x - prevX, p.y - prevY) > 0.05) {
+          p.heading = Math.atan2(p.y - prevY, p.x - prevX);
+        }
+        p.alpha -= p.decay * dt;
 
-        if (p.alpha > 0.02) {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          ctx.fillStyle = `${p.color}${p.alpha.toFixed(3)})`;
-          ctx.fill();
+        if (p.alpha > 0.03) {
+          drawOriginalButterfly(
+            ctx,
+            p.x,
+            p.y,
+            p.scale,
+            p.flapPhase,
+            p.heading,
+            p.color,
+            p.accentColor,
+            Math.min(0.94, p.alpha)
+          );
           alive.push(p);
         }
       }
@@ -184,7 +216,7 @@ export function ParticleDispersion({
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
-      {/* Particle Dispersion Canvas Overlay */}
+      {/* Original Butterfly Dispersion Canvas Overlay */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
@@ -209,8 +241,8 @@ export function ParticleDispersion({
             onClick={triggerDispersion}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/80 border border-[#E4DDD0] hover:border-[#B5892E] text-[11px] font-courier uppercase tracking-wider text-[#6B655D] hover:text-[#181614] transition-all shadow-sm"
           >
-            <Sparkles className="w-3 h-3 text-[#B5892E]" />
-            <span>Disperse Particles</span>
+            <ButterflyFlightIcon size={16} flapSpeed={0.62} />
+            <span>Disperse Butterflies</span>
           </button>
         </div>
       )}

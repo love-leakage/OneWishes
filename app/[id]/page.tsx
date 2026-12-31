@@ -4,7 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
-import { Instagram, Share2, Check, MessageCircle, Send, Sparkles, ArrowRight } from 'lucide-react';
+import { Instagram, Share2, Check, MessageCircle, Send, ArrowRight } from 'lucide-react';
+import { ButterflyFlightIcon } from '@/components/ButterflyFlightIcon';
 import { motion } from 'framer-motion';
 import { JarLoader } from '@/components/JarLoader';
 import { WishLikeButton } from '@/components/WishLikeButton';
@@ -336,7 +337,7 @@ export default function DynamicRootPage() {
         <div className="atelier-card rounded-2xl p-5 max-w-md w-full space-y-3">
           <div className="flex items-center justify-between text-xs">
             <span className="font-medium text-[#181614] flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#B5892E]" />
+              <ButterflyFlightIcon size={16} flapSpeed={0.62} />
               <span>Lifetime Golden Wishes</span>
             </span>
             <span className="font-courier text-[11px] font-bold px-2.5 py-0.5 rounded-full atelier-gold-badge">

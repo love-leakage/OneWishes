@@ -2,10 +2,12 @@
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ArrowDown, Check, Share2, Sparkles, ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
+import { ArrowRight, ArrowDown, Check, Share2, ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
 import { WishLikeButton } from '@/components/WishLikeButton';
 import { AdminDeleteWishButton } from '@/components/AdminDeleteWishButton';
 import { JarLoader } from '@/components/JarLoader';
+import { ButterflyFlightIcon } from '@/components/ButterflyFlightIcon';
+import { drawOriginalButterfly } from '@/lib/drawOriginalButterfly';
 import { sounds } from '@/lib/sounds';
 
 interface ImageButterfly {
@@ -66,82 +68,6 @@ const ATELIER_PALETTE = [
 function smootherStep(t: number): number {
   const c = Math.max(0, Math.min(1, t));
   return c * c * c * (c * (c * 6 - 15) + 10);
-}
-
-/**
- * Draws a crisp, graceful butterfly with fluttering wings.
- * Used exclusively for both image IN/OUT dispersion and ambient flight.
- */
-function drawButterfly(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  scale: number,
-  flapPhase: number,
-  heading: number,
-  color: string,
-  accentColor: string,
-  alpha: number
-) {
-  if (alpha <= 0.02) return;
-  // Asymmetric real butterfly wingbeat (crisp downstroke, graceful open-wing glide)
-  const raw = 0.5 + 0.5 * Math.cos(flapPhase);
-  const wingOpen = 0.14 + 0.86 * Math.pow(raw, 0.72);
-  // Subtle lift-bobbing synchronized with downstroke
-  const liftOffset = (1 - raw) * -2.8 * scale;
-
-  ctx.save();
-  ctx.translate(x, y + liftOffset);
-  ctx.rotate(heading + Math.PI / 2);
-  ctx.scale(scale, scale);
-
-  const drawWingSide = (sign: number) => {
-    const wx = sign * wingOpen;
-
-    // Forewing (rich photo/amber cell + crisp dark Monarch margin)
-    ctx.globalAlpha = alpha * 0.94;
-    ctx.fillStyle = color;
-    ctx.strokeStyle = '#1D1814';
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    ctx.moveTo(0, -1.5);
-    ctx.quadraticCurveTo(11 * wx, -13, 15.5 * wx, -7.5);
-    ctx.quadraticCurveTo(14 * wx, 0, 0, 1.5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Scalloped Hindwing
-    ctx.globalAlpha = alpha * 0.86;
-    ctx.fillStyle = accentColor;
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(0, 1);
-    ctx.quadraticCurveTo(10 * wx, 2.5, 9 * wx, 9);
-    ctx.quadraticCurveTo(4 * wx, 13, 0, 4);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  };
-
-  drawWingSide(-1);
-  drawWingSide(1);
-
-  // Thorax & Antennae
-  ctx.globalAlpha = alpha * 0.96;
-  ctx.fillStyle = '#181614';
-  ctx.fillRect(-0.85, -4.5, 1.7, 9);
-  ctx.strokeStyle = '#181614';
-  ctx.lineWidth = 0.8;
-  ctx.beginPath();
-  ctx.moveTo(-0.4, -4.5);
-  ctx.quadraticCurveTo(-2.5, -8, -4, -9);
-  ctx.moveTo(0.4, -4.5);
-  ctx.quadraticCurveTo(2.5, -8, 4, -9);
-  ctx.stroke();
-
-  ctx.restore();
-  ctx.globalAlpha = 1;
 }
 
 export function HomeWishHero({
@@ -419,7 +345,7 @@ export function HomeWishHero({
           }
 
           const alpha = t < 0.72 ? Math.min(0.95, t * 2.2) : Math.max(0, (1 - t) / 0.28);
-          drawButterfly(ctx, b.x, b.y, b.scale, b.flapPhase, b.heading, b.color, b.accentColor, alpha);
+          drawOriginalButterfly(ctx, b.x, b.y, b.scale, b.flapPhase, b.heading, b.color, b.accentColor, alpha);
         }
 
         if (!revealingFiredRef.current && elapsed >= ASSEMBLE_MS * 0.56) {
@@ -442,7 +368,7 @@ export function HomeWishHero({
           const activeSec = elapsed / 1000 - b.delay * 0.75;
           if (activeSec <= 0) {
             anyVisible = true;
-            drawButterfly(ctx, b.homeX, b.homeY, b.scale * 0.85, b.flapPhase, b.heading, b.color, b.accentColor, 0.9);
+            drawOriginalButterfly(ctx, b.homeX, b.homeY, b.scale * 0.85, b.flapPhase, b.heading, b.color, b.accentColor, 0.9);
             continue;
           }
 
@@ -458,7 +384,7 @@ export function HomeWishHero({
           const fade = Math.max(0, 1 - activeSec / 2.65);
           if (fade > 0.02) {
             anyVisible = true;
-            drawButterfly(ctx, b.x, b.y, b.scale, b.flapPhase, b.heading, b.color, b.accentColor, fade * 0.95);
+            drawOriginalButterfly(ctx, b.x, b.y, b.scale, b.flapPhase, b.heading, b.color, b.accentColor, fade * 0.95);
           }
         }
 
@@ -482,7 +408,7 @@ export function HomeWishHero({
         if (b.y < -30) b.y = h + 30;
         if (b.y > h + 30) b.y = -30;
 
-        drawButterfly(ctx, b.x, b.y, b.scale, b.flapPhase, b.heading, b.color, b.accentColor, 0.88);
+        drawOriginalButterfly(ctx, b.x, b.y, b.scale, b.flapPhase, b.heading, b.color, b.accentColor, 0.88);
       }
 
       rafRef.current = requestAnimationFrame(loop);
@@ -753,7 +679,7 @@ export function HomeWishHero({
                   phase === 'ambient' ? 'opacity-90 hover:scale-105' : 'opacity-50 pointer-events-none'
                 }`}
               >
-                <Sparkles className="w-3 h-3 text-[#B5892E]" />
+                <ButterflyFlightIcon size={16} flapSpeed={0.6} />
                 <span>{phase === 'ambient' ? 'Disperse Butterflies' : 'Animating...'}</span>
               </button>
             )}
