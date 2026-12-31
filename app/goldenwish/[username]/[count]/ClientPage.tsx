@@ -163,6 +163,9 @@ export default function GoldenWishPage() {
         fromName={wish.from_name || `@${wish.sender_username}`}
         hasVideo={hasVideo}
         isGolden={true}
+        locked={isTimeLocked}
+        unlockAt={wish.unlock_at}
+        onUnlockComplete={loadData}
         onOpen={() => setGiftOpened(true)}
       >
         <ParticleDispersion intensity="subtle" isGolden={true}>

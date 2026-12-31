@@ -188,6 +188,9 @@ export default function ViewWishPage() {
         fromName={wish.from_name || `@${wish.sender_username}`}
         hasVideo={hasVideo}
         isGolden={wish.tier === 'golden'}
+        locked={isTimeLocked}
+        unlockAt={wish.unlock_at}
+        onUnlockComplete={fetchWish}
         onOpen={() => setGiftOpened(true)}
       >
         <ParticleDispersion intensity="subtle" isGolden={wish.tier === 'golden'}>

@@ -1,15 +1,19 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ButterflyFlightIcon } from '@/components/ButterflyFlightIcon';
 import { sounds } from '@/lib/sounds';
+import { Lock, Clock } from 'lucide-react';
 
 interface WishGiftRevealProps {
   toName: string;
   fromName: string;
   hasVideo?: boolean;
   isGolden?: boolean;
+  locked?: boolean;
+  unlockAt?: string | null;
+  onUnlockComplete?: () => Promise<void> | void;
   onOpen?: () => void;
   children: React.ReactNode;
 }
@@ -20,22 +24,80 @@ const EMERGING_BUTTERFLIES = [
   { x: [0, -15, 25], y: [0, -75, -175], rot: [-4, 12, 18], size: 62, delay: 0 },
 ];
 
+function formatCountdown(ms: number) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const days = Math.floor(totalSec / 86400);
+  const hours = Math.floor((totalSec % 86400) / 3600);
+  const minutes = Math.floor((totalSec % 3600) / 60);
+  const seconds = totalSec % 60;
+  return {
+    days: String(days).padStart(2, '0'),
+    hours: String(hours).padStart(2, '0'),
+    minutes: String(minutes).padStart(2, '0'),
+    seconds: String(seconds).padStart(2, '0'),
+  };
+}
+
 /**
- * Interactive Cocoon Reveal wrapper for wish receivers.
- * Pure Black & White monochrome by default; soft gold only for Golden Wish.
+ * Interactive Living Butterfly Cocoon Reveal wrapper for wish receivers.
+ * Shows a live countdown when locked as a Time Capsule; at unlock, the cocoon
+ * breaks, butterflies emerge, and the wish plays.
  */
 export function WishGiftReveal({
   toName,
   fromName,
   hasVideo = false,
   isGolden = false,
+  locked = false,
+  unlockAt = null,
+  onUnlockComplete,
   onOpen,
   children,
 }: WishGiftRevealProps) {
   const [phase, setPhase] = useState<'sealed' | 'opening' | 'opened'>('sealed');
+  const [remainingMs, setRemainingMs] = useState<number>(() => {
+    if (!locked || !unlockAt) return 0;
+    return Math.max(0, Date.parse(unlockAt) - Date.now());
+  });
+  const [unlockTriggered, setUnlockTriggered] = useState(false);
+
+  useEffect(() => {
+    if (!locked || !unlockAt) {
+      setRemainingMs(0);
+      return;
+    }
+
+    const targetMs = Date.parse(unlockAt);
+    if (!Number.isFinite(targetMs)) {
+      setRemainingMs(0);
+      return;
+    }
+
+    const tick = () => {
+      const diff = Math.max(0, targetMs - Date.now());
+      setRemainingMs(diff);
+      if (diff <= 0 && !unlockTriggered) {
+        setUnlockTriggered(true);
+        Promise.resolve(onUnlockComplete?.()).then(() => {
+          sounds.playChime();
+          setPhase('opening');
+          setTimeout(() => {
+            setPhase('opened');
+            onOpen?.();
+          }, 820);
+        });
+      }
+    };
+
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [locked, unlockAt, unlockTriggered, onUnlockComplete, onOpen]);
+
+  const isStillLocked = locked && remainingMs > 0;
 
   const handleOpenCocoon = () => {
-    if (phase !== 'sealed') return;
+    if (isStillLocked || phase !== 'sealed') return;
     sounds.playChime();
     setPhase('opening');
     setTimeout(() => {
@@ -46,6 +108,7 @@ export function WishGiftReveal({
 
   const accentStroke = isGolden ? '#E5C158' : '#FAFAFA';
   const threadStroke = isGolden ? '#E5C158' : '#A3A3A3';
+  const cd = formatCountdown(remainingMs);
 
   return (
     <div className="relative">
@@ -62,16 +125,20 @@ export function WishGiftReveal({
             exit={{ opacity: 0, scale: 1.06, y: -16 }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             onClick={handleOpenCocoon}
-            role="button"
-            tabIndex={0}
+            role={isStillLocked ? 'region' : 'button'}
+            tabIndex={isStillLocked ? -1 : 0}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
+              if (!isStillLocked && (e.key === 'Enter' || e.key === ' ')) {
                 e.preventDefault();
                 handleOpenCocoon();
               }
             }}
-            className={`atelier-card rounded-2xl p-8 sm:p-14 text-center cursor-pointer group transition-all select-none overflow-hidden relative ${
-              isGolden ? 'hover:border-[#E5C158]/60' : 'hover:border-white/40'
+            className={`atelier-card rounded-2xl p-8 sm:p-14 text-center group transition-all select-none overflow-hidden relative ${
+              isStillLocked
+                ? 'cursor-default'
+                : isGolden
+                  ? 'cursor-pointer hover:border-[#E5C158]/60'
+                  : 'cursor-pointer hover:border-white/40'
             }`}
           >
             {/* Ambient Glow */}
@@ -82,18 +149,18 @@ export function WishGiftReveal({
             />
 
             <div className="relative z-10 flex flex-col items-center space-y-6">
-              {/* Silk Cocoon */}
+              {/* Living Silk Cocoon */}
               <div className="relative flex items-center justify-center">
                 <motion.div
                   animate={
                     phase === 'opening'
-                      ? { scale: [1, 1.2, 0.6], opacity: [1, 0.9, 0] }
+                      ? { scale: [1, 1.24, 0.55], opacity: [1, 0.9, 0] }
                       : { scale: [0.97, 1.03, 0.97], rotate: [-1.5, 1.5, -1.5] }
                   }
                   transition={
                     phase === 'opening'
-                      ? { duration: 0.55 }
-                      : { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }
+                      ? { duration: 0.6 }
+                      : { duration: isStillLocked ? 3.2 : 2.6, repeat: Infinity, ease: 'easeInOut' }
                   }
                   className="relative flex items-center justify-center"
                 >
@@ -123,7 +190,7 @@ export function WishGiftReveal({
                     <ellipse cx="44" cy="60" rx="11" ry="19" fill={accentStroke} fillOpacity="0.26" />
                   </svg>
 
-                  {phase === 'sealed' && (
+                  {phase === 'sealed' && !isStillLocked && (
                     <div className="absolute -top-2 -right-5">
                       <ButterflyFlightIcon size={38} flapSpeed={0.58} variant={isGolden ? 'gold' : 'mono'} />
                     </div>
@@ -156,7 +223,11 @@ export function WishGiftReveal({
                     isGolden ? 'text-[#E5C158]' : 'text-[#D4D4D4]'
                   }`}
                 >
-                  {isGolden ? 'A GOLDEN WISH FOR YOU' : 'A PERMANENT WISH FOR YOU'}
+                  {isStillLocked
+                    ? 'TIME CAPSULE COCOON'
+                    : isGolden
+                      ? 'A GOLDEN WISH FOR YOU'
+                      : 'A PERMANENT WISH FOR YOU'}
                 </span>
                 <h2 className="font-serif text-2xl sm:text-4xl text-[#FAFAFA]">
                   For {toName}
@@ -166,20 +237,50 @@ export function WishGiftReveal({
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleOpenCocoon();
-                }}
-                className={`inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full text-xs font-semibold tracking-wide shadow-md transition-all group-hover:scale-[1.03] ${
-                  isGolden
-                    ? 'bg-gradient-to-r from-[#F3D98B] to-[#D4AF37] text-[#050505]'
-                    : 'bg-[#FAFAFA] hover:bg-[#E5E5E5] text-[#050505]'
-                }`}
-              >
-                <span>{hasVideo ? 'Tap to Open Cocoon & Play Video' : 'Tap to Open Cocoon'}</span>
-              </button>
+              {isStillLocked && unlockAt ? (
+                <div className="space-y-3 w-full max-w-sm" data-testid="time-capsule-countdown">
+                  <div className="grid grid-cols-4 gap-2">
+                    {[
+                      { label: 'Days', val: cd.days },
+                      { label: 'Hrs', val: cd.hours },
+                      { label: 'Min', val: cd.minutes },
+                      { label: 'Sec', val: cd.seconds },
+                    ].map((unit) => (
+                      <div
+                        key={unit.label}
+                        className="rounded-xl bg-[#111111] border border-[#2A2A2A] py-2.5 px-2"
+                      >
+                        <div className={`font-mono text-lg sm:text-xl font-bold ${isGolden ? 'text-[#E5C158]' : 'text-[#FAFAFA]'}`}>
+                          {unit.val}
+                        </div>
+                        <div className="text-[10px] uppercase tracking-wider text-[#737373]">
+                          {unit.label}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 text-[11px] text-[#A3A3A3] bg-[#111111] border border-[#2A2A2A] px-3.5 py-2 rounded-full">
+                    <Lock className="w-3 h-3 shrink-0" />
+                    <Clock className="w-3 h-3 shrink-0" />
+                    <span>Unlocks {new Date(unlockAt).toLocaleString()}</span>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleOpenCocoon();
+                  }}
+                  className={`inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full text-xs font-semibold tracking-wide shadow-md transition-all group-hover:scale-[1.03] ${
+                    isGolden
+                      ? 'bg-gradient-to-r from-[#F3D98B] to-[#D4AF37] text-[#050505]'
+                      : 'bg-[#FAFAFA] hover:bg-[#E5E5E5] text-[#050505]'
+                  }`}
+                >
+                  <span>{hasVideo ? 'Tap to Open Cocoon & Play Video' : 'Tap to Open Cocoon'}</span>
+                </button>
+              )}
             </div>
           </motion.div>
         ) : (
