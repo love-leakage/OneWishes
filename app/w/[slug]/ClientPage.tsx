@@ -19,6 +19,7 @@ interface Wish {
   tier: string;
   from_name: string;
   to_name: string;
+  to_username?: string;
   message: string;
   media_url?: string;
   media_type?: string;
@@ -46,7 +47,15 @@ export default function ViewWishPage() {
     async function fetchWish() {
       try {
         setLoading(true);
-        const { data, error } = await supabase.from('wishes').select('*').eq('slug', slug).maybeSingle();
+        let { data, error } = await supabase
+          .rpc('get_wish_by_slug', { target_slug: slug })
+          .maybeSingle<Wish>();
+
+        if (error || !data) {
+          const fallback = await supabase.from('wishes').select('*').eq('slug', slug).maybeSingle();
+          data = fallback.data;
+          error = fallback.error;
+        }
 
         if (error) {
           console.error('Error fetching wish:', error);
