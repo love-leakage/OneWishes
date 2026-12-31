@@ -1,0 +1,77 @@
+'use client';
+
+import React, { useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { ButterflyFlightIcon } from '@/components/ButterflyFlightIcon';
+
+interface WishSealButterflyAnimationProps {
+  toName: string;
+  onComplete: () => void;
+}
+
+/**
+ * Plays when a wish is sealed: the sealed card dissolves into golden light
+ * and transforms into a Monarch butterfly flying into the twilight sky.
+ */
+export function WishSealButterflyAnimation({
+  toName,
+  onComplete,
+}: WishSealButterflyAnimationProps) {
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      onComplete();
+    }, 1650);
+    return () => clearTimeout(timer);
+  }, [onComplete]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      style={{
+        background: 'radial-gradient(circle at 50% 50%, rgba(35, 25, 66, 0.94) 0%, rgba(7, 11, 24, 0.97) 75%)',
+      }}
+      className="fixed inset-0 z-[220] flex flex-col items-center justify-center p-6 text-center backdrop-blur-md overflow-hidden"
+    >
+      {/* Wish Card Folding into Golden Light */}
+      <motion.div
+        initial={{ scale: 1, opacity: 1, y: 0 }}
+        animate={{ scale: [1, 0.72, 0.25, 0], opacity: [1, 0.9, 0.4, 0], y: [0, -10, -24, -40] }}
+        transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+        className="atelier-card rounded-2xl px-8 py-6 max-w-xs w-full border border-[#F4C752]/50"
+      >
+        <span className="font-courier text-[10px] uppercase tracking-[0.22em] text-[#F4C752] block">
+          WISH SEALED
+        </span>
+        <div className="font-serif text-xl text-[#F5F3EE] mt-1">
+          For {toName}
+        </div>
+      </motion.div>
+
+      {/* Luminous Butterfly Emerging & Taking Flight */}
+      <motion.div
+        initial={{ scale: 0.25, opacity: 0, y: 10, rotate: -10 }}
+        animate={{
+          scale: [0.25, 1.15, 1.0, 0.75],
+          opacity: [0, 1, 1, 0],
+          x: [0, -24, 48, 160],
+          y: [10, -35, -135, -340],
+          rotate: [-10, -18, 16, 32],
+        }}
+        transition={{ duration: 1.45, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        className="absolute drop-shadow-[0_0_24px_rgba(244,199,82,0.55)]"
+      >
+        <ButterflyFlightIcon size={92} flapSpeed={0.36} />
+      </motion.div>
+
+      <motion.p
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: [0, 1, 1, 0.7], y: 0 }}
+        transition={{ duration: 1.2, delay: 0.45 }}
+        className="mt-16 font-serif italic text-xl sm:text-2xl text-[#F4C752]"
+      >
+        Your wish has taken flight...
+      </motion.p>
+    </motion.div>
+  );
+}

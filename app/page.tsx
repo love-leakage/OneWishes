@@ -13,6 +13,7 @@ import { ImageParticleDispersion } from '@/components/ImageParticleDispersion';
 import { HomeWishHero } from '@/components/HomeWishHero';
 import { HomeOpeningSplash } from '@/components/HomeOpeningSplash';
 import { ButterflyFlightIcon } from '@/components/ButterflyFlightIcon';
+import { WishSealButterflyAnimation } from '@/components/WishSealButterflyAnimation';
 import { sounds } from '@/lib/sounds';
 import { compressMedia, formatBytes } from '@/lib/compressMedia';
 import { cutoutImageSubject, warmUpCutoutEngine } from '@/lib/cutoutImage';
@@ -92,6 +93,7 @@ export default function HomePage() {
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [sealedSlug, setSealedSlug] = useState<string | null>(null);
 
   // Daily Hero Wish & Date Navigator State (Hydration-safe defaults)
   const [selectedHeroDate, setSelectedHeroDate] = useState<string>(() => getLocalDateString());
@@ -368,6 +370,48 @@ export default function HomePage() {
     });
 
     const isVideo = file.type.startsWith('video');
+    const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
+    const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
+    const MAX_VIDEO_SECONDS = 30;
+
+    if (isVideo && file.size > MAX_VIDEO_BYTES) {
+      setStatusMsg('Video is too large. Please upload a video under 25 MB (up to 30 seconds).');
+      return;
+    }
+    if (!isVideo && file.size > MAX_IMAGE_BYTES) {
+      setStatusMsg('Image is too large. Please upload a photo under 15 MB.');
+      return;
+    }
+
+    if (isVideo) {
+      const durationSec = await new Promise<number>((resolve) => {
+        const probeUrl = URL.createObjectURL(file);
+        const v = document.createElement('video');
+        v.preload = 'metadata';
+        const done = (dur: number) => {
+          try {
+            URL.revokeObjectURL(probeUrl);
+          } catch {}
+          resolve(dur);
+        };
+        const t = setTimeout(() => done(0), 4000);
+        v.onloadedmetadata = () => {
+          clearTimeout(t);
+          done(isFinite(v.duration) ? v.duration : 0);
+        };
+        v.onerror = () => {
+          clearTimeout(t);
+          done(0);
+        };
+        v.src = probeUrl;
+      });
+      if (durationSec > MAX_VIDEO_SECONDS) {
+        setStatusMsg(`Video is ${Math.ceil(durationSec)}s long. Please keep videos under 30 seconds.`);
+        return;
+      }
+    }
+
+    setStatusMsg(null);
     const tempId = Math.random().toString(36).substring(7);
     const initialPreviewUrl = URL.createObjectURL(file);
 
@@ -675,7 +719,9 @@ export default function HomePage() {
         });
       } catch {}
 
-      window.location.href = `/w/${slug}`;
+      setShowConfirmModal(false);
+      setIsSubmitting(false);
+      setSealedSlug(slug);
     } catch (err: any) {
       console.error('Wish submit unexpected error:', err);
       setIsSubmitting(false);
@@ -705,12 +751,20 @@ export default function HomePage() {
   return (
     <>
       <HomeOpeningSplash ready={isInitialBootReady} />
+      {sealedSlug && (
+        <WishSealButterflyAnimation
+          toName={toName || (toUsername ? `@${toUsername.replace(/^@/, '')}` : 'Someone Special')}
+          onComplete={() => {
+            window.location.href = `/w/${sealedSlug}`;
+          }}
+        />
+      )}
 
       <motion.div
         initial={isInitialBootReady ? false : { opacity: 0, y: 26, scale: 0.985 }}
         animate={isInitialBootReady ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 26, scale: 0.985 }}
         transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-        className="min-h-screen bg-[#FBF9F5] text-[#181614] pb-20"
+        className="min-h-screen bg-transparent text-[#F5F3EE] pb-20"
       >
       
       {/* =====================================================================
@@ -1001,7 +1055,7 @@ export default function HomePage() {
                 <label className="flex flex-col items-center justify-center p-5 rounded-xl border border-dashed border-[#2C244D] hover:border-[#F4C752] bg-[#0B1022] hover:bg-[#131936] cursor-pointer transition-colors text-center">
                   <Upload className="w-5 h-5 text-[#F4C752] mb-1.5" />
                   <span className="text-xs font-medium text-[#F5F3EE]">Click to upload 1 photo or video</span>
-                  <span className="text-[11px] text-[#9C95B5] mt-0.5">Photos are automatically cut out &amp; optimized on upload</span>
+                  <span className="text-[11px] text-[#9C95B5] mt-0.5">Photos auto-cutout • Videos max 25 MB / 30s</span>
                   <input
                     type="file"
                     accept="image/*,video/*"
@@ -1253,19 +1307,19 @@ export default function HomePage() {
       {/* Preview & Confirm Modal Before Sealing */}
       {showConfirmModal && (
         <div
-          className="fixed inset-0 z-[9999] bg-[#181614]/65 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[9999] bg-[#070B18]/80 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => !isSubmitting && setShowConfirmModal(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-lg max-h-[90svh] overflow-y-auto atelier-card rounded-2xl p-6 sm:p-8 space-y-5 shadow-2xl"
           >
-            <div className="flex items-start justify-between border-b border-[#E4DDD0] pb-4 gap-3">
+            <div className="flex items-start justify-between border-b border-[#2C244D] pb-4 gap-3">
               <div>
-                <span className="font-courier text-[10px] uppercase tracking-[0.2em] text-[#B5892E] font-bold block">
+                <span className="font-courier text-[10px] uppercase tracking-[0.2em] text-[#F4C752] font-bold block">
                   FINAL REVIEW
                 </span>
-                <h3 className="font-serif text-2xl text-[#181614]">
+                <h3 className="font-serif text-2xl text-[#F5F3EE]">
                   Preview & Confirm Wish
                 </h3>
               </div>
@@ -1273,42 +1327,42 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setShowConfirmModal(false)}
-                  className="w-8 h-8 rounded-full border border-[#E4DDD0] flex items-center justify-center text-[#6B655D] hover:text-[#181614]"
+                  className="w-8 h-8 rounded-full border border-[#2C244D] flex items-center justify-center text-[#C7C2D6] hover:text-[#F4C752]"
                 >
                   <X className="w-4 h-4" />
                 </button>
               )}
             </div>
 
-            <div className="space-y-3 text-xs bg-[#FBF9F5] border border-[#E4DDD0] rounded-xl p-4">
+            <div className="space-y-3 text-xs bg-[#0B1022] border border-[#2C244D] rounded-xl p-4">
               <div className="flex justify-between gap-2">
-                <span className="text-[#6B655D]">Format:</span>
-                <span className="font-medium text-[#181614]">
+                <span className="text-[#C7C2D6]">Format:</span>
+                <span className="font-medium text-[#F5F3EE]">
                   {selectedTier === 'golden'
                     ? `Golden Wish (uses 1 of ${goldenRemaining} left)`
                     : `OneWish Spotlight (${bookingDate})`}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#6B655D]">To:</span>
-                <span className="font-medium text-[#181614]">
+                <span className="text-[#C7C2D6]">To:</span>
+                <span className="font-medium text-[#F5F3EE]">
                   {toName || (toUsername ? `@${toUsername.replace(/^@/, '')}` : 'Someone Special')}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#6B655D]">From:</span>
-                <span className="font-medium text-[#181614]">
+                <span className="text-[#C7C2D6]">From:</span>
+                <span className="font-medium text-[#F5F3EE]">
                   {fromName || (currentUserProfile?.username ? `@${currentUserProfile.username}` : 'You')}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#6B655D]">Visibility:</span>
-                <span className="font-medium text-[#181614] capitalize">{privacy}</span>
+                <span className="text-[#C7C2D6]">Visibility:</span>
+                <span className="font-medium text-[#F5F3EE] capitalize">{privacy}</span>
               </div>
             </div>
 
             {mediaList.length > 0 && (
-              <div className="rounded-xl overflow-hidden border border-[#E4DDD0] bg-[#F3EFE6]/60 p-3 flex items-center justify-center max-h-48">
+              <div className="rounded-xl overflow-hidden border border-[#2C244D] bg-[#0B1022] p-3 flex items-center justify-center max-h-48">
                 {mediaList[0].type === 'video' ? (
                   <video src={mediaList[0].previewUrl} className="max-h-40 rounded-lg" controls />
                 ) : (
@@ -1317,16 +1371,16 @@ export default function HomePage() {
               </div>
             )}
 
-            <blockquote className="font-serif italic text-lg text-[#181614] border-l-2 border-[#B5892E] pl-4 py-1">
+            <blockquote className="font-serif italic text-lg text-[#F5F3EE] border-l-2 border-[#F4C752] pl-4 py-1">
               “{message || 'May our hopes outlive the stars and time itself.'}”
             </blockquote>
 
-            <p className="text-[11px] text-[#8C2323] font-medium">
+            <p className="text-[11px] text-rose-300 font-medium">
               Once sealed, this wish is permanent and cannot be undone.
             </p>
 
             {statusMsg && (
-              <div className="p-3 rounded-xl bg-[#F3EFE6] border border-[#E4DDD0] text-xs font-courier text-[#181614]">
+              <div className="p-3 rounded-xl bg-[#0B1022] border border-[#2C244D] text-xs font-courier text-[#F4C752]">
                 {statusMsg}
               </div>
             )}
@@ -1336,7 +1390,7 @@ export default function HomePage() {
                 type="button"
                 disabled={isSubmitting}
                 onClick={() => setShowConfirmModal(false)}
-                className="flex-1 py-3 rounded-full border border-[#E4DDD0] bg-white hover:border-[#181614] text-[#181614] text-xs font-medium disabled:opacity-50 transition-colors"
+                className="flex-1 py-3 rounded-full border border-[#2C244D] bg-[#131936] hover:border-[#F4C752] text-[#F5F3EE] text-xs font-medium disabled:opacity-50 transition-colors"
               >
                 Back to Edit
               </button>
@@ -1344,7 +1398,7 @@ export default function HomePage() {
                 type="button"
                 disabled={isSubmitting}
                 onClick={confirmAndSealWish}
-                className="flex-1 py-3 rounded-full bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] text-xs font-medium disabled:opacity-50 flex items-center justify-center gap-2 transition-colors shadow-md"
+                className="flex-1 py-3 rounded-full bg-gradient-to-r from-[#F4C752] to-[#D4AF37] hover:opacity-95 text-[#090D1A] text-xs font-semibold disabled:opacity-50 flex items-center justify-center gap-2 transition-opacity shadow-md"
               >
                 {isSubmitting ? (
                   <>
