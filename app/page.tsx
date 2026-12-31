@@ -594,11 +594,19 @@ export default function HomePage() {
 
     const cleanToUsername = toUsername ? toUsername.trim().replace(/^@/, '').toLowerCase() : null;
 
+    const withTimeout = <T,>(promise: PromiseLike<T>, stepName: string, ms = 12000): Promise<T> =>
+      Promise.race([
+        Promise.resolve(promise),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error(`${stepName} timed out. Please check your connection and try again.`)), ms)
+        ),
+      ]);
+
     setIsSubmitting(true);
-    setStatusMsg('Sealing your wish into the permanent archive...');
+    setStatusMsg('Checking your account...');
 
     try {
-      let { data: { session } } = await supabase.auth.getSession();
+      let { data: { session } } = await withTimeout(supabase.auth.getSession(), 'Account check');
       if (!session?.user) {
         setIsSubmitting(false);
         setStatusMsg(null);
@@ -606,33 +614,43 @@ export default function HomePage() {
         return;
       }
 
-      let { data: userProf } = await supabase
-        .from('profiles')
-        .select('id, username, golden_used')
-        .eq('id', session.user.id)
-        .maybeSingle();
+      let { data: userProf } = await withTimeout(
+        supabase
+          .from('profiles')
+          .select('id, username, golden_used')
+          .eq('id', session.user.id)
+          .maybeSingle(),
+        'Profile lookup'
+      );
 
       // Ensure profile row exists so golden wish claim RPC never fails on missing profile
       if (!userProf) {
-        const { data: createdProf } = await supabase
-          .from('profiles')
-          .upsert(
-            {
-              id: session.user.id,
-              email: session.user.email || null,
-              golden_used: 0,
-            },
-            { onConflict: 'id' }
-          )
-          .select('id, username, golden_used')
-          .maybeSingle();
+        const { data: createdProf } = await withTimeout(
+          supabase
+            .from('profiles')
+            .upsert(
+              {
+                id: session.user.id,
+                email: session.user.email || null,
+                golden_used: 0,
+              },
+              { onConflict: 'id' }
+            )
+            .select('id, username, golden_used')
+            .maybeSingle(),
+          'Profile setup'
+        );
         userProf = createdProf;
       }
 
       const senderUsername = userProf?.username || session.user.email?.split('@')[0] || 'user';
 
       if (selectedTier === 'golden') {
-        const { data: claimed, error: rpcErr } = await supabase.rpc('claim_golden_wish');
+        setStatusMsg('Reserving 1 of your 3 Golden Wishes...');
+        const { data: claimed, error: rpcErr } = await withTimeout(
+          supabase.rpc('claim_golden_wish'),
+          'Golden Wish claim'
+        );
         if (rpcErr || !claimed) {
           setIsSubmitting(false);
           setStatusMsg(
@@ -676,14 +694,21 @@ export default function HomePage() {
         slug,
       };
 
-      let { data, error } = await supabase.from('wishes').insert([wishData]).select().single();
+      setStatusMsg('Saving your wish...');
+      let { data, error } = await withTimeout(
+        supabase.from('wishes').insert([wishData]).select().single(),
+        'Saving wish'
+      );
 
       // Retry once if JWT expired and refresh fixes it
       if (error && /jwt|token|row-level security/i.test(error.message)) {
-        const refreshed = await supabase.auth.refreshSession();
+        const refreshed = await withTimeout(supabase.auth.refreshSession(), 'Session refresh');
         if (refreshed.data?.session?.user) {
           session = refreshed.data.session;
-          const retry = await supabase.from('wishes').insert([wishData]).select().single();
+          const retry = await withTimeout(
+            supabase.from('wishes').insert([wishData]).select().single(),
+            'Saving wish'
+          );
           data = retry.data;
           error = retry.error;
         }
@@ -691,19 +716,23 @@ export default function HomePage() {
 
       if (error || !data) {
         setIsSubmitting(false);
-        setStatusMsg('Error archiving wish: ' + (error?.message || 'Unknown error'));
+        setStatusMsg('Error saving wish: ' + (error?.message || 'Unknown error'));
         return;
       }
 
       sounds.playSeal();
 
       if (selectedTier === 'onewish') {
+        setStatusMsg('Locking your worldwide date...');
         const dateVal = bookingDate || getLocalDateString();
-        const { error: bookErr } = await supabase.from('onewish_bookings').insert({
-          booking_date: dateVal,
-          user_id: session.user.id,
-          wish_id: data.id,
-        });
+        const { error: bookErr } = await withTimeout(
+          supabase.from('onewish_bookings').insert({
+            booking_date: dateVal,
+            user_id: session.user.id,
+            wish_id: data.id,
+          }),
+          'Date reservation'
+        );
 
         if (bookErr) {
           setIsSubmitting(false);

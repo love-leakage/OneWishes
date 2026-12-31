@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ButterflyFlightIcon } from '@/components/ButterflyFlightIcon';
 
@@ -17,12 +17,15 @@ export function WishSealButterflyAnimation({
   toName,
   onComplete,
 }: WishSealButterflyAnimationProps) {
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
+
   useEffect(() => {
     const timer = setTimeout(() => {
-      onComplete();
+      onCompleteRef.current();
     }, 1650);
     return () => clearTimeout(timer);
-  }, [onComplete]);
+  }, []);
 
   return (
     <motion.div
