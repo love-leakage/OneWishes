@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { motion } from 'framer-motion';
@@ -24,6 +24,8 @@ interface Wish {
   slug: string;
   likes_count: number;
   created_at: string;
+  unlock_at?: string | null;
+  privacy?: string;
 }
 
 function extractFirstMedia(raw?: string | null): string | null {
@@ -46,9 +48,11 @@ export default function GalleryPage() {
   const [wishes, setWishes] = useState<Wish[]>([]);
   const [search, setSearch] = useState('');
   const [tierFilter, setTierFilter] = useState('all');
+  const [visibleCount, setVisibleCount] = useState(12);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   const loadGallery = useCallback(async (isManualRefresh = false) => {
     if (isManualRefresh) {
@@ -80,12 +84,14 @@ export default function GalleryPage() {
       }
 
       if (!fetchedWishes) {
+        const nowIso = new Date().toISOString();
         const { data, error } = await supabase
           .from('wishes')
-          .select('id, sender_username, tier, from_name, to_name, to_username, message, media_url, media_type, privacy, slug, likes_count, created_at')
+          .select('id, sender_username, tier, from_name, to_name, to_username, message, media_url, media_type, privacy, slug, likes_count, created_at, unlock_at')
           .eq('privacy', 'public')
+          .or(`unlock_at.is.null,unlock_at.lte.${nowIso}`)
           .order('created_at', { ascending: false })
-          .limit(60);
+          .limit(120);
 
         if (error) throw error;
         if (data) {
@@ -131,14 +137,41 @@ export default function GalleryPage() {
   }, [loadGallery]);
 
   const filteredWishes = wishes.filter((w) => {
+    const isPublic = !w.privacy || w.privacy === 'public';
+    const isUnlocked = !w.unlock_at || Date.parse(w.unlock_at) <= Date.now();
+    if (!isPublic || !isUnlocked) return false;
+
     const matchesTier = tierFilter === 'all' || w.tier === tierFilter;
+    const q = search.trim().toLowerCase();
     const matchesSearch =
-      search === '' ||
-      w.to_name?.toLowerCase().includes(search.toLowerCase()) ||
-      w.from_name?.toLowerCase().includes(search.toLowerCase()) ||
-      w.message?.toLowerCase().includes(search.toLowerCase());
+      q === '' ||
+      w.to_name?.toLowerCase().includes(q) ||
+      w.from_name?.toLowerCase().includes(q) ||
+      w.sender_username?.toLowerCase().includes(q) ||
+      w.message?.toLowerCase().includes(q);
     return matchesTier && matchesSearch;
   });
+
+  const visibleWishes = filteredWishes.slice(0, visibleCount);
+  const hasMore = visibleCount < filteredWishes.length;
+
+  useEffect(() => {
+    setVisibleCount(12);
+  }, [search, tierFilter]);
+
+  useEffect(() => {
+    if (!hasMore || !loadMoreRef.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisibleCount((prev) => prev + 12);
+        }
+      },
+      { rootMargin: '200px' }
+    );
+    observer.observe(loadMoreRef.current);
+    return () => observer.disconnect();
+  }, [hasMore]);
 
   return (
     <div className="min-h-screen bg-[#111111] text-[#FAFAFA] px-4 sm:px-6 lg:px-8 py-14 max-w-7xl mx-auto space-y-10">
@@ -147,13 +180,13 @@ export default function GalleryPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#2A2A2A] pb-8">
         <div className="space-y-2 max-w-2xl">
           <span className="font-courier text-[11px] font-bold uppercase tracking-[0.22em] text-[#D4D4D4] block">
-            THE PUBLIC ARCHIVE
+            WISH GARDEN
           </span>
           <h1 className="font-serif text-4xl sm:text-5xl text-[#FAFAFA]">
-            Permanent Keepsakes
+            The Wish Garden
           </h1>
           <p className="text-sm text-[#A3A3A3]">
-            A curated public ledger of rare Golden Wishes and Worldwide Date Monuments.
+            Only public, unlocked wishes appear here — search by name or message.
           </p>
         </div>
 
@@ -237,7 +270,7 @@ export default function GalleryPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredWishes.map((w, idx) => {
+          {visibleWishes.map((w, idx) => {
             const wishHref = w.slug
               ? `/w/${w.slug}`
               : (w.tier === 'onewish'
@@ -318,6 +351,18 @@ export default function GalleryPage() {
               </motion.div>
             );
           })}
+        </div>
+      )}
+
+      {hasMore && (
+        <div ref={loadMoreRef} className="pt-4 flex justify-center">
+          <button
+            type="button"
+            onClick={() => setVisibleCount((prev) => prev + 12)}
+            className="px-6 py-2.5 rounded-full bg-[#161616] border border-[#2A2A2A] hover:border-white/50 text-xs font-medium text-[#FAFAFA] transition-colors"
+          >
+            Load More Wishes ({filteredWishes.length - visibleCount} remaining)
+          </button>
         </div>
       )}
     </div>
