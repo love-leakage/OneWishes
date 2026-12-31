@@ -109,16 +109,16 @@ export default function ViewWishPage() {
   if (!wish) {
     return (
       <div className="max-w-md mx-auto px-4 py-32 text-center space-y-5">
-        <div className="w-12 h-12 mx-auto rounded-full bg-[#F3EFE6] border border-[#E4DDD0] flex items-center justify-center text-[#B5892E] font-serif text-lg">
+        <div className="w-12 h-12 mx-auto rounded-full bg-[#131936] border border-[#2C244D] flex items-center justify-center text-[#F4C752] font-serif text-lg">
           ✦
         </div>
-        <h2 className="font-serif text-3xl text-[#181614]">Keepsake Not Found</h2>
-        <p className="text-xs text-[#6B655D] leading-relaxed">
+        <h2 className="font-serif text-3xl text-[#F5F3EE]">Wish Not Found</h2>
+        <p className="text-xs text-[#C7C2D6] leading-relaxed">
           This wish link may have been mistyped or no longer exists in the archive.
         </p>
         <Link
           href="/"
-          className="inline-block px-7 py-3 bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] text-xs font-medium rounded-full transition-colors"
+          className="inline-block px-7 py-3 bg-gradient-to-r from-[#F4C752] to-[#D4AF37] text-[#090D1A] text-xs font-semibold rounded-full transition-opacity hover:opacity-95"
         >
           Return Home
         </Link>
@@ -139,10 +139,10 @@ export default function ViewWishPage() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 space-y-10">
       
       <div className="text-center space-y-2">
-        <span className="font-courier text-[10px] uppercase tracking-[0.22em] text-[#B5892E] font-bold block">
+        <span className="font-courier text-[10px] uppercase tracking-[0.22em] text-[#F4C752] font-bold block">
           PERMANENT WISH • {formattedDate}
         </span>
-        <h1 className="font-serif text-3xl sm:text-5xl text-[#181614]">
+        <h1 className="font-serif text-3xl sm:text-5xl text-[#F5F3EE]">
           A Wish for {wish.to_name}
         </h1>
       </div>
@@ -155,23 +155,23 @@ export default function ViewWishPage() {
       >
         <ParticleDispersion intensity="subtle">
           <div className="atelier-card rounded-2xl p-7 sm:p-12 md:p-14 space-y-8">
-          <div className="flex flex-wrap items-center justify-between border-b border-[#E4DDD0] pb-6 gap-4">
+          <div className="flex flex-wrap items-center justify-between border-b border-[#2C244D] pb-6 gap-4">
             <div className="space-y-1">
-              <span className="font-courier text-[10px] uppercase tracking-[0.2em] text-[#9B948B] block">
+              <span className="font-courier text-[10px] uppercase tracking-[0.2em] text-[#9C95B5] block">
                 WISH REF • {wish.id.slice(0, 8).toUpperCase()}
               </span>
-              <div className="font-serif text-2xl text-[#181614]">
+              <div className="font-serif text-2xl text-[#F5F3EE]">
                 Dedicated to {wish.to_name}
               </div>
             </div>
 
-            <div className="w-10 h-10 rounded-full atelier-seal text-white flex items-center justify-center font-serif italic text-base shrink-0">
+            <div className="w-10 h-10 rounded-full atelier-seal flex items-center justify-center font-serif italic text-base font-bold shrink-0">
               ✦
             </div>
           </div>
 
           <div className="py-4">
-            <p className="font-serif italic text-2xl sm:text-4xl text-[#181614] leading-[1.4] text-center font-normal">
+            <p className="font-serif italic text-2xl sm:text-4xl text-[#F5F3EE] leading-[1.4] text-center font-normal">
               “{wish.message}”
             </p>
           </div>
@@ -186,9 +186,9 @@ export default function ViewWishPage() {
             </div>
           )}
 
-          <div className="pt-6 border-t border-[#E4DDD0] flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="text-sm text-[#6B655D]">
-              Sealed by <strong className="text-[#181614] font-medium">{wish.from_name || `@${wish.sender_username}`}</strong>
+          <div className="pt-6 border-t border-[#2C244D] flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="text-sm text-[#C7C2D6]">
+              Sealed by <strong className="text-[#F5F3EE] font-medium">{wish.from_name || `@${wish.sender_username}`}</strong>
             </div>
             <div className="flex items-center gap-3">
               <AdminDeleteWishButton wishId={wish.id} mediaUrl={wish.media_url} redirectTo="/gallery" />
@@ -202,9 +202,9 @@ export default function ViewWishPage() {
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
         <button
           onClick={handleCopyLink}
-          className="inline-flex items-center gap-2 px-7 py-3 bg-white border border-[#E4DDD0] hover:border-[#B5892E] text-[#181614] text-xs font-medium rounded-full transition-colors w-full sm:w-auto justify-center shadow-sm"
+          className="inline-flex items-center gap-2 px-7 py-3 bg-[#131936] border border-[#2C244D] hover:border-[#F4C752] text-[#F5F3EE] text-xs font-medium rounded-full transition-colors w-full sm:w-auto justify-center shadow-sm"
         >
-          {copied ? <Check className="w-3.5 h-3.5 text-[#B5892E]" /> : <Share2 className="w-3.5 h-3.5 text-[#6B655D]" />}
+          {copied ? <Check className="w-3.5 h-3.5 text-[#F4C752]" /> : <Share2 className="w-3.5 h-3.5 text-[#C7C2D6]" />}
           <span>{copied ? 'Link Copied' : 'Copy Link'}</span>
         </button>
 
@@ -212,15 +212,15 @@ export default function ViewWishPage() {
           href={`https://api.whatsapp.com/send?text=${encodeURIComponent(whatsappText)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-7 py-3 bg-white border border-[#E4DDD0] hover:border-emerald-600 text-[#181614] text-xs font-medium rounded-full transition-colors w-full sm:w-auto justify-center shadow-sm"
+          className="inline-flex items-center gap-2 px-7 py-3 bg-[#131936] border border-[#2C244D] hover:border-emerald-400 text-[#F5F3EE] text-xs font-medium rounded-full transition-colors w-full sm:w-auto justify-center shadow-sm"
         >
-          <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
+          <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
           <span>Share on WhatsApp</span>
         </a>
 
         <Link
           href="/#inscription-studio"
-          className="inline-flex items-center justify-center gap-2 px-7 py-3 bg-[#181614] hover:bg-[#2B2824] text-[#FBF9F5] text-xs font-medium rounded-full transition-all w-full sm:w-auto shadow-sm"
+          className="inline-flex items-center justify-center gap-2 px-7 py-3 bg-gradient-to-r from-[#F4C752] to-[#D4AF37] hover:opacity-95 text-[#090D1A] text-xs font-semibold rounded-full transition-all w-full sm:w-auto shadow-sm"
         >
           <span>Write Your Own</span>
           <ArrowRight className="w-3.5 h-3.5" />
