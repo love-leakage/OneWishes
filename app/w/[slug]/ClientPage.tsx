@@ -254,6 +254,7 @@ export default function ViewWishPage() {
         shareUrl={`/w/${wish.slug}`}
         isGolden={wish.tier === 'golden'}
         voiceWaveform={wish.voice_waveform}
+        arAvailable={!isTimeLocked}
       />
 
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">

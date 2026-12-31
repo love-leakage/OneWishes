@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { Check, Copy, QrCode, Sparkles } from 'lucide-react';
+import { Check, Copy, QrCode, Sparkles, Camera } from 'lucide-react';
 import { generateWishWingSignature } from '@/lib/wishPattern';
+import { ARButterflyView } from '@/components/ARButterflyView';
 
 interface WishUniqueEmblemProps {
   wishId: string;
@@ -11,6 +12,7 @@ interface WishUniqueEmblemProps {
   shareUrl: string;
   isGolden?: boolean;
   voiceWaveform?: number[] | null;
+  arAvailable?: boolean;
 }
 
 export function WishUniqueEmblem({
@@ -19,9 +21,20 @@ export function WishUniqueEmblem({
   shareUrl,
   isGolden = false,
   voiceWaveform = null,
+  arAvailable = true,
 }: WishUniqueEmblemProps) {
   const [copied, setCopied] = useState(false);
   const [showQr, setShowQr] = useState(false);
+  const [showAr, setShowAr] = useState(false);
+
+  useEffect(() => {
+    if (arAvailable && typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('ar') === '1') {
+        setShowAr(true);
+      }
+    }
+  }, [arAvailable]);
 
   const signature = useMemo(
     () => generateWishWingSignature(wishId, slug, voiceWaveform),
@@ -35,6 +48,12 @@ export function WishUniqueEmblem({
     }
     return `https://onewishes.com${shareUrl}`;
   }, [shareUrl]);
+
+  const qrUrl = useMemo(() => {
+    if (!arAvailable) return resolvedUrl;
+    const sep = resolvedUrl.includes('?') ? '&' : '?';
+    return `${resolvedUrl}${sep}ar=1`;
+  }, [resolvedUrl, arAvailable]);
 
   const handleCopy = async () => {
     try {
@@ -174,6 +193,17 @@ export function WishUniqueEmblem({
             <QrCode className={`w-3.5 h-3.5 ${accentText}`} />
             <span>{showQr ? 'Hide QR' : 'QR Code'}</span>
           </button>
+
+          {arAvailable && (
+            <button
+              type="button"
+              onClick={() => setShowAr(true)}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border ${accentBorder} bg-[#161616] hover:bg-[#1F1F1F] text-xs font-medium text-[#FAFAFA] transition-colors`}
+            >
+              <Camera className={`w-3.5 h-3.5 ${accentText}`} />
+              <span>AR</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -184,7 +214,7 @@ export function WishUniqueEmblem({
         >
           <div className="p-3 rounded-xl bg-[#050505] border border-[#2A2A2A]">
             <QRCodeSVG
-              value={resolvedUrl}
+              value={qrUrl}
               size={140}
               bgColor="#050505"
               fgColor={qrFg}
@@ -193,10 +223,17 @@ export function WishUniqueEmblem({
             />
           </div>
           <p className="text-[11px] text-[#737373] font-mono break-all text-center max-w-xs">
-            {resolvedUrl}
+            {qrUrl}
           </p>
         </div>
       )}
+
+      <ARButterflyView
+        isOpen={showAr}
+        onClose={() => setShowAr(false)}
+        isGolden={isGolden}
+        wishNumber={signature.wishNumber}
+      />
     </div>
   );
 }

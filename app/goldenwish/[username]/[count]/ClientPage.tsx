@@ -229,6 +229,7 @@ export default function GoldenWishPage() {
         shareUrl={`/goldenwish/${username}/${countStr}`}
         isGolden={true}
         voiceWaveform={wish.voice_waveform}
+        arAvailable={!isTimeLocked}
       />
 
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
