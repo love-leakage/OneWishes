@@ -10,6 +10,7 @@ interface WishUniqueEmblemProps {
   slug?: string | null;
   shareUrl: string;
   isGolden?: boolean;
+  voiceWaveform?: number[] | null;
 }
 
 export function WishUniqueEmblem({
@@ -17,13 +18,14 @@ export function WishUniqueEmblem({
   slug,
   shareUrl,
   isGolden = false,
+  voiceWaveform = null,
 }: WishUniqueEmblemProps) {
   const [copied, setCopied] = useState(false);
   const [showQr, setShowQr] = useState(false);
 
   const signature = useMemo(
-    () => generateWishWingSignature(wishId, slug),
-    [wishId, slug]
+    () => generateWishWingSignature(wishId, slug, voiceWaveform),
+    [wishId, slug, voiceWaveform]
   );
 
   const resolvedUrl = useMemo(() => {

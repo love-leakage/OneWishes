@@ -191,6 +191,15 @@ export default function GoldenWishPage() {
             </p>
           </div>
 
+          {wish.voice_url && (
+            <div className="max-w-md mx-auto rounded-xl border border-[#2A2A2A] bg-[#111111] p-3.5 space-y-2">
+              <span className="font-courier text-[10px] uppercase tracking-[0.2em] text-[#E5C158] block">
+                Voice Wing Note
+              </span>
+              <audio src={wish.voice_url} controls className="w-full h-9" />
+            </div>
+          )}
+
           {wish.media_url && (
             <div className="max-w-xl mx-auto">
               <WishMediaGallery
@@ -219,6 +228,7 @@ export default function GoldenWishPage() {
         slug={wish.slug || `${username}-${countStr}`}
         shareUrl={`/goldenwish/${username}/${countStr}`}
         isGolden={true}
+        voiceWaveform={wish.voice_waveform}
       />
 
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">

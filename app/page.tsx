@@ -14,6 +14,7 @@ import { HomeWishHero } from '@/components/HomeWishHero';
 import { HomeOpeningSplash } from '@/components/HomeOpeningSplash';
 import { ButterflyFlightIcon } from '@/components/ButterflyFlightIcon';
 import { WishSealButterflyAnimation } from '@/components/WishSealButterflyAnimation';
+import { VoiceRecorder, type VoiceRecordingResult } from '@/components/VoiceRecorder';
 import { sounds } from '@/lib/sounds';
 import { compressMedia, formatBytes } from '@/lib/compressMedia';
 import { cutoutImageSubject, warmUpCutoutEngine } from '@/lib/cutoutImage';
@@ -64,6 +65,7 @@ export default function HomePage() {
   const [message, setMessage] = useState('');
   const [fromName, setFromName] = useState('');
   const [mediaList, setMediaList] = useState<MediaPreview[]>([]);
+  const [voiceRecording, setVoiceRecording] = useState<VoiceRecordingResult | null>(null);
   const [privacy, setPrivacy] = useState<'public' | 'private'>('public');
   const [unlockAtLocal, setUnlockAtLocal] = useState<string>('');
 
@@ -685,6 +687,37 @@ export default function HomePage() {
         unlockAtLocal && !Number.isNaN(Date.parse(unlockAtLocal))
           ? new Date(unlockAtLocal).toISOString()
           : null;
+      const isTimeCapsule = Boolean(unlockAtUtc && Date.parse(unlockAtUtc) > Date.now());
+
+      let voiceUrl: string | null = null;
+      if (voiceRecording?.file) {
+        setStatusMsg('Uploading compressed voice wing...');
+        const voicePresign = await withTimeout(
+          fetch(
+            `/api/upload?filename=${encodeURIComponent(voiceRecording.file.name)}&type=${encodeURIComponent(voiceRecording.file.type || 'audio/webm')}${isTimeCapsule ? '&sealed=1' : ''}`
+          ),
+          'Voice presign'
+        );
+        if (voicePresign.ok) {
+          const { uploadUrl, publicUrl } = await voicePresign.json();
+          const putVoice = await withTimeout(
+            fetch(uploadUrl, {
+              method: 'PUT',
+              headers: { 'Content-Type': voiceRecording.file.type || 'audio/webm' },
+              body: voiceRecording.file,
+            }),
+            'Voice upload',
+            20000
+          );
+          if (putVoice.ok) {
+            voiceUrl = publicUrl;
+          }
+        }
+      }
+
+      const totalStorageBytes =
+        activeMediaItems.reduce((sum, m) => sum + (m.compressedSize || 0), 0) +
+        (voiceRecording?.sizeBytes || 0);
 
       const wishData: Record<string, any> = {
         user_id: session.user.id,
@@ -699,6 +732,8 @@ export default function HomePage() {
         privacy,
         slug,
         ...(unlockAtUtc ? { unlock_at: unlockAtUtc } : {}),
+        ...(voiceUrl ? { voice_url: voiceUrl, voice_waveform: voiceRecording?.waveform } : {}),
+        ...(totalStorageBytes > 0 ? { storage_bytes: totalStorageBytes } : {}),
       };
 
       setStatusMsg('Saving your wish...');
@@ -1110,12 +1145,18 @@ export default function HomePage() {
               </p>
             </div>
 
+            {/* Voice Wings (Optional Audio Recording) */}
+            <VoiceRecorder value={voiceRecording} onChange={setVoiceRecording} />
+
             {/* Media Attachment (Single File Only) */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-medium text-[#FAFAFA]">
                   Attach Photo or Video <span className="text-[#737373] font-normal">(1 file only)</span>
                 </label>
+                <span className="font-courier text-[10px] text-[#737373]">
+                  Storage used: {formatBytes(mediaList.reduce((s, m) => s + (m.compressedSize || 0), 0) + (voiceRecording?.sizeBytes || 0))} / 25 MB
+                </span>
               </div>
 
               {mediaList.length === 0 ? (
