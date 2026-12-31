@@ -11,6 +11,7 @@ import { AdminDeleteWishButton } from '@/components/AdminDeleteWishButton';
 import { WishMediaGallery } from '@/components/WishMediaGallery';
 import { WishGiftReveal } from '@/components/WishGiftReveal';
 import { ParticleDispersion } from '@/components/ParticleDispersion';
+import { WishUniqueEmblem } from '@/components/WishUniqueEmblem';
 import { sounds } from '@/lib/sounds';
 
 interface Wish {
@@ -208,6 +209,13 @@ export default function ViewWishPage() {
           </div>
         </ParticleDispersion>
       </WishGiftReveal>
+
+      <WishUniqueEmblem
+        wishId={wish.id}
+        slug={wish.slug}
+        shareUrl={`/w/${wish.slug}`}
+        isGolden={wish.tier === 'golden'}
+      />
 
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
         <button

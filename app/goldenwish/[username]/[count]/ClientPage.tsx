@@ -10,6 +10,7 @@ import { AdminDeleteWishButton } from '@/components/AdminDeleteWishButton';
 import { WishMediaGallery } from '@/components/WishMediaGallery';
 import { WishGiftReveal } from '@/components/WishGiftReveal';
 import { ParticleDispersion } from '@/components/ParticleDispersion';
+import { WishUniqueEmblem } from '@/components/WishUniqueEmblem';
 import { sounds } from '@/lib/sounds';
 import { ArrowRight, MessageCircle } from 'lucide-react';
 import { ButterflyFlightIcon } from '@/components/ButterflyFlightIcon';
@@ -178,6 +179,13 @@ export default function GoldenWishPage() {
           </div>
         </ParticleDispersion>
       </WishGiftReveal>
+
+      <WishUniqueEmblem
+        wishId={wish.id}
+        slug={wish.slug || `${username}-${countStr}`}
+        shareUrl={`/goldenwish/${username}/${countStr}`}
+        isGolden={true}
+      />
 
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
         <a
